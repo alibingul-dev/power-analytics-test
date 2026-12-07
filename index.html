@@ -77,9 +77,7 @@ nav.tabs a[aria-current=page]{color:var(--teal);font-weight:600}
 .drawer .scrim{position:absolute;inset:0;background:rgba(4,8,15,.6);backdrop-filter:blur(2px)}
 .drawer .panel{position:absolute;top:0;bottom:0;left:0;width:min(300px,82vw);background:#0b1220;border-right:1px solid var(--line);padding:max(22px,env(safe-area-inset-top)) 14px 24px;overflow-y:auto;animation:slide .22s ease-out}
 @keyframes slide{from{transform:translateX(-100%)}}
-.tree .mk-h{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:18px 12px 4px;cursor:default;user-select:none;pointer-events:none}
-.tree .mk-h .code{width:auto;height:auto;border-radius:0;background:none;color:var(--mute);font-size:11px}
-.tree .mk-h .code::after{content:"·";margin-left:6px}
+.tree .mk-h{font:500 11px ui-monospace,monospace;letter-spacing:1.4px;text-transform:uppercase;color:var(--teal);margin:16px 8px 4px;cursor:default;user-select:none;pointer-events:none}
 .tree .grp{font:500 11px ui-monospace,monospace;letter-spacing:1.4px;text-transform:uppercase;color:var(--teal);margin:6px 8px 4px}
 .tree a{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;color:var(--mute);font-size:14px}
 .tree a:hover{background:var(--panel);color:var(--text)}.tree a.on{color:var(--text);background:linear-gradient(90deg,rgba(79,209,197,.14),transparent);box-shadow:inset 2px 0 0 var(--teal)}
@@ -184,9 +182,9 @@ nav.tabs .tree{display:none}
   function tree() {
     var keys = Object.keys(MARKETS).sort(function (a, b) { return (S.pins.indexOf(a) < 0) - (S.pins.indexOf(b) < 0); });
     var cur = location.hash.replace(/^#\/?/, "");
-    var h = '<div class="tree"><div class="grp">' + t("el") + "</div>";
+    var h = '<div class="tree">';
     keys.forEach(function (k) { var m = MARKETS[k], sel = k === S.market && (cur === "" );
-      h += '<div class="mk-h"><span class="code">' + m.code + "</span>" + esc(m[S.lang]) + "</div>";
+      h += '<div class="mk-h">' + esc(m[S.lang]) + "</div>";
       [["d1", t("tm")], ["dm1", t("y")], ["news", t("news")]].forEach(function (s) { if (!KIND[k][s[0]]) return;
         h += '<a href="#/go/' + k + "/" + s[0] + '"' + (sel && S.seg === s[0] ? ' class="on"' : "") + ">" + s[1] + "</a>"; });
       if (k === "gb") h += '<a href="https://baseload-ai-company.github.io/wind-forecast-log-public/" target="_blank" rel="noopener">Wind Lab ↗</a>';
