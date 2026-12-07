@@ -1,0 +1,198 @@
+{
+  "2026-11-29#post1": {
+    "analysis_date": "2026-11-29",
+    "at": "2026-11-30T12:16:15.614615Z",
+    "kind": "post1",
+    "post_id": "urn:li:share:7533141844688429059",
+    "source": "scheduled"
+  },
+  "2026-11-30#post1": {
+    "analysis_date": "2026-11-30",
+    "at": "2026-12-01T12:16:23.283584Z",
+    "kind": "post1",
+    "post_id": "urn:li:share:7533504264145588225",
+    "source": "scheduled"
+  },
+  "2026-12-01#post2": {
+    "analysis_date": "2026-12-01",
+    "at": "2026-11-30T08:59:25.434284Z",
+    "kind": "post2",
+    "post_id": "urn:li:share:7533092309727404032",
+    "source": "scheduled"
+  },
+  "2026-12-02#gb_post2": {
+    "analysis_date": "2026-12-02",
+    "at": "2026-12-01T07:28:50.694843Z",
+    "kind": "gb_post2",
+    "post_id": "urn:li:share:7533431902569906176",
+    "source": "scheduled"
+  },
+  "2026-12-02#news": {
+    "analysis_date": "2026-12-02",
+    "at": "2026-12-02T06:26:16.347212Z",
+    "kind": "news",
+    "post_id": "urn:li:share:7533778543869345793",
+    "source": "scheduled"
+  },
+  "2026-12-02#post1": {
+    "analysis_date": "2026-12-02",
+    "at": "2026-12-03T12:16:33.825690Z",
+    "kind": "post1",
+    "post_id": "urn:li:share:7534229084470480897",
+    "source": "scheduled"
+  },
+  "2026-12-03#gb_post2": {
+    "analysis_date": "2026-12-03",
+    "at": "2026-12-02T07:27:57.396045Z",
+    "kind": "gb_post2",
+    "post_id": "urn:li:share:7533794065855967232",
+    "source": "scheduled"
+  },
+  "2026-12-03#post1": {
+    "analysis_date": "2026-12-03",
+    "at": "2026-12-04T12:16:13.562248Z",
+    "kind": "post1",
+    "post_id": "urn:li:share:7534591386801659904",
+    "source": "scheduled"
+  },
+  "2026-12-03#post2": {
+    "analysis_date": "2026-12-03",
+    "at": "2026-12-02T08:59:01.863773Z",
+    "kind": "post2",
+    "post_id": "urn:li:share:7533816986510761986",
+    "source": "scheduled"
+  },
+  "2026-12-04#gb_post1": {
+    "analysis_date": "2026-12-04",
+    "at": "2026-12-05T11:13:00.362087Z",
+    "kind": "gb_post1",
+    "post_id": "urn:li:share:7534937866431377408",
+    "source": "scheduled"
+  },
+  "2026-12-04#gb_post2": {
+    "analysis_date": "2026-12-04",
+    "at": "2026-12-03T07:28:03.261302Z",
+    "kind": "gb_post2",
+    "post_id": "urn:li:share:7534156478396395521",
+    "source": "scheduled"
+  },
+  "2026-12-04#news": {
+    "analysis_date": "2026-12-04",
+    "at": "2026-12-04T06:25:50.218432Z",
+    "kind": "news",
+    "post_id": "urn:li:share:7534503209688809472",
+    "source": "scheduled"
+  },
+  "2026-12-04#post1": {
+    "analysis_date": "2026-12-04",
+    "at": "2026-12-05T12:16:18.796808Z",
+    "kind": "post1",
+    "post_id": "urn:li:share:7534953797463232513",
+    "source": "scheduled"
+  },
+  "2026-12-04#post2": {
+    "analysis_date": "2026-12-04",
+    "at": "2026-12-03T08:59:00.932782Z",
+    "kind": "post2",
+    "post_id": "urn:li:share:7534179368613605376",
+    "source": "scheduled"
+  },
+  "2026-12-05#gb_post1": {
+    "analysis_date": "2026-12-05",
+    "at": "2026-12-06T11:14:15.889107Z",
+    "kind": "gb_post1",
+    "post_id": "urn:li:share:7535300567695429632",
+    "source": "scheduled"
+  },
+  "2026-12-05#gb_post2": {
+    "analysis_date": "2026-12-05",
+    "at": "2026-12-04T07:28:04.934222Z",
+    "kind": "gb_post2",
+    "post_id": "urn:li:share:7534518874302738433",
+    "source": "scheduled"
+  },
+  "2026-12-05#post1": {
+    "analysis_date": "2026-12-05",
+    "at": "2026-12-06T12:16:09.120705Z",
+    "kind": "post1",
+    "post_id": "urn:li:share:7535316143717400576",
+    "source": "scheduled"
+  },
+  "2026-12-05#post2": {
+    "analysis_date": "2026-12-05",
+    "at": "2026-12-04T08:59:05.950428Z",
+    "kind": "post2",
+    "post_id": "urn:li:share:7534541779027697664",
+    "source": "scheduled"
+  },
+  "2026-12-06#gb_post1": {
+    "analysis_date": "2026-12-06",
+    "at": "2026-12-07T11:13:34.543876Z",
+    "kind": "gb_post1",
+    "post_id": "urn:li:share:7535662784206934016",
+    "source": "scheduled"
+  },
+  "2026-12-06#gb_post2": {
+    "analysis_date": "2026-12-06",
+    "at": "2026-12-05T07:28:13.931669Z",
+    "kind": "gb_post2",
+    "post_id": "urn:li:share:7534881300336263169",
+    "source": "scheduled"
+  },
+  "2026-12-06#news": {
+    "analysis_date": "2026-12-06",
+    "at": "2026-12-06T06:25:51.933833Z",
+    "kind": "news",
+    "post_id": "urn:li:share:7535227992252514304",
+    "source": "scheduled"
+  },
+  "2026-12-06#post1": {
+    "analysis_date": "2026-12-06",
+    "at": "2026-12-07T12:16:31.642407Z",
+    "kind": "post1",
+    "post_id": "urn:li:share:7535678627233980416",
+    "source": "scheduled"
+  },
+  "2026-12-06#post2": {
+    "analysis_date": "2026-12-06",
+    "at": "2026-12-05T08:59:12.390088Z",
+    "kind": "post2",
+    "post_id": "urn:li:share:7534904193808048128",
+    "source": "scheduled"
+  },
+  "2026-12-07#gb_post2": {
+    "analysis_date": "2026-12-07",
+    "at": "2026-12-06T07:28:03.801168Z",
+    "kind": "gb_post2",
+    "post_id": "urn:li:share:7535243645604585472",
+    "source": "scheduled"
+  },
+  "2026-12-07#news": {
+    "analysis_date": "2026-12-07",
+    "at": "2026-12-07T06:26:05.179796Z",
+    "kind": "news",
+    "post_id": "urn:li:share:7535590435256393728",
+    "source": "scheduled"
+  },
+  "2026-12-07#post2": {
+    "analysis_date": "2026-12-07",
+    "at": "2026-12-06T08:58:54.679591Z",
+    "kind": "post2",
+    "post_id": "urn:li:share:7535266508525199360",
+    "source": "scheduled"
+  },
+  "2026-12-08#gb_post2": {
+    "analysis_date": "2026-12-08",
+    "at": "2026-12-07T07:28:21.331125Z",
+    "kind": "gb_post2",
+    "post_id": "urn:li:share:7535606106765746176",
+    "source": "scheduled"
+  },
+  "2026-12-08#post2": {
+    "analysis_date": "2026-12-08",
+    "at": "2026-12-07T08:58:56.958305Z",
+    "kind": "post2",
+    "post_id": "urn:li:share:7535628904489984000",
+    "source": "scheduled"
+  }
+}

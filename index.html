@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if(/EnergyAnalyticsAndroid/.test(navigator.userAgent))document.documentElement.classList.add("in-app")</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ali Bingül — Power Market Analytics</title>
+<meta name="description" content="Daily net load analysis of the Turkish power market from EPİAŞ open data, and imbalance work on the GB wind fleet from Elexon open data.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0E1520">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Power Analytics">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0E1520;--surface:#16202E;--surface-2:#1D2A3B;--line:#26364B;
+  --text:#E6EDF5;--muted:#8A9BB0;
+  --b1:#38BDF8;--b2:#34D399;--b3:#FBBF24;--b4:#FB923C;--b5:#F43F5E;
+  --rail:270px;
+  --surface-trk:#132235;--frame:#0B111A;
+  --b1-a08:rgba(56,189,248,.08);--b1-a12:rgba(56,189,248,.12);--b1-a18:rgba(56,189,248,.18);--b1-a35:rgba(56,189,248,.35);--b1-a45:rgba(56,189,248,.45);
+  --scrim:rgba(6,11,18,.62);--shade:rgba(6,11,18,.6);--shade-2:rgba(0,0,0,.45);--shade-3:rgba(0,0,0,.5);
+  --font-display:Archivo,system-ui,sans-serif;--font-body:"Source Sans 3",system-ui,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --r-xs:2px;--r-s:6px;--r-m:10px;--r-pill:999px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:clip}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:-.02em;margin:0}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+/* ---------- rail ---------- */
+.rail{position:fixed;inset:0 auto 0 0;width:var(--rail);background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:20;overflow-y:auto}
+.brand{padding:24px 20px 18px;border-bottom:1px solid var(--line)}
+.back{display:inline-block;font-size:12.5px;color:var(--muted);text-decoration:none;margin-bottom:12px}
+.back:hover{color:var(--text)}
+.in-app .back,.in-app .back-top{display:none!important}
+.brand-site{display:flex;align-items:center;gap:10px}.brand-site img{border-radius:7px;flex:0 0 auto}.foot-name{font-family:var(--font-display);font-weight:800;font-size:15px;color:var(--text);margin-bottom:6px}.rail-foot{text-align:center}.foot-links{display:flex;justify-content:center;align-items:center;gap:12px}.foot-links .ico{display:inline-flex;color:var(--muted)}.foot-links .ico:hover{color:var(--text)}
+.brand .name{font-family:var(--font-display);font-weight:800;font-size:17px;line-height:1.2}
+.brand .role{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.4}
+.nav{padding:8px 0;flex:1}
+
+.grp{border:0;background:none;width:100%;display:flex;align-items:center;justify-content:space-between;
+     padding:12px 20px 9px;color:var(--text);font-family:var(--font-display);font-weight:600;font-size:12.5px;
+     letter-spacing:.11em;text-transform:none;cursor:pointer}
+.grp:hover{background:var(--surface-2)}
+.grp:focus-visible{outline:2px solid var(--b1);outline-offset:-2px}
+.chev{width:8px;height:8px;border-right:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);
+      transform:rotate(45deg);transition:transform .18s var(--ease-out);margin-right:2px;flex:none}
+.grp[aria-expanded="false"] .chev{transform:rotate(-45deg)}
+.grp[aria-expanded="false"]+.items{display:none}
+
+.sub{border:0;background:none;width:100%;display:flex;align-items:center;gap:8px;
+     padding:8px 20px 8px 22px;color:var(--muted);font-family:inherit;font-weight:600;font-size:14px;
+     cursor:pointer;text-align:left}
+.sub:hover{background:var(--surface-2);color:var(--text)}
+.sub:focus-visible{outline:2px solid var(--b1);outline-offset:-2px}
+.sub .chev{width:7px;height:7px}
+.sub[aria-expanded="false"]+.leaves{display:none}
+.leaves a{padding-left:36px}
+
+.items a,.leaves a{display:flex;align-items:center;gap:10px;padding:8px 20px 8px 22px;color:var(--muted);
+  text-decoration:none;font-size:14px;font-weight:600}
+.items a .bar,.leaves a .bar{width:3px;height:16px;border-radius:var(--r-xs);background:var(--c,var(--muted));opacity:.4;flex:none}
+.items a:hover,.leaves a:hover{color:var(--text);background:var(--surface-2)}
+.items a[aria-current="page"],.leaves a[aria-current="page"]{color:var(--text);background:var(--surface-2)}
+.items a[aria-current="page"] .bar,.leaves a[aria-current="page"] .bar{opacity:1;box-shadow:0 0 10px var(--c)}
+.items a:focus-visible,.leaves a:focus-visible{outline:2px solid var(--b1);outline-offset:-2px}
+
+.rail-foot{padding:13px 20px 20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.5}
+.rail-foot a{color:var(--muted)}
+
+/* ---------- main ---------- */
+main{margin-left:var(--rail);padding:44px clamp(24px,3vw,56px) 90px;max-width:none}
+.view{display:none}.view.on{display:block}
+body.full main{max-width:none;padding:0}
+body.wide main{max-width:none}
+.hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:26px 0 22px}
+.hcard{display:flex;flex-direction:column;gap:10px;padding:22px 22px 20px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface);color:var(--text);text-decoration:none;transition:border-color .2s var(--ease-out),background .2s var(--ease-out)}
+.hcard:hover{border-color:var(--b1-a45);background:var(--surface-2)}
+.hcard:focus-visible{outline:2px solid var(--b1);outline-offset:2px}
+.hk-t{font-family:var(--font-display);font-weight:800;font-size:22px}
+.hk-d{color:var(--muted);font-size:15px;line-height:1.55}
+.hk-go{margin-top:auto;color:var(--b1);font-size:14.5px}
+.home-link{margin-bottom:6px}
+.mk-pick{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-end}.mk-pick label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}.mk-pick select{min-width:240px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:15px}.mk-vs{color:var(--muted);padding-bottom:10px}.mk-table td,.mk-table th{vertical-align:top}.mk-table td:first-child{color:var(--muted);white-space:nowrap;padding-right:20px}.mk-table td.mk-na{color:var(--muted);font-style:italic}
+.arc-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.arc-tabs button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:14px;cursor:pointer}.arc-tabs button.on{color:var(--text);border-color:var(--b2)}.arc-post{margin-top:12px}.arc-grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;align-items:start}.arc-grid.one{grid-template-columns:1fr}.arc-grid .panel{margin:0}.arc-l video{width:100%;border-radius:10px;display:block}.arc-hook{margin:0 0 12px}@media (max-width:880px){.arc-grid{grid-template-columns:1fr}}
+.nb-ccb{font-weight:600;letter-spacing:.04em}.nb-sep{width:1px;background:var(--line);margin:0 4px}.nb-cc{font-weight:600}.nb-list{list-style:none;margin:0;padding:0}.nb-i{padding:12px 0;border-top:1px solid var(--line)}.nb-i:first-child{border-top:0;padding-top:0}.nb-i p{margin:6px 0}.nb-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.nb-per{font-size:12.5px;color:var(--muted)}.nb-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px}
+.trgrid>.trL>.panel{justify-content:flex-start;padding:0;background:none;border:0;box-shadow:none}.trgrid>.trL .clip{flex:0 0 auto;position:sticky;top:24px}
+.trgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+.trgrid>.trL{position:relative;align-self:stretch}
+.trgrid>.trL>.panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-start;margin:0}
+.trgrid>.trL .clip{flex:0 0 auto;display:block}
+.trgrid>.trL .clip video{width:100%;height:auto;max-height:100%;object-fit:contain}
+.trgrid .panel{margin-top:0}
+.trgrid>.trR>.panel+.panel{margin-top:18px}
+.trgrid>.trR>.panel:last-child{margin-bottom:0}
+.trgrid>.trR{display:flex;flex-direction:column}.trgrid>.trR>.panel{flex:0 0 auto}.trgrid>.trR>.panel:first-child{flex:1 1 auto;min-height:0;overflow-y:auto}  /* bottom box ends at the GIF bottom, top box stretches to fill (Ali, 16 Nov 2026) */
+@media (max-width:1180px){.trgrid{grid-template-columns:1fr}.trgrid>.trL{position:static;width:auto!important}.trgrid>.trL>.panel{position:static}.trgrid>.trL .clip video{width:100%;height:auto}}
+body.full #ab-home{display:none!important}
+.view.frame iframe{display:block;width:100%;height:100vh;border:0}
+/* full-page tools: keep the fixed Access / language pills above the frame, not on top of its controls (2026-11-09) */
+@media (min-width:881px){.view.frame{padding-top:52px}.view.frame iframe{height:calc(100vh - 52px)}}
+@media (max-width:880px){.view.frame iframe{height:calc(100vh - 56px)}}
+.eyebrow{font-family:var(--font-body);font-size:12px;letter-spacing:0;color:var(--muted)}
+h1{font-size:clamp(27px,3.2vw,37px);font-weight:800;margin:10px 0 14px}
+.lede{color:var(--text);font-size:18px;line-height:1.6;max-width:88ch;margin:0 0 12px}
+.note-p{color:var(--muted);max-width:96ch;margin:0 0 30px}
+p.body{color:var(--muted);max-width:96ch;margin:0 0 14px}
+p.body:last-child{margin-bottom:0}
+p.body strong{color:var(--text);font-weight:600}
+
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin-bottom:26px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:15px 17px}
+.fig .k{font-size:11.5px;letter-spacing:0;color:var(--muted);font-family:var(--font-body)}
+.fig .v{font-family:var(--font-mono);font-size:23px;font-weight:500;margin-top:6px}
+.fig .n{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:22px;margin-bottom:22px}
+.panel h2{font-size:17px;font-weight:600;margin-bottom:6px}
+.panel .note{font-size:13.5px;color:var(--muted);margin:0 0 18px;max-width:70ch}
+svg.chart{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:var(--r-xs);margin-right:6px;vertical-align:-1px}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-family:var(--font-body);font-size:11.5px;letter-spacing:0;color:var(--muted);font-weight:400;padding:0 0 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right}
+td.num{font-family:var(--font-mono)}
+tr:last-child td{border-bottom:0}
+a.post{color:var(--b1);text-decoration:none}
+a.post:hover{text-decoration:underline}
+.view.stale>:not(.eyebrow):not(.gatebox){display:none}
+.gatebox .pday{margin-top:10px}
+.wanim .wa-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.wanim .wa-date{font-family:var(--font-display);font-size:24px;font-weight:700;letter-spacing:-.02em}
+.wanim .wa-stats{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.wanim .wa-stats b{display:block;font-family:var(--font-mono);font-size:17px;font-weight:500;color:var(--text)}
+.wanim .wa-btn{font:inherit;font-size:13px;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:6px 14px;cursor:pointer}
+.wanim .wa-btn:focus-visible,.wanim .wa-days button:focus-visible{outline:2px solid var(--b1);outline-offset:2px}
+.wa-cur{stroke-dasharray:1;stroke-dashoffset:0;animation:wadraw 1.3s var(--ease-out)}
+@keyframes wadraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.wa-ghost{transition:opacity .6s var(--ease-out)}
+.wa-mix{display:flex;height:22px;border-radius:var(--r-s);overflow:hidden;margin-top:6px;background:var(--surface-2)}
+.wa-mix span{display:block;height:100%;transition:flex-basis .8s var(--ease-out);flex:0 0 0}
+.wa-rows{display:grid;gap:7px;margin-top:14px}
+.wa-row{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+.wa-track{position:relative;height:24px;background:var(--surface-2);border-radius:var(--r-s);overflow:hidden}
+.wa-fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:var(--r-s);transition:width .8s var(--ease-out)}
+.wa-val{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 8px;font-family:var(--font-mono);font-size:12.5px;white-space:nowrap;color:var(--bg);font-weight:500;transition:left .8s var(--ease-out)}
+.wa-val.out{color:var(--text);font-weight:400}
+@media (prefers-reduced-motion:reduce){.wa-fill,.wa-val{transition:none}}
+.wa-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+.wa-days button{font:inherit;text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);padding:7px 9px;color:var(--muted);cursor:pointer;font-size:12px;line-height:1.35}
+.wa-days button b{display:block;font-family:var(--font-mono);font-weight:500;color:var(--text);font-size:13px}
+.wa-days button.on{border-color:var(--b1);box-shadow:inset 0 0 0 1px var(--b1)}
+.wa-days button.seen b{color:var(--text)}.wa-days button:not(.seen):not(.on){opacity:.5}
+.wa-prog{height:3px;background:var(--surface-2);border-radius:var(--r-xs);margin-top:10px;overflow:hidden}
+.wa-prog i{display:block;height:100%;width:0;background:var(--b1)}
+@media (max-width:640px){.wa-days{grid-template-columns:repeat(4,1fr)}.wa-row{grid-template-columns:1fr;gap:3px}.wa-rows{gap:9px}}
+@media (prefers-reduced-motion:reduce){.wa-cur{animation:none}.wa-mix span{transition:none}}
+.pday{font-size:13px;color:var(--muted);margin:0 0 18px}
+.pday b{color:var(--text);font-weight:600}
+.posttext{white-space:pre-wrap;font-size:15px;line-height:1.65;color:var(--text);max-width:none;margin:0}
+.clip video{display:block;width:100%;max-width:none;border-radius:var(--r-m);border:1px solid var(--line);background:var(--frame)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:var(--r-xs);margin-right:6px;vertical-align:-1px}
+.ncards{display:grid;gap:12px}
+.ncard{border:1px solid var(--line);border-radius:var(--r-m);padding:16px 18px;background:var(--surface-2)}
+.ncard .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ncard .tg{font-size:13px;color:var(--muted)}
+.ncard .big{font-family:var(--font-mono);font-size:26px;margin:6px 0 4px}
+.ncard .big small{font-size:14px;color:var(--muted);margin-left:6px}
+.ncard p{margin:4px 0 0;font-size:14.5px;max-width:70ch}
+.ncard .why{color:var(--muted)}
+.dir{font-size:12px;padding:2px 8px;border-radius:var(--r-pill);border:1px solid var(--line);white-space:nowrap}
+.dir.up{color:var(--b5);border-color:var(--b5)}.dir.down{color:var(--b2);border-color:var(--b2)}.dir.flat{color:var(--muted);border-color:var(--muted)}
+.wkday{margin:0 0 26px}
+.wkday h2{font-size:18px;margin:0 0 10px}
+details.wk{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);margin-bottom:10px}
+details.wk>summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+details.wk>summary::-webkit-details-marker{display:none}
+details.wk>summary .hk{color:var(--muted);font-size:14px;flex:1 1 280px}
+details.wk[open]>summary{border-bottom:1px solid var(--line)}
+details.wk .wkb{padding:18px}
+details.wk .wkb .panel{background:var(--bg)}
+.tag{font-family:var(--font-body);font-size:11px;padding:2px 7px;border-radius:var(--r-s);border:1px solid var(--line);color:var(--muted)}
+.ok{color:var(--b2)} .bad{color:var(--b5)}
+
+.mix{display:grid;gap:8px}
+.mix .row{display:grid;grid-template-columns:120px 1fr 54px;align-items:center;gap:12px;font-size:14px}
+.mix .track{display:block;height:9px;background:var(--surface-2);border-radius:var(--r-s);overflow:hidden}
+.mix .fill{display:block;height:100%;border-radius:var(--r-s)}
+.mix .pc{font-family:var(--font-mono);text-align:right;color:var(--muted);font-size:13px}
+
+.empty{border:1px dashed var(--line);border-radius:var(--r-m);padding:28px;color:var(--muted);max-width:68ch}
+.empty strong{display:block;color:var(--text);font-family:var(--font-display);font-weight:600;margin-bottom:8px;font-size:16px}
+dl.method{margin:0}
+dl.method dt{font-family:var(--font-body);font-size:12px;color:var(--b1);letter-spacing:0;margin-top:16px}
+dl.method dt:first-child{margin-top:0}
+dl.method dd{margin:5px 0 0;color:var(--muted);font-size:14px;max-width:70ch}
+.foot{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px solid var(--line);padding-top:18px}
+
+
+/* ---------- dashboard ---------- */
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px}
+.dgrid .panel{margin-bottom:0}
+#k-figs{grid-template-columns:repeat(3,1fr)}
+.donut{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
+.donut svg{width:150px;height:150px}
+.dl{display:grid;gap:6px;font-size:13.5px}
+.dl div{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center}
+.dl i{width:10px;height:10px;border-radius:var(--r-xs)}
+.dl b{font-family:var(--font-body);font-weight:400;color:var(--muted)}
+.strip{display:flex;flex-wrap:wrap;gap:4px}
+.strip span{width:20px;height:20px;border-radius:var(--r-s);background:var(--surface-2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--font-body);font-size:12px;padding:4px 9px;border-radius:var(--r-s);border:1px solid var(--line);color:var(--muted)}
+#tip{position:fixed;z-index:60;pointer-events:none;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);padding:8px 11px;font-size:12.5px;line-height:1.45;color:var(--text);box-shadow:0 8px 24px var(--shade-2);max-width:260px;opacity:0;transition:opacity .08s}
+#tip.on{opacity:1}
+#tip b{font-family:var(--font-mono);font-weight:500}
+#tip .t{font-family:var(--font-body);font-size:11px;color:var(--muted);letter-spacing:0;margin-bottom:3px}
+[data-tip]{cursor:default}
+
+.scroller .sc-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-bottom:8px;gap:10px;flex-wrap:wrap}
+.scroller .sc-head b{color:var(--text);font-weight:500}
+.sc-presets{display:flex;gap:6px}
+.sc-presets button{font-family:var(--font-body);font-size:11.5px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line);border-radius:var(--r-s);padding:3px 9px;cursor:pointer}
+.sc-presets button.on,.sc-presets button:hover{color:var(--text);border-color:var(--b1)}
+.sc-track{position:relative;height:46px}
+.sc-track svg{position:absolute;inset:0;width:100%;height:100%}
+.sc-win{position:absolute;top:0;bottom:0;background:var(--b1-a12);border:1px solid var(--b1);border-radius:var(--r-s);pointer-events:none}
+.sc-track input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.sc-track input::-webkit-slider-runnable-track{background:none;height:100%}
+.sc-track input::-moz-range-track{background:none}
+.sc-track input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:14px;height:46px;border-radius:var(--r-s);background:var(--b1);cursor:ew-resize;border:0}
+.sc-track input::-moz-range-thumb{pointer-events:auto;width:14px;height:46px;border-radius:var(--r-s);background:var(--b1);cursor:ew-resize;border:0}
+.sc-track input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--text)}
+.fresh{display:flex;flex-wrap:wrap;gap:8px;margin:-14px 0 26px}
+.fresh span{font-family:var(--font-body);font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px 10px}
+.fresh span i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:0}
+.grp-h{display:flex;justify-content:space-between;align-items:baseline;margin:34px 0 14px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.grp-h span{font-family:var(--font-body);font-size:12px;letter-spacing:0;color:var(--text)}
+.grp-h .more{font-size:13px;color:var(--b1);text-decoration:none}
+.grp-h .more:hover{text-decoration:underline}
+.fig .d{font-family:var(--font-mono);font-size:11.5px;margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;color:var(--muted)}
+.fig.sk{min-height:104px;background:linear-gradient(90deg,var(--surface) 0,var(--surface-2) 50%,var(--surface) 100%);background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.minifigs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.minifigs div{border-left:2px solid var(--line);padding-left:10px}
+.minifigs .k{font-family:var(--font-body);font-size:11px;letter-spacing:0;color:var(--muted)}
+.minifigs .v{font-family:var(--font-mono);font-size:18px}
+.minifigs .n{font-size:12px;color:var(--muted);line-height:1.35}
+table.cmp td{vertical-align:middle}
+table.cmp td.num{width:30%}
+table.cmp .cv{display:inline-block;min-width:78px;color:var(--text)}
+table.cmp .cb{display:inline-block;position:relative;width:90px;height:12px;margin-left:10px;vertical-align:middle;background:linear-gradient(var(--muted),var(--muted)) center/1px 100% no-repeat}
+table.cmp .cb i{position:absolute;top:0;bottom:0;max-width:50%;background:var(--muted);border-radius:var(--r-xs);transform-origin:left}
+.minibar{position:fixed;z-index:30;display:flex;flex-direction:column;gap:8px;padding:9px 16px;background:var(--surface-trk);border:1px solid var(--b1-a45);border-top:0;border-radius:0 0 12px 12px;box-shadow:0 10px 24px var(--shade);font-family:var(--font-mono);font-size:12px;color:var(--muted);transform:translateY(-110%);opacity:0;pointer-events:none;transition:transform .15s ease,opacity .15s ease}
+.minibar.on{transform:none;opacity:1;pointer-events:auto}
+.minibar b{color:var(--text);font-weight:500}
+.minibar .mb-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.minibar .mb-l{flex:1;min-width:160px}
+.minibar .mb-track{height:32px}
+.minibar .mb-track input::-webkit-slider-thumb{height:32px}
+.minibar .mb-track input::-moz-range-thumb{height:32px}
+.minibar .btn{padding:3px 9px;font-size:11.5px}
+.trk{position:relative;border:1px solid var(--b1-a35);border-radius:16px;padding:0 14px 14px;background:var(--surface-trk)}
+.trk .panel{background:var(--surface-trk);border-color:var(--b1-a18)}
+.trk .tscroll thead th{background:var(--surface-trk)}
+.trk .dgrid{margin-bottom:22px}
+#tr-dash .trk>.scroller{margin:0 -14px 18px;border:0;border-bottom:1px solid var(--b1-a35);border-radius:15px 15px 0 0;background:var(--surface-trk)}
+.trk .trk-cap{font-family:var(--font-body);font-size:11px;letter-spacing:0;color:var(--b1);margin-bottom:8px}
+@media (max-width:880px){.trk{padding:0 8px 8px}#tr-dash .trk>.scroller{margin:0 -8px 14px}}
+.wbadge{display:inline-block;font-family:var(--font-body);font-style:normal;font-size:11px;font-weight:400;letter-spacing:0;color:var(--b1);border:1px solid var(--b1-a45);background:var(--b1-a08);border-radius:var(--r-pill);padding:1px 9px;margin-left:8px;vertical-align:2px}
+.wbadge:empty{display:none}
+.how{font-size:14px;color:var(--muted);margin:-4px 0 14px;max-width:72ch;line-height:1.55}
+.panel .how{margin:0 0 12px}
+.tagv{font-family:var(--font-body);font-size:12px;color:var(--muted);font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.stats .k{font-family:var(--font-body);font-size:10.5px;letter-spacing:0;color:var(--muted)}
+.stats .v{font-family:var(--font-mono);font-size:17px}
+.stats .n{font-size:12px;color:var(--muted)}
+.wd{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end}
+.wd .c{display:flex;flex-direction:column;align-items:center;gap:6px}
+.wd .col{width:100%;max-width:56px;height:120px;background:var(--surface-2);border-radius:var(--r-s);display:flex;align-items:flex-end;overflow:hidden}
+.wd .col i{display:block;width:100%;border-radius:4px 4px 0 0}
+.wd .p{font-family:var(--font-mono);font-size:12.5px}
+.wd .l{font-family:var(--font-body);font-size:11px;color:var(--muted)}
+.tview summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-family:var(--font-display);font-weight:600;font-size:17px;list-style:none}
+.tview summary::-webkit-details-marker{display:none}
+.tview summary span::before{content:"▸ ";color:var(--muted)}
+.tview[open] summary span::before{content:"▾ "}
+.tview[open] summary{margin-bottom:14px}
+.btn{font-family:var(--font-body);font-size:12px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:var(--r-s);padding:5px 11px;cursor:pointer}
+.btn:hover{border-color:var(--b1)}
+.tscroll{overflow-x:auto}
+.tscroll thead th{position:sticky;top:0;background:var(--surface)}
+svg.chart:focus-visible{outline:2px solid var(--b1);outline-offset:4px;border-radius:var(--r-s)}
+#tr-dash .scroller .sc-head{margin-bottom:10px}
+.vtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.vtabs button{font-family:var(--font-body);font-size:12px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line);border-radius:var(--r-s);padding:5px 11px;cursor:pointer}
+.vtabs button[aria-selected="true"],.vtabs button:hover{color:var(--text);border-color:var(--b1)}
+.vbody{display:grid;grid-template-columns:minmax(0,400px) 1fr;gap:24px;align-items:start}
+.vframe{background:var(--frame);border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden;aspect-ratio:4/5}
+.vframe video{width:100%;height:100%;display:block;object-fit:contain;background:var(--frame)}
+.vdates{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.vdates button{font-family:var(--font-body);font-size:12px;background:none;color:var(--muted);border:1px solid var(--line);border-radius:var(--r-s);padding:4px 9px;cursor:pointer}
+.vdates button.on,.vdates button:hover{color:var(--text);border-color:var(--b2)}
+a.btn{display:inline-block;text-decoration:none}
+.vside{display:flex;flex-direction:column;gap:16px;min-width:0}
+.vhead{border-top:1px solid var(--line);padding-top:14px}
+.vhead .t{font-family:var(--font-body);font-size:11.5px;letter-spacing:0;color:var(--muted)}
+.vhead .d{font-family:var(--font-display);font-weight:800;font-size:22px;margin:2px 0 6px}
+.vhead .note{margin:0}
+.vcard{border:1px solid var(--line);border-radius:var(--r-m);padding:14px 16px;background:var(--surface-2)}
+.vcard .h{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--font-body);font-size:11.5px;letter-spacing:0;color:var(--muted);margin-bottom:8px}
+.vcard .h b{font-size:15px;letter-spacing:0;color:var(--text);font-weight:500}
+.vcard ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.vcard li{display:grid;grid-template-columns:18px 1fr;gap:6px;font-size:13.5px;line-height:1.4}
+.vcard li span.dt{grid-column:2;font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.vcard .empty-s{font-size:13.5px;color:var(--muted)}
+.vlinks{display:flex;flex-wrap:wrap;gap:8px}
+.vstrip-h{font-family:var(--font-body);font-size:11.5px;letter-spacing:0;color:var(--muted);margin-bottom:-8px}
+.vstrip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.vstrip button{padding:0;border:1px solid var(--line);border-radius:var(--r-s);background:var(--frame);cursor:pointer;overflow:hidden;display:flex;flex-direction:column;color:var(--muted);font-family:var(--font-body);font-size:11px}
+.vstrip button img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;opacity:.7}
+.vstrip button span{padding:3px 0}
+.vstrip button.on{border-color:var(--b2);color:var(--text)}
+.vstrip button.on img,.vstrip button:hover img{opacity:1}
+
+@media (max-width:880px){.vbody{grid-template-columns:1fr}.vstrip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:880px){.minifigs{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr 1fr}.wd{gap:5px}.wd .col{height:90px}#k-figs{grid-template-columns:1fr 1fr}.dgrid{grid-template-columns:1fr;gap:16px;margin-bottom:16px}.donut{grid-template-columns:120px 1fr}.donut svg{width:120px;height:120px}}
+
+/* ---------- mobile ---------- */
+@media (max-width:520px){.back-top{display:none}}
+.topbar{display:none}.scrim{display:none}
+@media (max-width:880px){
+  .topbar{display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:40;height:56px;padding:0 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+  .topbar-t{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .topbar-t strong{font-family:var(--font-display);font-weight:800;font-size:15px}
+  .back-top{margin-left:auto;font-size:12.5px;color:var(--muted);text-decoration:none;white-space:nowrap}
+  .topbar-t em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .burger{width:38px;height:38px;flex:none;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface-2);display:grid;place-content:center;gap:4px;cursor:pointer;padding:0}
+  .burger span{display:block;width:16px;height:2px;border-radius:1px;background:var(--text)}
+  .burger:focus-visible{outline:2px solid var(--b1);outline-offset:2px}
+  .rail{position:fixed;inset:0 auto 0 0;width:min(86vw,300px);transform:translateX(-102%);transition:transform .22s var(--ease-out);box-shadow:0 0 40px var(--shade-3);z-index:50}
+  .rail.open{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:var(--scrim);z-index:45}
+  .scrim[hidden]{display:none}
+  main{margin-left:0;padding:24px 18px 64px}
+  .view{scroll-margin-top:64px}
+  .topbar{padding-right:196px}
+  .acct{top:10px;right:108px}
+  .acct-l{display:none}
+  .topbar-t strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  h1{font-size:25px}
+  .lede{font-size:16.5px}
+  .figs{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .fig{padding:13px 14px}.fig .v{font-size:20px}
+  .panel{padding:16px 14px;border-radius:var(--r-m)}
+  .mix .row{grid-template-columns:86px 1fr 46px;gap:9px;font-size:13px}
+  table{font-size:13px}
+}
+@media (max-width:520px){.figs{grid-template-columns:1fr 1fr}.fig .v{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- ===== POWER ANALYTICS INTRO — paste right after <body> ===== -->
+<div id="pa-intro" aria-hidden="true">
+  <svg class="pa-chart" viewBox="0 0 960 400" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <linearGradient id="paLine" x1="0" x2="1">
+        <stop offset="0" stop-color="#38bdf8"/>
+        <stop offset=".5" stop-color="#facc15"/>
+        <stop offset="1" stop-color="#f97316"/>
+      </linearGradient>
+      <radialGradient id="paSun">
+        <stop offset="0" stop-color="#fde68a"/>
+        <stop offset=".45" stop-color="#facc15" stop-opacity=".9"/>
+        <stop offset="1" stop-color="#facc15" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="paGlow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+
+    <!-- 24h grid -->
+    <g class="pa-grid">
+      <line x1="40" y1="340" x2="920" y2="340"/>
+      <line x1="40" y1="260" x2="920" y2="260"/>
+      <line x1="40" y1="180" x2="920" y2="180"/>
+      <line x1="40" y1="100" x2="920" y2="100"/>
+    </g>
+    <g class="pa-hours">
+      <text x="40" y="365">00</text><text x="260" y="365">06</text>
+      <text x="480" y="365">12</text><text x="700" y="365">18</text><text x="905" y="365">24</text>
+    </g>
+
+    <!-- sun path -->
+    <circle class="pa-sun" r="34" fill="url(#paSun)"/>
+
+    <!-- duck curve: net load -->
+    <path class="pa-duck" filter="url(#paGlow)" stroke="url(#paLine)"
+      d="M40,170 C120,190 200,200 260,175 C330,145 380,250 480,290 C580,320 630,250 700,95 C760,60 830,110 920,150"/>
+    <circle class="pa-dot" r="6"/>
+  </svg>
+
+  <div class="pa-title">
+    <span>P</span><span>O</span><span>W</span><span>E</span><span>R</span><span class="sp"></span><span>A</span><span>N</span><span>A</span><span>L</span><span>Y</span><span>T</span><span>I</span><span>C</span><span>S</span>
+  </div>
+  <div class="pa-sub">Turkish electricity, read plainly.</div>
+  <div class="pa-by">Prepared by: Ali Bingül</div>
+  <button class="pa-skip" type="button">Skip ›</button>
+</div>
+
+<style>
+#pa-intro{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 60%,#14203d 0%,#070b17 70%);color:#e5e7eb;
+  font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;
+  animation:paOut 0.21s ease-in 1.50s forwards}
+#pa-intro .pa-chart{width:min(92vw,900px);height:auto;margin-top:-6vh}
+#pa-intro .pa-grid line{stroke:#1f2a44;stroke-width:1;stroke-dasharray:4 6;opacity:0;animation:paFade 0.15s ease-out 0.03s forwards}
+#pa-intro .pa-hours text{fill:#475569;font-size:13px;letter-spacing:.08em;opacity:0;animation:paFade 0.15s ease-out 0.09s forwards}
+#pa-intro .pa-duck{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:1200;stroke-dashoffset:1200;
+  animation:paDraw 0.57s cubic-bezier(.65,0,.35,1) .12s forwards}
+#pa-intro .pa-dot{fill:#fff;offset-path:path("M40,170 C120,190 200,200 260,175 C330,145 380,250 480,290 C580,320 630,250 700,95 C760,60 830,110 920,150");
+  offset-distance:0%;opacity:0;filter:drop-shadow(0 0 8px #facc15);
+  animation:paRide 0.57s cubic-bezier(.65,0,.35,1) .12s forwards, paPulse 0.9s ease-in-out 0.69s infinite}
+#pa-intro .pa-sun{offset-path:path("M260,330 Q480,-40 700,330");offset-distance:0%;opacity:0;
+  animation:paSunMove 0.57s cubic-bezier(.65,0,.35,1) .12s forwards}
+#pa-intro .pa-title{display:flex;gap:.06em;font-size:clamp(26px,5.2vw,58px);font-weight:800;letter-spacing:.12em;margin-top:-2vh}
+#pa-intro .pa-title span{opacity:0;transform:translateY(18px);display:inline-block;
+  background:linear-gradient(90deg,#38bdf8,#facc15,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent;
+  background-size:1500% 100%;animation:paLetter 0.15s cubic-bezier(.2,.8,.2,1) forwards}
+#pa-intro .pa-title .sp{width:.45em}
+#pa-intro .pa-sub{margin-top:14px;font-size:clamp(13px,1.6vw,17px);color:#94a3b8;letter-spacing:.06em;opacity:0;
+  animation:paFade 0.18s ease-out 0.87s forwards}
+#pa-intro .pa-by{margin-top:10px;font-size:clamp(11px,1.2vw,13px);color:#64748b;letter-spacing:.14em;opacity:0;
+  animation:paFade 0.15s ease-out 0.93s forwards}
+#pa-intro .pa-skip{position:absolute;bottom:22px;right:24px;background:none;border:1px solid #334155;color:#94a3b8;
+  font:inherit;font-size:13px;padding:6px 14px;border-radius:999px;cursor:pointer;opacity:.7}
+#pa-intro .pa-skip:hover{opacity:1;color:#fff;border-color:#64748b}
+#pa-intro.pa-done{animation:paOut 0.10s ease-in forwards}
+
+@keyframes paDraw{to{stroke-dashoffset:0}}
+@keyframes paRide{0%{opacity:1;offset-distance:0%}100%{opacity:1;offset-distance:100%}}
+@keyframes paSunMove{0%{opacity:0;offset-distance:0%}15%{opacity:1}85%{opacity:1}100%{opacity:0;offset-distance:100%}}
+@keyframes paPulse{50%{r:9}}
+@keyframes paFade{to{opacity:1}}
+@keyframes paLetter{to{opacity:1;transform:none}}
+@keyframes paOut{to{opacity:0;transform:scale(1.04);visibility:hidden}}
+
+@media (prefers-reduced-motion:reduce){#pa-intro{display:none!important}}
+</style>
+
+<script>
+(function(){
+  var el=document.getElementById('pa-intro'); if(!el) return;
+  var seen=false; try{seen=sessionStorage.getItem('paIntroSeen')==='1';}catch(e){}
+  if(seen){el.remove();return;}
+  try{sessionStorage.setItem('paIntroSeen','1');}catch(e){}
+  // stagger letters (0.63s → 0.85s)
+  el.querySelectorAll('.pa-title span').forEach(function(s,i){
+    s.style.animationDelay=(0.63+i*0.014)+'s';
+    s.style.backgroundPosition=(i*7)+'% 0';
+  });
+  document.documentElement.style.overflow='hidden';
+  function done(){ if(!el.isConnected) return; el.classList.add('pa-done');
+    setTimeout(function(){el.remove();document.documentElement.style.overflow='';},380); }
+  el.querySelector('.pa-skip').addEventListener('click',done);
+  el.addEventListener('animationend',function(e){ if(e.target===el) {el.remove();document.documentElement.style.overflow='';} });
+  setTimeout(done,2000); // safety net
+})();
+</script>
+<!-- ===== /POWER ANALYTICS INTRO ===== -->
+
+
+<a class="acct" id="acct" href="#plans" data-view="plans" aria-label="Your plan"><span class="acct-l">Access</span> <b id="acct-t">Free</b></a>
+<header class="topbar">
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="rail"><span></span><span></span><span></span></button>
+  <div class="topbar-t"><strong>Power Analytics</strong><em id="topbar-sec">Home</em></div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+
+<nav class="rail" id="rail" aria-label="Sections">
+  <div class="brand">
+    <div class="name brand-site"><img src="icons/icon-192.png" alt="" width="28" height="28">Power Analytics</div>
+  </div>
+
+  <div class="nav">
+    <div class="items home-link"><a href="#home" data-view="home" style="--c:var(--text)"><span class="bar"></span>Home</a><a href="#markets" data-view="markets" style="--c:var(--muted)"><span class="bar"></span>Market structure</a><a href="#plans" data-view="plans" style="--c:var(--b3)"><span class="bar"></span>Access code</a></div>
+    <button class="grp" aria-expanded="true">TÜRKİYE<span class="chev"></span></button>
+    <div class="items">
+      <a href="#tr-news" data-view="tr-news" style="--c:var(--b1)"><span class="bar"></span>Energy news</a>
+      <button class="sub" aria-expanded="true">Daily<span class="chev"></span></button>
+      <div class="leaves">
+        <a href="#tr-netload" data-view="tr-netload" style="--c:var(--b1)"><span class="bar"></span>Day-ahead outlook</a>
+        <a href="#tr-daily"   data-view="tr-daily"   style="--c:var(--b1)"><span class="bar"></span>Day-end scorecard</a>
+        <a href="#tr-dash"    data-view="tr-dash"    style="--c:var(--b1)"><span class="bar"></span>Forecast scorecard</a>
+      </div>
+      <button class="sub prop-only" aria-expanded="true">Parameters<span class="chev"></span></button>
+      <div class="leaves prop-only">
+        <a href="#gip-prop" data-view="gip-prop" class="prop-only" title="Intraday (GİP) SmartBot formula and its backtest" style="--c:var(--muted)"><span class="bar"></span>GİP Prop Bot</a>
+      </div>
+      <button class="sub tier-custom" aria-expanded="true">Monthly<span class="chev"></span></button>
+      <div class="leaves tier-custom">
+        <a href="#tr-outlook" data-view="tr-outlook" title="Monthly PTF outlook 24 months ahead with your own inputs, backtest and sensitivity; untested scenarios to 2031" style="--c:var(--muted)"><span class="bar"></span>Forecast vs actual</a>
+      </div>
+      <button class="sub" aria-expanded="false">Published archive<span class="chev"></span></button>
+      <div class="leaves">
+        <a href="#archive-daily"   data-view="archive-daily"   style="--c:var(--b5)"><span class="bar"></span>Daily</a>
+        <a href="#archive-weekly"  data-view="archive-weekly"  style="--c:var(--b5)"><span class="bar"></span>Weekly</a>
+        <a href="#archive-monthly" data-view="archive-monthly" style="--c:var(--b5)"><span class="bar"></span>Monthly</a>
+        <a href="#archive-news"    data-view="archive-news"    style="--c:var(--b5)"><span class="bar"></span>News</a>
+      </div>
+      <button class="sub pro-only" aria-expanded="true">Simulations<span class="chev"></span></button>
+      <div class="leaves pro-only">
+        <a class="pro-only" href="#tr-bess" data-view="tr-bess" title="BESS: Battery Energy Storage System" style="--c:var(--muted)"><span class="bar"></span>BESS Simulator</a>
+      </div>
+    </div>
+
+    <button class="grp custom-only" aria-expanded="true">CUSTOM PRODUCTS<span class="chev"></span></button>
+    <div class="items custom-only">
+      <button class="sub tier-custom" aria-expanded="true">Türkiye<span class="chev"></span></button>
+      <div class="leaves tier-custom">
+        <a href="#tr-dpf" data-view="tr-dpf" title="Next-day hourly PTF forecast and its track record" style="--c:var(--muted)"><span class="bar"></span>Daily Price Forecast</a>
+        <a href="#tr-weekly" data-view="tr-weekly" class="admin-only" style="--c:var(--b2)"><span class="bar"></span>Weekly</a>
+      </div>
+      <button class="sub admin-only" aria-expanded="true">Great Britain<span class="chev"></span></button>
+      <div class="leaves admin-only">
+        <a href="#gb-weekly" data-view="gb-weekly" style="--c:var(--b2)"><span class="bar"></span>Weekly</a>
+      </div>
+    </div>
+
+    <button class="grp" aria-expanded="true">GREAT BRITAIN<span class="chev"></span></button>
+    <div class="items">
+      <button class="sub" aria-expanded="true">Daily<span class="chev"></span></button>
+      <div class="leaves">
+        <a href="#gb-outlook"  data-view="gb-outlook"  style="--c:var(--b1)"><span class="bar"></span>Day-ahead outlook</a>
+        <a href="#gb-analysis" data-view="gb-analysis" style="--c:var(--b1)"><span class="bar"></span>Day-end scorecard</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="rail-foot"><div class="foot-name">Ali Bingül</div><div class="foot-links"><a href="https://alibingul-dev.github.io/">About the author</a><a class="ico" href="https://www.linkedin.com/in/ali-bing%C3%BCl-b0666a30" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0z"/></svg></a><a class="ico" href="https://github.com/alibingul-dev" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57v-2c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .3"/></svg></a></div></div>
+</nav>
+
+<main>
+
+<!-- ===== NET LOAD OUTLOOK ===== -->
+<section class="view on" id="home">
+  <h1>Welcome</h1>
+  <p class="lede">Power markets, read plainly. Every day this site turns open market data into a short, checkable reading of what happened and what the next day looks like.</p>
+  <p class="note-p">Pick a market to start. Each page shows the day's chart first, then the written reading and how it was worked out. Nothing here is advice or a price forecast.</p>
+  <div class="hcards">
+    <a class="hcard" href="#tr-netload" data-view="tr-netload">
+      <span class="hk-t">Türkiye</span>
+      <span class="hk-d">Tomorrow's net load outlook, yesterday's day-end scorecard and energy news, built on EPİAŞ open data.</span>
+      <span class="hk-go">Open Türkiye →</span>
+    </a>
+    <a class="hcard" href="#gb-analysis" data-view="gb-analysis">
+      <span class="hk-t">Great Britain</span>
+      <span class="hk-d">The closed day's prices and generation, tomorrow's wind outlook and how the British market is built, from Elexon and NESO data.</span>
+      <span class="hk-go">Open Great Britain →</span>
+    </a>
+  </div>
+  <div class="panel" id="tl-box" data-noi18n><h2 id="tl-t"></h2><p class="note" id="tl-n" style="margin:0 0 12px"></p><div class="tablewrap"><table class="tl"><tbody id="tl-rows"></tbody></table></div></div>
+  <p class="note-p">New pages and markets are added over time. Use the menu on the left to move between them.</p>
+  <p class="note-p"><a class="post" href="#plans" data-view="plans">Access code →</a></p>
+</section>
+
+<section class="view" id="tr-netload">
+  <div class="gatebox" id="tr-netload-gate"></div>
+  <h1 id="d-title">Loading…</h1>
+  <p class="note-p" id="d-hook">Tomorrow evening sits in the very high net load band.</p>
+  <div id="tr-netload-post"></div>
+  <div class="panel">
+    <div id="tr-netload-method"><dl class="method">
+      <dt>NET LOAD</dt><dd>Load plan minus wind forecast minus solar.</dd>
+      <dt>SOLAR</dt><dd>No EPİAŞ forecast exists. Shaped from the mean realised profile of the seven preceding days, which includes distributed rooftop output derived as consumption minus metered generation.</dd>
+      <dt>BANDS</dt><dd>Quintiles of the last thirty days, not of the target day.</dd>
+      <dt>SCOPE</dt><dd>Descriptive analysis of published data. Not advice, not a forecast, not a trading recommendation.</dd>
+    </dl></div>
+  </div>
+</section>
+
+<!-- ===== ACTUAL VS OUTLOOK ===== -->
+<section class="view" id="tr-actual">
+  <div class="eyebrow">Türkiye, daily, ex-post check</div>
+  <h1>Actual vs outlook</h1>
+  <p class="lede">Every net load outlook is published before the day-ahead price exists. The next day the same hours can be checked against what actually cleared, which is the only honest way to know whether the method is worth anything.</p>
+  <p class="note-p">The outlook never forecasts price. What it claims is structural: which hours sit at the bottom of the range and which sit at the top. Those claims either hold or they do not, and the record below is kept whether they do or not.</p>
+
+  <div class="figs" id="x-figs"></div>
+
+  <div id="x-days"></div>
+
+  <div class="panel">
+    <h2>What a failed check means</h2>
+    <p class="body">The method has three ways to be wrong, and each points somewhere different. If the low block lands in the right hours but the price does not follow, the bid stack is doing the work rather than the fundamentals. If the block itself lands in the wrong hours, the solar shaping is off, which is the weakest input because no forecast is published. If the evening block is right but the ramp is not, the wind forecast missed.</p>
+    <p class="body">Recording which of the three fails is more useful than recording whether the day was right.</p>
+  </div>
+</section>
+
+<!-- ===== DAILY MARKET ANALYSIS ===== -->
+<section class="view" id="tr-daily">
+  <div class="gatebox" id="tr-daily-gate"></div>
+  <h1 id="m-title">Loading…</h1>
+  <p class="note-p" id="m-hook"></p>
+  <div id="tr-daily-post"></div>
+  <div class="panel">
+    <div id="tr-daily-method"><p class="body">Published after settlement data lands, from EPİAŞ open data. Every number is read from tool output rather than typed from memory, and the balancing figures separate market imbalance from grid constraints.</p></div>
+  </div>
+</section>
+
+<!-- ===== MARKET DASHBOARD ===== -->
+<section class="view" id="tr-dash">
+  <div class="eyebrow" id="fc-eyebrow">Türkiye, forecast scorecard</div>
+  <h1 id="fc-title">Forecast scorecard</h1>
+  <p class="lede" id="fc-lede">Every day between 12:30 and 12:59, after the day-ahead market has closed and before its price is out, the system makes six checkable claims about tomorrow: demand, consumption, wind and net load. No prices. The next morning each claim is marked right or wrong, and every record stays on file.</p>
+  <div data-noi18n>
+    <div class="figs" id="fc-figs"></div>
+    <div class="panel"><h2 id="fc-cur-t"></h2><p class="note" id="fc-cur-n" style="margin:0 0 12px"></p><div class="tablewrap"><table><tbody id="fc-cur"></tbody></table></div></div>
+    <div class="panel"><h2 id="fc-last-t"></h2><p class="note" id="fc-last-n" style="margin:0 0 12px"></p><div class="tablewrap"><table><thead><tr><th id="fc-h1"></th><th id="fc-h2"></th><th id="fc-h3"></th></tr></thead><tbody id="fc-last"></tbody></table></div></div>
+    <div class="panel"><h2 id="fc-rec-t"></h2><div class="tablewrap"><table><thead><tr><th id="fc-r1"></th><th id="fc-r2" class="num"></th><th id="fc-r3" class="num"></th></tr></thead><tbody id="fc-rec"></tbody></table></div><p class="note" id="fc-rec-n" style="margin:14px 0 0"></p></div>
+  </div>
+  <div hidden id="k-legacy">
+  <div class="eyebrow">Türkiye, market dashboard (retired)</div>
+  <h1 id="k-title">Loading…</h1>
+  <p class="note-p">Türkiye's electricity market on one page: what happened yesterday, what we expect tomorrow, and how often our expectations turned out right. Point at any chart (or tap it on a phone) to see the numbers behind it.</p>
+  <div class="fresh" id="k-fresh"></div>
+
+  <div class="grp-h"><span>Yesterday: the closed day</span></div>
+  <p class="how">Wholesale electricity prices (TL per MWh) set the day before by the day-ahead market, and what actually happened on the grid.</p>
+  <div class="figs" id="k-figs"><div class="fig sk"></div><div class="fig sk"></div><div class="fig sk"></div><div class="fig sk"></div><div class="fig sk"></div><div class="fig sk"></div></div>
+
+  <div class="dgrid">
+    <div class="panel">
+      <h2>Where the electricity came from</h2>
+      <p class="how">Share of the day's electricity by source. Renewables are hydro, wind, solar and other clean sources.</p>
+      <p class="note" id="k-mixnote"></p>
+      <div class="donut"><svg id="k-donut" viewBox="0 0 120 120" role="img" aria-label="Generation mix"></svg><div class="dl" id="k-dl"></div></div>
+    </div>
+    <div class="panel">
+      <h2>Last-minute corrections</h2>
+      <p class="how">Plans never match reality exactly, so the grid operator orders plants to produce more (up) or less (down) in real time. More corrections means the day was harder to predict. The table shows the three hours where corrections cost the most: DA is the day-ahead price, RT the real-time price.</p>
+      <p class="note" id="k-balnote"></p>
+      <div class="mix" id="k-bal"></div>
+      <p class="note" id="k-cons" style="margin:16px 0 0"></p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Compared with recent days</h2>
+    <p class="how">How yesterday differs from the day before and from the same weekday a week earlier. ▲ higher, ▼ lower; the bar shows how big the change is.</p>
+    <table class="cmp"><thead><tr><th></th><th class="num" id="k-cmp-h1">vs day before</th><th class="num" id="k-cmp-h7">vs week before</th></tr></thead><tbody id="k-cmp"></tbody></table>
+  </div>
+
+  <div class="grp-h"><span>Tomorrow: the outlook</span><a href="#tr-netload" class="more">Full outlook</a></div>
+  <p class="how">Published before tomorrow's prices are set. Net load is demand minus wind and solar: the part coal, gas and hydro must cover. Hours with the least net load are usually the cheapest, hours with the most are usually the dearest.</p>
+  <div class="panel">
+    <h2 id="k-nxt-t">Net load outlook</h2>
+    <p class="note" id="k-nxt-note"></p>
+    <div class="minifigs" id="k-nxt-figs"></div>
+    <svg class="chart" id="k-nxt" viewBox="0 0 900 220" role="img" aria-label="Next-day net load by hour" tabindex="0"></svg>
+    <div class="legend">
+      <span><i style="background:var(--b1)"></i>Blue band: hours we expect to be cheapest</span>
+      <span><i style="background:var(--b5)"></i>Red band: hours we expect to be dearest</span>
+      <span><i style="background:var(--text)"></i>Net load, MWh</span>
+    </div>
+  </div>
+
+  <div class="grp-h"><span>Track record: were we right?</span></div>
+  <p class="how">Every outlook makes four claims that can be checked once prices are known: (1) the cheapest hour falls in the blue band, (2) the cheapest four hours in a row start there, (3) the dearest hour falls in the red band, (4) the dearest four hours in a row start there. The day after, each claim is marked right or wrong. Days without a red band carry only the first two claims.</p>
+  <div class="trk">
+  <div class="panel scroller" id="k-sc">
+    <div class="trk-cap">Filter for everything in this box</div>
+    <div class="sc-head"><span>Window <b id="k-sclbl">—</b></span>
+      <div class="sc-presets"><button data-n="7">7D</button><button data-n="14">14D</button><button data-n="30">30D</button><button data-n="0" class="on">All</button></div></div>
+      <p class="pro-note note" style="margin:6px 0 0">The last seven days are shown. <a class="post" href="#plans" data-view="plans">Older days open with an access code</a>.</p>
+    <div class="sc-track"><svg id="k-scmini" viewBox="0 0 900 46" preserveAspectRatio="none"></svg><div class="sc-win" id="k-scwin"></div>
+      <input type="range" id="k-sca" min="0" max="0" value="0" aria-label="Window start">
+      <input type="range" id="k-scb" min="0" max="0" value="0" aria-label="Window end"></div>
+    <p class="note sc-note" style="margin:10px 0 0">Pick the days to look at: drag the blue handles or press 7D, 14D, 30D. Grey bars are each day's four-hour spread. <b style="color:var(--text);font-weight:600">It changes every panel inside this blue frame</b>, each marked with the same date tag. The sections above the frame always show yesterday and tomorrow.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Four-hour price spread, day by day <span class="wbadge"></span></h2>
+    <p class="how">For each day: the average price of its four most expensive hours in a row, minus the average of its four cheapest. Roughly what a battery earns per MWh by charging in the cheap hours and selling in the dear ones. Taller bar = bigger gap between cheap and expensive hours. The white line is the seven-day average.</p>
+    <p class="note" id="k-spnote"></p>
+    <svg class="chart" id="k-spread" viewBox="0 0 900 260" role="img" aria-label="Daily price spread with seven-day average" tabindex="0"></svg>
+    <div class="legend">
+      <span><i style="background:var(--b3)"></i>Dearest 4 h minus cheapest 4 h, TL/MWh</span>
+      <span><i style="background:var(--text)"></i>Seven-day average</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>How often the outlook was right <span class="wbadge"></span></h2>
+    <p class="how">Of all claims made in the past seven days, the share that turned out right. 75% means three in four. The dashed line is the average over the days you selected. Rising line = the outlook is getting better.</p>
+    <p class="note" id="k-hrnote"></p>
+    <svg class="chart" id="k-hr" viewBox="0 0 900 220" role="img" aria-label="Seven-day rolling share of claims held" tabindex="0"></svg>
+    <div class="legend">
+      <span><i style="background:var(--b2)"></i>Share of claims right, past 7 days</span>
+      <span><i style="background:var(--muted)"></i>Average over selected days</span>
+    </div>
+  </div>
+
+  <div class="dgrid">
+    <div class="panel">
+      <h2>Day by day <span class="tagv" id="k-rectag"></span> <span class="wbadge"></span></h2>
+      <p class="how">One square per day, oldest first. Colour shows how many of that day's claims were right.</p>
+      <p class="note" id="k-recnote"></p>
+      <div class="strip" id="k-strip"></div>
+      <div class="legend">
+        <span><i style="background:var(--b2)"></i>All right</span>
+        <span><i style="background:var(--b3)"></i>3 of 4 right</span>
+        <span><i style="background:var(--b4)"></i>Half right</span>
+        <span><i style="background:var(--b5)"></i>1 or none right</span>
+      </div>
+      <div class="stats" id="k-stats"></div>
+    </div>
+    <div class="panel">
+      <h2>Which claim is most reliable <span class="wbadge"></span></h2>
+      <p class="how">For each of the four claims, how often it was right over the selected days.</p>
+      <div class="mix" id="k-claims"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Is the outlook better on some weekdays? <span class="wbadge"></span></h2>
+    <p class="note" id="k-wdnote"></p>
+    <div class="wd" id="k-wd"></div>
+  </div>
+
+  <details class="panel tview">
+    <summary><span>Checked days as a table <i class="wbadge"></i></span><button type="button" id="k-csv" class="btn pro-only">Download CSV</button></summary>
+    <div class="tscroll"><table>
+      <thead><tr><th>Day</th><th>Low block</th><th>Top block</th><th class="num">Held</th><th class="num">4 h spread</th></tr></thead>
+      <tbody id="k-rows"></tbody>
+    </table></div>
+  </details>
+  </div>
+  </div>
+</section>
+
+<!-- ===== ARCHIVE ===== -->
+<section class="view" id="tr-archive">
+  <div class="eyebrow" id="arc-eb">Archive</div>
+  <h1 id="arc-t">Published analysis</h1>
+  <p class="lede" id="arc-le"></p>
+  <div data-noi18n>
+    <div class="arc-tabs" id="arc-cats"></div>
+    <div class="pro-note panel" id="arc-pro"><p class="note" style="margin:0" id="arc-pro-t"></p></div>
+    <div id="a-rows"><p class="note-p">Loading…</p></div>
+  </div>
+</section>
+
+<section class="view" id="tr-news">
+  <div class="gatebox" id="tr-news-gate"></div>
+  <h1 id="n-title">Loading…</h1>
+  <p class="note-p" id="n-hook"></p>
+  <div id="nb-tagbar" data-noi18n></div>
+  <div id="tr-news-post"></div>
+  <div class="panel">
+    <div id="tr-news-method"><p class="body">Only news that has a path to the electricity price makes the cut. Each item says which way it pushes the price and why, and every source is checked before it is used.</p></div>
+  </div>
+</section>
+
+<section class="view" id="tr-weekly">
+  <div class="eyebrow">Türkiye, weekly</div>
+  <h1>Last seven post days</h1>
+  <p class="lede">Every Türkiye post from the last seven post days: the day-end scorecard, the net load outlook and the energy news.</p>
+  <p class="note-p">Today's posts are under Daily. This page holds the seven days before today that had at least one post. Days without a post are skipped, so the list can reach back further than a calendar week. Open a post to see its chart, its clip and the full text.</p>
+  <div id="tr-weekly-body"><p class="note-p">Loading…</p></div>
+</section>
+
+<section class="view" id="gb-analysis">
+  <div class="gatebox" id="gb-analysis-gate"></div>
+  <h1 id="g-title">Loading…</h1>
+  <p class="note-p" id="g-hook"></p>
+  <div id="gb-analysis-post"></div>
+  <div class="panel">
+    <div id="gb-analysis-method"><p class="body">Published after settlement data lands, from Elexon open data. The system price is what a generator or supplier pays or receives for every MWh it is out of balance.</p></div>
+  </div>
+</section>
+
+<section class="view" id="gb-outlook">
+  <div class="gatebox" id="gb-outlook-gate"></div>
+  <h1 id="go-title">Loading…</h1>
+  <p class="note-p" id="go-hook"></p>
+  <div id="gb-outlook-post"></div>
+  <div class="panel">
+    <div id="gb-outlook-method"><p class="body">The system operator's own day-ahead wind forecast (Elexon Insights), published before the day starts. Wind is the source that swings most in Great Britain: a windy hour usually means cheaper power, a still hour dearer.</p></div>
+  </div>
+</section>
+
+<section class="view" id="gb-weekly">
+  <div class="eyebrow">Great Britain, weekly</div>
+  <h1>Last seven post days</h1>
+  <p class="lede">Every Great Britain post from the last seven post days: the closed-day analysis and the day-ahead wind outlook.</p>
+  <p class="note-p">Today's posts are under Daily. This page holds the seven days before today that had at least one post. Days without a post are skipped, so the list can reach back further than a calendar week. Open a post to see its chart, its clip and the full text.</p>
+  <div id="gb-weekly-body"><p class="note-p">Loading…</p></div>
+</section>
+
+<!-- ===== GB STRUCTURE ===== -->
+<section class="view frame" id="tr-bess"><iframe data-src="bess.html" title="BESS Investment Simulator"></iframe></section>
+<section class="view frame" id="tr-outlook"><iframe data-src="outlook-lab.html" title="Forecast vs actual"></iframe></section>
+<section class="view frame" id="tr-dpf"><iframe data-src="price-forecast.html" title="Daily Price Forecast"></iframe></section>
+<section class="view frame" id="gip-prop"><iframe data-src="prop.html" title="GİP Prop Bot"></iframe></section>
+
+<section class="view" id="markets">
+  <div class="eyebrow" id="mk-eyebrow">Market structure</div>
+  <h1 id="mk-title">Compare two power markets</h1>
+  <p class="lede" id="mk-lede">Pick any two countries. Every market runs the same sequence, day-ahead, intraday, balancing, but the rules differ in ways that change what an imbalance costs.</p>
+  <div class="panel mk-pick" data-noi18n>
+    <label><span id="mk-la">Country 1</span><select id="mk-a"></select></label>
+    <span class="mk-vs">vs</span>
+    <label><span id="mk-lb">Country 2</span><select id="mk-b"></select></label>
+  </div>
+  <div class="panel" data-noi18n><div class="tablewrap"><table class="mk-table"><thead><tr><th id="mk-th"></th><th id="mk-ha"></th><th id="mk-hb"></th></tr></thead><tbody id="mk-body"></tbody></table></div><p class="note" id="mk-note" style="margin:14px 0 0"></p></div>
+  <div class="panel" id="mk-pair" data-noi18n hidden><h2 id="mk-pair-t"></h2><div id="mk-pair-b"></div></div>
+</section>
+
+<!-- ===== PLANS AND EARLY ACCESS ===== -->
+<section class="view plans-paused" id="plans">
+<style>
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:8px 0 34px}
+.pl-card{display:flex;flex-direction:column;gap:12px;padding:22px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface)}
+.pl-card.pro{border-color:var(--b1-a45);background:var(--surface-2)}
+.pl-name{font-family:var(--font-display);font-weight:800;font-size:22px}
+.pl-tag{align-self:flex-start;font-size:12.5px;color:var(--b1);border:1px solid var(--b1-a35);border-radius:var(--r-pill);padding:2px 10px}
+.pl-price{font-size:15px;color:var(--muted)}
+.pl-price .mono{font-size:26px;color:var(--text);font-weight:500;margin-right:4px}
+.pl-alt{font-size:14px;color:var(--muted);line-height:1.5;margin-top:-4px}
+.pl-alt .mono{color:var(--text)}
+.pl-card ul{margin:4px 0 0;padding-left:18px;color:var(--text);font-size:15px;line-height:1.55}
+.pl-card li{margin-bottom:6px}
+.pro-row{display:flex;gap:10px;flex-wrap:wrap}
+.pro-row input{flex:1 1 220px;max-width:340px;font:500 15px/1 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;padding:11px 13px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface-2);color:var(--text)}
+.pro-row input:focus-visible{outline:2px solid var(--b1);outline-offset:1px}
+.linkbtn{background:none;border:0;padding:0;color:var(--b1);font:inherit;cursor:pointer;text-decoration:underline}
+.pro-on{display:none;color:var(--text)}
+html:not(.is-pro) .pro-only{display:none!important}html:not([data-tier="custom"]):not(.has-prop) .custom-only{display:none!important}html:not([data-tier="custom"]) .tier-custom{display:none!important}html:not(.has-prop) .prop-only{display:none!important}html:not(.is-admin) .admin-only{display:none!important}
+.is-pro .pro-on{display:block}.is-pro #pro-form,.is-pro #pro-msg,.is-pro .pro-note,.is-pro .pro-lock{display:none}
+.pro-lock{color:var(--muted)}
+.pl-card{position:relative}
+.pl-card.soon>*:not(.pl-soonbadge){opacity:.45}
+.pl-card.soon{background:var(--frame)}
+.pl-soonbadge{position:absolute;top:18px;right:18px;font-size:12.5px;font-weight:600;color:var(--bg);background:var(--b3);border-radius:var(--r-pill);padding:3px 11px}
+.acct{position:fixed;top:12px;right:118px;z-index:46;display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--surface);color:var(--muted);font:500 12.5px/1 var(--font-body);text-decoration:none;box-shadow:0 2px 10px var(--shade-2)}
+.acct b{color:var(--text);font-weight:600}
+.acct:hover{border-color:var(--b1-a45)}
+.acct:focus-visible{outline:2px solid var(--b1);outline-offset:2px}
+.is-pro .acct{border-color:var(--b1-a45)}.is-pro .acct b{color:var(--b1)}
+.pl-plus{font-size:14.5px;font-weight:600;color:var(--text);margin-top:2px}
+.pl-soon{color:var(--muted);font-size:13px}
+.ea{max-width:none}
+/* plans-paused (Ali, 2026-11-08): paid plans are not on sale; hide plan cards, prices and survey, keep the code box. Remove the class to restore. */
+.plans-paused .pl-grid,.plans-paused #ea,.plans-paused .pl-hide{display:none!important}
+.pl-show{display:none}.plans-paused .pl-show{display:block}
+.ea fieldset{border:0;padding:0;margin:0 0 22px}
+.ea legend{font-weight:600;font-size:16px;margin-bottom:10px;padding:0}
+.ea-opts{display:flex;flex-wrap:wrap;gap:8px}
+.ea-opts label{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface-2);color:var(--muted);font-size:14.5px;cursor:pointer;transition:border-color .15s var(--ease-out),color .15s var(--ease-out)}
+.ea-opts input{accent-color:var(--b1);margin:0}
+.ea-opts label:has(input:checked){border-color:var(--b1);color:var(--text)}
+.ea-opts label:focus-within{outline:2px solid var(--b1);outline-offset:2px}
+.ea-go{font-family:var(--font-body);font-size:15.5px;font-weight:600;background:var(--b1);color:var(--bg);border:0;border-radius:var(--r-s);padding:11px 22px;cursor:pointer}
+.ea-go:hover{filter:brightness(1.08)}
+.ea-go:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.ea-err{color:var(--b4);font-size:14px;margin:12px 0 0;min-height:1.2em}
+.ea-priv{color:var(--muted);font-size:13.5px;margin:16px 0 0;line-height:1.5}
+.ea-priv a,.ea-done a{color:var(--b1)}
+.ea-done{display:none}
+.ea.sent form{display:none}.ea.sent .ea-done{display:block}
+@media (max-width:640px){.ea-opts label{flex:1 1 calc(50% - 8px);justify-content:flex-start}}
+</style>
+  <h1 class="pl-show">Access code</h1>
+  <p class="lede pl-show">Enter the code you were given to open the pages shared with you.</p>
+  <h1 class="pl-hide">Plans and early access</h1>
+  <p class="lede pl-hide">The free plan stays free. Paid plans are not open yet: tell us which one you would use, and that one gets built first.</p>
+  <p class="note-p pl-hide">Prices are indicative and may change before launch. Nothing on this site is investment or trading advice.</p>
+
+  <div class="pl-grid">
+    <div class="pl-card">
+      <span class="pl-tag">For everyone</span>
+      <div class="pl-name">Free</div>
+      <div class="pl-price"><span class="mono">€0</span></div>
+      <ul>
+        <li>Day-end scorecards, Türkiye and GB</li>
+        <li>Next-day outlook, Türkiye and GB</li>
+        <li>Energy news and daily charts</li>
+      </ul>
+    </div>
+    <div class="pl-card pro">
+      <span class="pl-tag">For new analysts</span>
+      <div class="pl-name">Pro</div>
+      <div class="pl-price"><span class="mono">€9.99</span><span>per market, per month</span></div>
+      <div class="pl-plus">Everything in Free, plus:</div>
+      <ul>
+        <li>Full archive of posts and outlooks</li>
+        <li>Interactive charts, table downloads</li>
+        <li>BESS Simulator</li>
+        <li>Weekly Excel workbook <span class="pl-soon">(coming)</span></li>
+      </ul>
+    </div>
+    <div class="pl-card soon">
+      <span class="pl-soonbadge">Coming soon</span>
+      <span class="pl-tag">For senior analysts</span>
+      <div class="pl-name">Max</div>
+      <div class="pl-price"><span class="mono">€39.99</span><span>per month</span></div>
+      <div class="pl-plus">Everything in Pro, plus:</div>
+      <ul>
+        <li>All European markets</li>
+        <li>PowerPoint executive summary</li>
+      </ul>
+    </div>
+    <div class="pl-card soon">
+      <span class="pl-soonbadge">Coming soon</span>
+      <span class="pl-tag">For heads and data desks</span>
+      <div class="pl-name">Ultra</div>
+      <div class="pl-price"><span>from</span> <span class="mono">€79</span><span>per month</span></div>
+      <div class="pl-plus">Everything in Max, plus:</div>
+      <ul>
+        <li>All markets</li>
+        <li>Data API and AI-assistant connector</li>
+        <li>Price alerts (e.g. German price above €150)</li>
+        <li>Earlier outlooks</li>
+        <li>Monthly deep-dive report</li>
+      </ul>
+    </div>
+    <div class="pl-card soon">
+      <span class="pl-soonbadge">Coming soon</span>
+      <span class="pl-tag">For your own questions</span>
+      <div class="pl-name">Custom</div>
+      <div class="pl-price"><span>On request</span></div>
+      <ul>
+        <li>Custom-built analyses</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel pro-box" id="pro-box">
+    <h2>Already have a code?</h2>
+    <form id="pro-form" class="pro-row" novalidate>
+      <input id="pro-code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PA-…" aria-label="Access code">
+      <button type="submit" class="ea-go">Unlock</button>
+    </form>
+    <p class="note" id="pro-msg" role="status" style="margin:10px 0 0"></p>
+    <p class="pro-on" style="margin:0"><span id="pro-tier">Pro</span> <span>is active on this browser.</span> <button type="button" class="linkbtn" id="pro-off">Remove code</button></p>
+  </div>
+
+  <div class="panel ea" id="ea">
+    <h2>Early access</h2>
+    <p class="note-p" style="margin:6px 0 22px">Two quick questions. They decide which plan and which market come first.</p>
+    <form id="ea-form" novalidate>
+      <fieldset>
+        <legend>Which plan would you use?</legend>
+        <div class="ea-opts">
+          <label><input type="radio" name="plan" value="pro">Pro</label>
+          <label><input type="radio" name="plan" value="max">Max</label>
+          <label><input type="radio" name="plan" value="ultra">Ultra</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Which markets?</legend>
+        <div class="ea-opts">
+          <label><input type="checkbox" name="mkt" value="tr">Türkiye</label>
+          <label><input type="checkbox" name="mkt" value="gb">Great Britain</label>
+          <label><input type="checkbox" name="mkt" value="de">Germany</label>
+          <label><input type="checkbox" name="mkt" value="fr">France</label>
+          <label><input type="checkbox" name="mkt" value="es">Spain</label>
+          <label><input type="checkbox" name="mkt" value="it">Italy</label>
+          <label><input type="checkbox" name="mkt" value="nordic">Nordics</label>
+          <label><input type="checkbox" name="mkt" value="eu">All of Europe</label>
+        </div>
+      </fieldset>
+      <button type="submit" class="ea-go">Count me in</button>
+      <p class="ea-err" id="ea-err" role="alert"></p>
+      <p class="ea-priv">No name and no e-mail. Your answers are counted anonymously by the same visit counter described in the <a href="privacy.html">privacy note</a>.</p>
+    </form>
+    <div class="ea-done" id="ea-done" tabindex="-1">
+      <h3>Thank you, your answer is counted.</h3>
+      <p class="note-p" style="margin:8px 0 0">Paid plans open when enough people ask for the same thing. <a href="https://www.linkedin.com/in/ali-bing%C3%BCl-b0666a30" target="_blank" rel="noopener">Follow on LinkedIn</a> to hear when Pro opens.</p>
+    </div>
+  </div>
+</section>
+
+<div class="foot">
+  <div id="updated" class="mono" style="color:var(--text);margin-bottom:6px">Last updated —</div>
+  Data: EPİAŞ Transparency Platform, Elexon Insights. Published in a personal capacity. Not advice, not a forecast, not a trading recommendation.
+</div>
+</main>
+<div id="tip" role="tooltip"></div>
+<div class="minibar" id="k-mini" aria-hidden="true"><div class="mb-row"><span class="mb-l">Showing <b id="k-mini-lbl">—</b></span><div class="sc-presets"><button data-n="7">7D</button><button data-n="14">14D</button><button data-n="30">30D</button><button data-n="0">All</button></div><button class="btn" id="k-mini-up" type="button">↑</button></div><div class="sc-track mb-track"><svg id="k-mmini" viewBox="0 0 900 46" preserveAspectRatio="none"></svg><div class="sc-win" id="k-mwin"></div><input type="range" id="k-msa" min="0" max="0" value="0" aria-label="Window start"><input type="range" id="k-msb" min="0" max="0" value="0" aria-label="Window end"></div></div>
+
+<script>
+/* Pro access: the full history ships encrypted, one bundle per tier ({pro,max,ultra}.bundle.json). The code unlocks it in the browser; no server. */
+const PRO={code:null,data:null};
+try{PRO.code=localStorage.getItem("pa-pro")}catch(e){}
+document.documentElement.classList.toggle("is-pro",!!PRO.code);
+try{const t=PRO.code&&localStorage.getItem("pa-tier");if(t)document.documentElement.dataset.tier=t}catch(e){}
+/* GİP Prop Bot (custom product, 2026-11-09): menu item + full-page view (prop.html) for codes that open its bundle.
+   UX only; the real gate is decryption inside prop.html. "pa-pcode" holds a product-only code from the code box,
+   "pa-prop" is a hint set after a successful check so the item shows without waiting; propCheck() re-verifies. */
+const PROP_ID="pefb3f7bd";
+try{if(localStorage.getItem("pa-prop")==="1"&&(PRO.code||localStorage.getItem("pa-pcode")))document.documentElement.classList.add("has-prop")}catch(e){}
+document.addEventListener("DOMContentLoaded",()=>acctPaint());
+function proForget(){try{localStorage.removeItem("pa-pro");localStorage.removeItem("pa-tier");localStorage.removeItem("pa-prop");localStorage.removeItem("pa-admin")}catch(e){}document.documentElement.classList.remove("has-prop","is-admin");delete document.documentElement.dataset.tier;PRO.code=null;PRO.data=null;document.documentElement.classList.remove("is-pro")}
+function pubJSON(f){return fetch(f,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject())}
+const b64u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const PRO_TIERS=["custom","ultra","max","pro"];
+function acctPaint(){const el=document.getElementById("acct-t");if(!el)return;const t=PRO.code?(document.documentElement.dataset.tier||"pro"):"free";const n=t.charAt(0).toUpperCase()+t.slice(1);el.textContent=n;const pt=document.getElementById("pro-tier");if(pt&&PRO.code)pt.textContent=n}
+async function proOpen(code){
+  const te=new TextEncoder(),sub=crypto.subtle;let wk=null,salt=null;
+  for(const t of PRO_TIERS){
+    let B;try{B=await pubJSON(t+".bundle.json")}catch(e){continue}
+    if(!wk||salt!==B.kdf.salt){
+      salt=B.kdf.salt;
+      const base=await sub.importKey("raw",te.encode(code),"PBKDF2",false,["deriveKey"]);
+      wk=await sub.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64u8(B.kdf.salt),iterations:B.kdf.iter},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+    }
+    for(const k of B.keys){
+      let raw;try{raw=await sub.decrypt({name:"AES-GCM",iv:b64u8(k.iv)},wk,b64u8(k.ct))}catch(e){continue}
+      const ck=await sub.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+      const d=JSON.parse(new TextDecoder().decode(await sub.decrypt({name:"AES-GCM",iv:b64u8(B.iv)},ck,b64u8(B.ct))));
+      d.tier=d.tier||t;
+      try{localStorage.setItem("pa-tier",d.tier)}catch(e){}
+      document.documentElement.dataset.tier=d.tier;
+      acctPaint();
+      return d;
+    }
+  }
+  throw new Error("bad code");
+}
+function proData(){
+  if(!PRO.code)return Promise.reject();
+  if(!PRO.data)PRO.data=proOpen(PRO.code).catch(e=>{if(e&&e.message==="bad code")proForget();throw e});
+  return PRO.data;
+}
+function proJSON(name,f){return PRO.code?proData().then(d=>d[name]).catch(()=>pubJSON(f)):pubJSON(f)}
+function proCheck(code){return proOpen(code).then(()=>true).catch(e=>e&&e.message==="bad code"?false:"down")}
+/* One code box for every code (2026-11-09): x/index.json carries the wrapped keys of each tier bundle and each product
+   bundle (plus decoys; tier keys unlabelled in "tk"). Derive the wrapping key once, see what the code opens: any tier →
+   unlock here (a code that also opens products keeps them on product.html); only a product → hand the code to
+   product.html in sessionStorage. No server. null = no/old index (old behaviour), "down" = network. */
+/* Does a stored code (tier code or product-only code) open the GİP Prop Bot bundle? true / false / "down" */
+async function propOpens(){
+  let pc=null;try{pc=localStorage.getItem("pa-pcode")}catch(e){}
+  const codes=[...new Set([PRO.code,pc].filter(Boolean))];if(!codes.length)return false;
+  let I;try{const r=await fetch("x/index.json",{cache:"no-store"});if(!r.ok)return "down";I=await r.json()}catch(e){return "down"}
+  const it=(I.items||[]).find(x=>x.p===PROP_ID);if(!it)return false;
+  const sub=crypto.subtle,te=new TextEncoder();
+  for(const c of codes){
+    const base=await sub.importKey("raw",te.encode(c),"PBKDF2",false,["deriveKey"]);
+    const wk=await sub.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64u8(I.kdf.salt),iterations:I.kdf.iter},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+    for(const k of it.keys){try{await sub.decrypt({name:"AES-GCM",iv:b64u8(k.iv)},wk,b64u8(k.ct));return true}catch(e){}}
+  }
+  return false;
+}
+/* Admin-only pages (Weekly TR/GB, 2026-11-10): admin.bundle.json is sealed only for the owner's admin code (custom, not viewer).
+   "pa-admin" is a hint so the items show at once; adminCheck() re-verifies by decrypting. */
+try{if(localStorage.getItem("pa-admin")==="1"&&PRO.code)document.documentElement.classList.add("is-admin")}catch(e){}
+async function adminCheck(){
+  const html=document.documentElement,had=html.classList.contains("is-admin");let r=false;
+  if(PRO.code){
+    let B;try{const x=await fetch("admin.bundle.json",{cache:"no-store"});if(x.status!==404&&!x.ok)return;if(x.ok)B=await x.json()}catch(e){return}
+    if(B){const sub=crypto.subtle,te=new TextEncoder();
+      const base=await sub.importKey("raw",te.encode(PRO.code),"PBKDF2",false,["deriveKey"]);
+      const wk=await sub.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64u8(B.kdf.salt),iterations:B.kdf.iter},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+      for(const k of B.keys){try{await sub.decrypt({name:"AES-GCM",iv:b64u8(k.iv)},wk,b64u8(k.ct));r=true;break}catch(e){}}}
+  }
+  try{if(r)localStorage.setItem("pa-admin","1");else localStorage.removeItem("pa-admin")}catch(e){}
+  html.classList.toggle("is-admin",r);
+  const h=location.hash.slice(1);if(had!==r&&(h==="tr-weekly"||h==="gb-weekly")&&typeof go==="function")go(h);
+}
+async function propCheck(){
+  const r=await propOpens();if(r==="down")return;
+  const html=document.documentElement,had=html.classList.contains("has-prop");
+  try{if(r)localStorage.setItem("pa-prop","1");else{localStorage.removeItem("pa-prop");localStorage.removeItem("pa-pcode")}}catch(e){}
+  html.classList.toggle("has-prop",r);
+  if(had!==r&&location.hash.slice(1)==="gip-prop"&&typeof go==="function")go("gip-prop");
+}
+async function codeLookup(code){
+  let I;try{const r=await fetch("x/index.json",{cache:"no-store"});if(r.status===404)return null;if(!r.ok)return "down";I=await r.json()}catch(e){return "down"}
+  if(!Array.isArray(I.tk))return null;
+  const sub=crypto.subtle,te=new TextEncoder();
+  const base=await sub.importKey("raw",te.encode(code),"PBKDF2",false,["deriveKey"]);
+  const wk=await sub.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64u8(I.kdf.salt),iterations:I.kdf.iter},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const opens=async ks=>{for(const k of ks||[]){try{await sub.decrypt({name:"AES-GCM",iv:b64u8(k.iv)},wk,b64u8(k.ct));return true}catch(e){}}return false};
+  const tier=await opens(I.tk);
+  let p=null;if(!tier)for(const it of I.items||[])if(/^p[0-9a-f]{8}$/.test(it.p)&&await opens(it.keys)){p=it.p;break}
+  return {tier:tier,p:p};
+}
+</script>
+<script>
+const FALLBACK={
+  date:"2026-08-28",
+  updated:null,
+  netLoad:[38391,36347,34691,33505,32626,32405,30968,28471,28595,27473,26145,25544,23450,24230,26951,28871,32414,36959,40442,42406,42791,41488,39734,37587],
+  lowBlock:[9,14],topBlock:[18,21],
+  figures:[
+    {k:"Trough",v:"23,450",n:"MWh at 12:00"},
+    {k:"Peak",v:"42,791",n:"MWh at 20:00"},
+    {k:"Swing",v:"19,341",n:"MWh, 8.9% above the 30-day median"},
+    {k:"Evening ramp",v:"2,418",n:"MWh per hour, noon to 20:00"}
+  ],
+  note:"Six consecutive hours in the bottom band from 09:00, four in the top band from 18:00."
+};
+
+function stamp(iso){
+  const el=document.getElementById("updated");
+  if(!el) return;
+  const d=iso?new Date(iso):new Date(document.lastModified);
+  if(isNaN(d)) return;
+  el.textContent="Last updated "+d.toLocaleString("en-GB",{
+    day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false
+  }).replace(",","")+" "+Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+function locTitle(id,dt){const el=document.getElementById(id);if(!el||!dt)return;el.dataset.date=dt;el.setAttribute("data-noi18n","");el.textContent=new Date(dt+"T00:00:00").toLocaleDateString(window.paLang&&paLang.get()==="tr"?"tr-TR":"en-GB",{day:"numeric",month:"long",year:"numeric"})}
+window.addEventListener("pa-lang",()=>{["d-title","m-title","g-title","n-title","go-title"].forEach(id=>{const el=document.getElementById(id);if(el&&el.dataset.date)locTitle(id,el.dataset.date)})});
+function renderDaily(d){
+  stamp(d.updated||d.retrieved||null);
+  locTitle("d-title",d.date);
+}
+
+function renderArchive(rows){
+  const box=document.getElementById("a-rows");
+  if(!rows.length){box.innerHTML='<p class="note-p">Nothing published yet.</p>';return}
+  const short=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  const KIND={post1:"Day-end scorecard",post2:"Day-ahead outlook",gb_post1:"GB day-end scorecard",gb_post2:"GB day-ahead outlook",news:"Energy news"};
+  const ORD={post1:0,post2:1,news:2,gb_post1:3,gb_post2:4};
+  /* one folder per day analysed, newest first; folders grouped under month headings */
+  const byDay={};rows.forEach(r=>{(byDay[r.analysis_date]=byDay[r.analysis_date]||[]).push(r)});
+  const days=Object.keys(byDay).sort().reverse();
+  let h="",month="";
+  days.forEach((d,n)=>{
+    const dt=new Date(d+"T00:00:00");
+    const m=dt.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+    if(m!==month){if(month)h+="</div>";h+=`<div class="wkday"><h2>${m}</h2>`;month=m}
+    const its=byDay[d].sort((a,b)=>(ORD[a.kind]??0)-(ORD[b.kind]??0));
+    const tags=its.map(r=>`<span class="tag">${KIND[r.kind]||"Market analysis"}</span>`).join(" ");
+    const list=its.map(r=>{
+      const id=(r.post_id||"").replace("urn:li:share:","");
+      const url=id?"https://www.linkedin.com/feed/update/urn:li:share:"+id:null;
+      return `<tr><td><span class="tag">${KIND[r.kind]||"Market analysis"}</span></td><td class="mono" style="color:var(--muted)">${r.at?short(new Date(r.at)):"—"}</td><td class="num">${url?`<a class="post" href="${url}" target="_blank" rel="noopener">open ↗</a>`:"—"}</td></tr>`}).join("");
+    h+=`<details class="wk"${n===0?" open":""}><summary><b>${dt.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</b><span class="hk">${its.length} post${its.length>1?"s":""}</span><span>${tags}</span></summary><div class="wkb"><table><thead><tr><th>Type</th><th>Published</th><th class="num">Post</th></tr></thead><tbody>${list}</tbody></table></div></details>`;
+  });
+  box.innerHTML=h+(month?"</div>":"");
+}
+
+/* collapsible groups */
+document.querySelectorAll(".grp,.sub").forEach(b=>b.addEventListener("click",()=>{
+  b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")==="true"?"false":"true");
+}));
+
+/* mobile drawer */
+const rail=document.getElementById("rail"),scrim=document.getElementById("scrim"),burger=document.getElementById("burger");
+function setMenu(open){
+  rail.classList.toggle("open",open);
+  scrim.hidden=!open;
+  burger.setAttribute("aria-expanded",open?"true":"false");
+  document.body.style.overflow=open?"hidden":"";
+}
+burger.addEventListener("click",()=>setMenu(!rail.classList.contains("open")));
+scrim.addEventListener("click",()=>setMenu(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false)});
+
+/* routing */
+const views=[...document.querySelectorAll(".view")],links=[...document.querySelectorAll("a[data-view]")];
+function go(id){
+  if(id==="gb-structure")id="markets";
+  if(id==="tr-actual")id="tr-dash";  /* Actual vs outlook retired (Ali, 13 Nov 2026) */
+  const am0=/^(archive-news)@(\d{4}-\d{2}-\d{2})$/.exec(id);if(am0){window.ARC_OPEN=am0[2];id=am0[1]}
+  const req=id,am=/^archive-(daily|weekly|monthly|news)$/.exec(id);if(id==="tr-archive")id="archive-daily";
+  if(am||id==="archive-daily"){window.ARC_CAD=(am||[0,"daily"])[1];id="tr-archive";if(window.ARC){ARC.cad=window.ARC_CAD;ARC.open=window.ARC_OPEN||null;window.ARC_OPEN=null;renderArc()}}
+  if(!views.some(v=>v.id===id))id="home";
+  if(id==="tr-bess"&&!document.documentElement.classList.contains("is-pro"))id="home";
+  if((id==="tr-outlook"||id==="tr-dpf")&&document.documentElement.dataset.tier!=="custom")id="home";
+  if(id==="gip-prop"&&!document.documentElement.classList.contains("has-prop"))id="home";
+  if((id==="tr-weekly"||id==="gb-weekly")&&!document.documentElement.classList.contains("is-admin"))id="home";
+  const frame=id==="tr-bess"||id==="tr-outlook"||id==="tr-dpf"||id==="gip-prop";
+  views.forEach(v=>v.classList.toggle("on",v.id===id));
+  document.body.classList.toggle("full",frame);
+  document.body.classList.toggle("wide",id==="tr-netload"||id==="tr-daily"||id==="gb-analysis"||id==="tr-news"||id==="gb-outlook");
+  if(frame){const f=document.querySelector("#"+id+" iframe");if(f&&!f.getAttribute("src"))f.src=f.dataset.src;}
+  links.forEach(a=>a.setAttribute("aria-current",(a.dataset.view===id||a.dataset.view===req)?"page":"false"));
+  const owner=document.querySelector(`a[data-view="${id}"]`)||document.querySelector(`a[data-view="${req}"]`);
+  if(owner){
+    let box=owner.parentElement;
+    while(box&&box!==rail){
+      const ctl=box.previousElementSibling;
+      if(ctl&&(ctl.classList.contains("grp")||ctl.classList.contains("sub")))ctl.setAttribute("aria-expanded","true");
+      box=box.parentElement;
+    }
+    const t=document.getElementById("topbar-sec");
+    if(t)t.textContent=owner.textContent.trim();
+  }
+  window.scrollTo(0,0);
+}
+links.forEach(a=>a.addEventListener("click",e=>{e.preventDefault();history.replaceState(null,"","#"+a.dataset.view);go(a.dataset.view);setMenu(false)}));
+window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
+go(location.hash.slice(1)||"home");
+propCheck();adminCheck();
+stamp(null);
+
+function pct(v){return v===null||v===undefined?"—":(v>0?"+":"")+v+"%"}
+
+function renderMarket(d){
+  const t=document.getElementById("m-title");
+  if(t) locTitle("m-title",d.date);
+  stamp(d.updated||null);
+}
+
+function renderActual(j){
+  const days=Object.values(j.days||{}).sort((a,b)=>b.date.localeCompare(a.date));
+  const sm=j.summary||{};
+  const figs=document.getElementById("x-figs");
+  if(figs) figs.innerHTML=[
+    {k:"Days checked",v:sm.days_checked??0,n:"outlooks verified after publication"},
+    {k:"Claims held",v:(sm.claims_held??0)+" / "+(sm.claims_total??0),n:"across all checked days"},
+    {k:"Hit rate",v:sm.claims_total?Math.round(100*sm.claims_held/sm.claims_total)+"%":"—",n:"structural claims that held"}
+  ].map(f=>`<div class="fig"><div class="k">${f.k}</div><div class="v">${f.v}</div><div class="n">${f.n}</div></div>`).join("");
+
+  const box=document.getElementById("x-days");
+  if(!box) return;
+  if(!days.length){box.innerHTML='<div class="empty"><strong>No checks yet</strong>The first verification appears here once an outlook has been checked against outturn.</div>';return}
+  box.innerHTML=days.slice(0,10).map(d=>`
+    <div class="panel">
+      <h2>${new Date(d.date+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</h2>
+      <p class="note">Low block ${d.low_block||"—"} · top block ${d.top_block||"—"} · ${d.held} of ${d.of} claims held${d.spread_tl_mwh?" · spread "+d.spread_tl_mwh.toLocaleString("en-GB")+" TL/MWh":""}</p>
+      <table>
+        <thead><tr><th>Claim made the day before</th><th>What happened</th><th class="num">Result</th></tr></thead>
+        <tbody>${(d.checks||[]).map(c=>`<tr><td>${c.claim}</td><td>${c.detail}</td><td class="num ${c.held?"ok":"bad"}">${c.held?"held":"missed"}</td></tr>`).join("")}</tbody>
+      </table>
+    </div>`).join("");
+}
+
+/* data */
+proJSON("actual","actual.json").then(renderActual).catch(()=>renderActual({days:{},summary:{}}));
+fetch("daily.json").then(r=>r.ok?r.json():Promise.reject()).then(renderMarket).catch(()=>{
+  const t=document.getElementById("m-title"); if(t) t.textContent="No analysis published yet";
+});
+fetch("data.json").then(r=>r.ok?r.json():Promise.reject()).then(renderDaily).catch(()=>renderDaily(FALLBACK));
+/* archive: archive/index.json (build_site_feed.write_archive) */
+
+/* ---------- dashboard ---------- */
+const DASH={daily:null,actual:null,next:null,days:[]};
+function fmtDate(d,o){return new Date(d+"T00:00:00").toLocaleDateString("en-GB",o||{day:"numeric",month:"long",year:"numeric"})}
+const sd=d=>fmtDate(d,{day:"numeric",month:"short"});
+function num(x){const n=typeof x==="number"?x:parseFloat(String(x||"").replace(/,/g,""));return isNaN(n)?null:n}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* ---------- post pages: Daily (today, UTC) and Weekly (last 7 post days before today), fed by feed.json ---------- */
+const FEED={items:[]};
+const PK={post1:"Day-end scorecard",post2:"Day-ahead outlook",news:"Energy news",gb_post1:"Day-end scorecard",gb_post2:"Day-ahead outlook"};
+const PORDER={post1:0,post2:1,news:2,gb_post1:0,gb_post2:1};
+const utcToday=()=>new Date().toISOString().slice(0,10);
+const gbp=v=>"£"+(Math.round(v*100)/100).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+const mw=v=>Math.round(v).toLocaleString("en-GB")+" MW";
+
+function hookOf(t){
+  const ls=(t||"").split("\n").map(x=>x.trim()).filter(Boolean);
+  if(!ls.length)return "";
+  return ls[0].includes(" · ")&&ls[1]?ls[1]:ls[0];
+}
+function axisY(lo,hi){const span=hi-lo||1,raw=span/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(m=>m*mag).find(m=>m>=raw);const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(+v.toFixed(6));return t}
+function frame(W,H,L,R,T,B,ticks,yfmt,labels,every){
+  const y=v=>T+(H-T-B)*(1-(v-ticks[0])/(ticks[ticks.length-1]-ticks[0]||1));
+  const x=i=>L+(W-L-R)*(labels.length>1?i/(labels.length-1):.5);
+  let g=ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--font-mono)">${yfmt(v)}</text>`).join("");
+  labels.forEach((l,i)=>{if(i%every===0)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--font-mono)">${esc(l)}</text>`});
+  return {y,x,g};
+}
+function segs(ok){const out=[];let cur=null;ok.forEach((v,i)=>{if(v){if(!cur){cur=[];out.push(cur)}cur.push(i)}else cur=null});return out}
+function pLine(vals,labels,o){
+  const ok=vals.map(v=>v!=null),nv=vals.filter(v=>v!=null);
+  const W=900,H=o.h||250,L=64,R=16,T=16,B=30,lo=Math.min(0,...nv),hi=Math.max(...nv),tk=axisY(lo,hi);
+  const f=frame(W,H,L,R,T,B,tk,o.yfmt,labels,o.every||6);
+  const d=segs(ok).map(sg=>sg.map((i,k)=>(k?"L":"M")+f.x(i).toFixed(1)+","+f.y(vals[i]).toFixed(1)).join("")).join("");
+  const iMin=vals.indexOf(Math.min(...nv)),iMax=vals.indexOf(Math.max(...nv));
+  const dot=(i,lab,up)=>`<circle cx="${f.x(i)}" cy="${f.y(vals[i])}" r="4.5" fill="var(--bg)" stroke="${o.color}" stroke-width="2"/><text x="${Math.min(W-R-4,Math.max(L+4,f.x(i)))}" y="${f.y(vals[i])+(up?-10:20)}" text-anchor="middle" font-size="12.5" fill="var(--text)" font-family="var(--font-mono)">${lab}</text>`;
+  const zero=lo<0?`<line x1="${L}" x2="${W-R}" y1="${f.y(0)}" y2="${f.y(0)}" stroke="var(--muted)" stroke-dasharray="3 4"/>`:"";
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">${f.g}${zero}<path d="${d}" fill="none" stroke="${o.color}" stroke-width="2.4" stroke-linejoin="round"/>${dot(iMax,o.yfmt(vals[iMax])+" at "+labels[iMax],true)}${dot(iMin,o.yfmt(vals[iMin])+" at "+labels[iMin],false)}</svg>`;
+}
+function pStack(series,labels,o){
+  const W=900,H=o.h||260,L=64,R=16,T=16,B=30,n=labels.length;
+  const ok=labels.map((_,i)=>series.every(s=>s.vals[i]!=null));
+  const tot=labels.map((_,i)=>series.reduce((a,s)=>a+Math.max(0,s.vals[i]||0),0));
+  const tk=axisY(0,Math.max(...tot)),f=frame(W,H,L,R,T,B,tk,v=>(v/1000)+"k",labels,o.every||6);
+  let base=new Array(n).fill(0),out="";
+  series.forEach(s=>{
+    const top=base.map((b,i)=>b+Math.max(0,s.vals[i]||0));
+    segs(ok).forEach(sg=>{
+      const up=sg.map(i=>f.x(i).toFixed(1)+","+f.y(top[i]).toFixed(1)).join(" L");
+      const dn=sg.map(i=>f.x(i).toFixed(1)+","+f.y(base[i]).toFixed(1)).reverse().join(" L");
+      out+=`<path d="M${up} L${dn} Z" fill="${s.color}" fill-opacity=".78" stroke="none"><title>${esc(s.name)}</title></path>`;
+    });
+    base=top;
+  });
+  const miss=labels.filter((_,i)=>!ok[i]);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">${f.g}${out}</svg>`+
+    `<div class="legend">${series.slice().reverse().map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")}${miss.length?`<span>Gap: no source data at ${miss.map(esc).join(", ")}</span>`:""}</div>`;
+}
+function pBars(vals,labels,lo,hi,o){
+  const W=900,H=o.h||250,L=64,R=16,T=16,B=30,n=vals.length,tk=axisY(0,Math.max(...vals));
+  const f=frame(W,H,L,R,T,B,tk,v=>(v/1000)+"k",labels,3);
+  const bw=(W-L-R)/n*.7;
+  const bars=vals.map((v,i)=>{const c=(i>=lo&&i<lo+3)?"var(--b1)":(i>=hi&&i<hi+3)?"var(--b4)":"var(--muted)";
+    return `<rect x="${(f.x(i)-bw/2).toFixed(1)}" y="${f.y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(f.y(0)-f.y(v)).toFixed(1)}" rx="2" fill="${c}" fill-opacity="${c==="var(--muted)"?.45:.95}"><title>${esc(labels[i])}: ${mw(v)}</title></rect>`}).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">${f.g}${bars}</svg>`+
+    `<div class="legend"><span><i style="background:var(--b1)"></i>Lowest three hours</span><span><i style="background:var(--b4)"></i>Highest three hours</span></div>`;
+}
+const fig=(k,v,n)=>`<div class="fig"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`;
+const panel=(h,note,body)=>`<div class="panel">${h?`<h2>${h}</h2>`:""}${note?`<p class="note">${note}</p>`:""}${body}</div>`;
+
+function nativeGB1(d){
+  const p=d.price,t=d.t,F=d.fuels,n=p.length,pv=p.filter(v=>v!=null);
+  const iMin=p.indexOf(Math.min(...pv)),iMax=p.indexOf(Math.max(...pv)),avg=pv.reduce((a,b)=>a+b,0)/(pv.length||1);
+  const sum=a=>a.reduce((x,y)=>x+Math.max(0,y),0),all=Object.values(F).reduce((a,v)=>a+sum(v),0)||1;
+  const short=d.niv.filter(v=>v!=null&&v>0).length;
+  const other=t.map((_,i)=>(F.biomass[i]||0)+(F.hydro[i]||0)+(F.ps[i]||0)+(F.other[i]||0));
+  const series=[{name:"Nuclear",color:"var(--b1)",vals:F.nuclear},{name:"Wind",color:"var(--b2)",vals:F.wind},{name:"Solar",color:"var(--b3)",vals:F.solar},{name:"Gas",color:"var(--b4)",vals:F.gas},{name:"Biomass, hydro, storage and other",color:"var(--muted)",vals:other}];
+  return `<div class="figs">${fig("Average system price",gbp(avg),"Mean over the day's "+n+" half hours, per MWh")}${fig("Lowest price",gbp(p[iMin]),"At "+t[iMin]+" (UK time)")}${fig("Highest price",gbp(p[iMax]),"At "+t[iMax]+" (UK time)")}${fig("Wind share",Math.round(sum(F.wind)/all*100)+"%","Of metered generation over the day")}${fig("System short",short+" of "+n,"Half hours when the grid needed more power than was scheduled")}</div>`+
+    panel("System price through the day","How to read: each point is one half hour. Higher means being out of balance cost more. The two marked points are the day's floor and ceiling.",pLine(p,t,{color:"var(--b1)",yfmt:v=>"£"+Math.round(v),label:"System price by half hour",every:8}))+
+    panel("What generated the power","How to read: the stacked layers add up to the metered output in each half hour, in MW. Most solar in Great Britain sits behind the meter, so it shows up as lower demand rather than as a big yellow layer.",pStack(series,t,{label:"Generation by fuel",every:8}));
+}
+function nativeGB2(d){
+  const v=d.mw,t=d.t,n=v.length;if(n<3)return "";
+  const tot=v.slice(0,n-2).map((_,i)=>v[i]+v[i+1]+v[i+2]),lo=tot.indexOf(Math.min(...tot)),hi=tot.indexOf(Math.max(...tot));
+  const avg=v.reduce((a,b)=>a+b,0)/n,mn=Math.min(...v),mx=Math.max(...v);
+  const pt=new Date(d.publish_time);
+  return `<div class="figs">${fig("Lowest three hours",t[lo]+"–"+t[lo+2].slice(0,3)+"59",mw(Math.min(...v.slice(lo,lo+3)))+" to "+mw(Math.max(...v.slice(lo,lo+3))))}${fig("Highest three hours",t[hi]+"–"+t[hi+2].slice(0,3)+"59",mw(Math.min(...v.slice(hi,hi+3)))+" to "+mw(Math.max(...v.slice(hi,hi+3))))}${fig("Swing",mw(mx-mn),"Distance from the lowest hour to the highest")}${fig("Day average",mw(avg),"Mean of the "+n+" hourly readings")}</div>`+
+    panel("Expected wind, hour by hour","How to read: each bar is the forecast wind output for one hour, UK time. Blue marks the three hours with the least wind in total, orange the three with the most. Forecast published "+pt.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"UTC"})+" UTC.",pBars(v,t,lo,hi,{label:"Wind forecast by hour"}));
+}
+function dirChip(it){
+  const s=it.signal||{},d=it.direction||"flat",lab=s.dir_en&&s.dir_en!=="-"?s.dir_en:(d==="up"?"Up":d==="down"?"Down":"No effect");
+  return `<span class="dir ${d}">${esc(lab)}${s.type_en&&s.type_en!=="-"?" · "+esc(s.type_en):""}</span>`;
+}
+function nativeNews(d){
+  const pt=d.ptf;let h="";
+  if(pt)h+=`<div class="figs">${fig("Day-ahead price, average",Math.round(pt.avg).toLocaleString("en-GB")+" TL","Per MWh on "+fmtDate(pt.day))}${fig("Cheapest hour",Math.round(pt.min).toLocaleString("en-GB")+" TL","Per MWh")}${fig("Dearest hour",Math.round(pt.max).toLocaleString("en-GB")+" TL","Per MWh")}${fig("News that made the cut",String((d.news||[]).length),"Items with a checked source")}</div>`;
+  const cards=(d.news||[]).map(it=>{const e=it.en||{},b=(e.big||"").split("|");
+    return `<div class="ncard"><div class="top"><span class="tg">${esc(e.tag||"")}</span>${dirChip(it)}</div>${b[0]?`<div class="big">${esc(b[0])}<small>${esc(b[1]||"")}</small></div>`:""}<p>${esc(e.sentence||"")}</p><p><b>${esc(e.impact||"")}</b></p><p class="why">${esc(e.why||"")}</p>${it.url?`<p class="why"><a class="post" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.src||"Source")} ↗</a></p>`:""}</div>`}).join("");
+  if(cards)h+=panel("Today's news","How to read: the chip says which way the item pushes the Turkish power price, if at all. The bold line is the effect; the grey line is the reason.",`<div class="ncards">${cards}</div>`);
+  const up=(d.upcoming||[]).map(it=>{const e=it.en||{},s=it.signal||{};
+    return `<tr><td>${esc(e.summary||"")}<div style="color:var(--muted);font-size:13px">${esc(e.why||"")}</div></td><td>${dirChip(it)}</td><td class="mono" style="color:var(--muted)">${esc(s.period_en||((it.start||"")+" – "+(it.end||"")))}</td><td class="num mono">${it.p!=null?Math.round(it.p*100)+"%":"—"}</td></tr>`}).join("");
+  if(up)h+=panel("On the horizon","Things that have not happened yet but would move the price if they did. The last column is the estimated chance.",`<table><thead><tr><th>What</th><th>Direction</th><th>When</th><th class="num">Chance</th></tr></thead><tbody>${up}</tbody></table>`);
+  return h;
+}
+
+// Energy news, right column (Ali, 13 Nov 2026): three frames by when an item starts to bite, counted from the
+// analysis day: near (tomorrow – 3 months), mid (3 months – 2 years), long (2 years +). News and "on the horizon"
+// items are both sorted into them.
+function newsHorizons(d,ad){
+  const TRL=window.paLang&&paLang.get()==="tr",a=(ad||"").split("-").map(Number),base=a[0]*12+a[1];
+  // An item goes to the frame its period overlaps most (Ali, 13 Nov 2026). Months counted from the analysis
+  // month: near = months 0-2, mid = 3-23, long = 24+; a period already running counts from month 0; a tie goes
+  // to the nearer frame.
+  const mo=(x,dflt)=>{const s=(x||"").split("-").map(Number);return s[0]?s[0]*12+(s[1]||1)-base:dflt};
+  const RANGES={near:[0,2],mid:[3,23],long:[24,1e4]};
+  const home=it=>{const st=Math.max(0,mo(it.start,(it.signal&&it.signal.lead_months)||0)),en=Math.max(st,mo(it.end,st));
+    let best="near",bv=-1;for(const k of ["near","mid","long"]){const [a,b]=RANGES[k],v=Math.min(en,b)-Math.max(st,a)+1;if(v>bv){bv=v;best=k}}return best};
+  const F=[["near",TRL?"Yakın dönem · yarın – 3 ay":"Near term · tomorrow – 3 months"],["mid",TRL?"Orta dönem · 3 ay – 2 yıl":"Mid term · 3 months – 2 years"],["long",TRL?"Uzun dönem · 2 yıl +":"Long term · 2 years +"]];
+  const L=it=>(TRL?it.tr:it.en)||it.en||{},sg=it=>it.signal||{};
+  const chip=it=>{const s=sg(it),dr=it.direction||"flat",lab=(TRL?s.dir_tr:s.dir_en);const ty=TRL?s.type_tr:s.type_en;return `<span class="dir ${dr}">${esc(lab&&lab!=="-"?lab:(dr==="up"?(TRL?"Yükseliş":"Up"):dr==="down"?(TRL?"Düşüş":"Down"):(TRL?"Etkisiz":"No effect")))}${ty&&ty!=="-"?" · "+esc(ty):""}</span>`};
+  const per=it=>{const s=sg(it),p=TRL?s.period_tr:s.period_en;return p&&p!=="-"?p:((it.start||"")+(it.end&&it.end!==it.start?" – "+it.end:""))};
+  const card=(it,up)=>{const e=L(it),b=(e.big||"").split("|");
+    return `<div class="ncard"><div class="top"><span class="tg">${esc(e.tag||(up?(TRL?"Ufukta":"On the horizon"):""))}</span>${chip(it)}</div>${b[0]?`<div class="big">${esc(b[0])}<small>${esc(b[1]||"")}</small></div>`:""}<p>${esc(e.sentence||e.summary||"")}</p>${e.impact?`<p><b>${esc(e.impact)}</b></p>`:""}<p class="why">${esc(e.why||"")}</p><p class="why">${esc(per(it))}${it.p!=null?" · "+(TRL?"olasılık %":"chance ")+Math.round(it.p*100)+(TRL?"":"%"):""}</p>${it.url?`<p class="why"><a class="post" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.src||(TRL?"Kaynak":"Source"))} ↗</a></p>`:""}</div>`};
+  const all=[...(d.news||[]).map(it=>[it,0]),...(d.upcoming||[]).map(it=>[it,1])];
+  return F.map(([k,t])=>{const its=all.filter(([it])=>home(it)===k);
+    return panel(t,"",its.length?`<div class="ncards">${its.map(([it,up])=>card(it,up)).join("")}</div>`:`<p class="note" style="margin:0">${TRL?"Bu dönem için kayda değer gelişme yok.":"Nothing notable for this period."}</p>`)}).join("");
+}
+
+// News book (Ali, 13 Nov 2026): every news item ever published, one sentence each, tagged; active items sit in
+// the horizon frame their period overlaps most, counted from today; finished items go to the past folder,
+// grouped by the month they were published. One tag filter for the whole column. Data: news-book.json.
+const NB={j:null,tag:"",cc:""};
+fetch("news-book.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{NB.j=j;const b=document.getElementById("nb-box");if(b)b.innerHTML=newsBook()});
+document.addEventListener("click",ev=>{const b=ev.target.closest("#nb-tagbar .nb-tags button");if(b){if(b.dataset.c)NB.cc=NB.cc===b.dataset.c?"":b.dataset.c;else NB.tag=NB.tag===b.dataset.t?"":b.dataset.t;document.getElementById("nb-box").innerHTML=newsBook()}});
+function newsBook(){
+  const j=NB.j,TRL=window.paLang&&paLang.get()==="tr";
+  if(!j)return `<div class="panel"><p class="note" style="margin:0">${TRL?"Haber defteri yükleniyor…":"Loading the news book…"}</p></div>`;
+  const now=new Date(),base=now.getFullYear()*12+now.getMonth()+1;
+  const mo=(x,d)=>{const s=(x||"").split("-").map(Number);return s[0]?s[0]*12+(s[1]||1)-base:d};
+  const R={near:[0,2],mid:[3,23],long:[24,1e4]};
+  const where=it=>{const en=mo(it.end,mo(it.start,0));if(en<0)return "past";const st=Math.max(0,mo(it.start,0));let best="near",bv=-1;
+    for(const k of ["near","mid","long"]){const [a,b]=R[k],v=Math.min(en,b)-Math.max(st,a)+1;if(v>bv){bv=v;best=k}}return best};
+  const TG={};(j.tags||[]).forEach(t=>TG[t.id]=TRL?t.tr:t.en);
+  const its=(j.items||[]).filter(it=>(!NB.tag||(it.tags||[]).includes(NB.tag))&&(!NB.cc||(it.country||"TR")===NB.cc));
+  const chip=it=>{const ne=/no effect|etkisiz/i.test(it.dir_en||"")||/etkisiz/i.test(it.dir_tr||""),dr=ne?"flat":(it.direction||"flat"),l=(TRL?it.dir_tr:it.dir_en),ty=TRL?it.type_tr:it.type_en;return `<span class="dir ${dr}">${esc(l&&l!=="-"?l:(dr==="up"?(TRL?"Yükseliş":"Up"):dr==="down"?(TRL?"Düşüş":"Down"):(TRL?"Etkisiz":"No effect")))}${ty&&ty!=="-"?" · "+esc(ty):""}</span>`};
+  const per=it=>{const p=TRL?it.period_tr:it.period_en;return p&&p!=="-"?p:((it.start||"")+(it.end&&it.end!==it.start?" – "+it.end:""))};
+  const row=it=>`<li class="nb-i"><div class="nb-top"><span class="nb-per">${esc(per(it))}${it.p!=null?" · "+(TRL?"olasılık %"+Math.round(it.p*100):"chance "+Math.round(it.p*100)+"%"):""}</span>${chip(it)}</div><p>${esc((TRL&&it.tr)||it.en)}</p><div class="nb-meta"><span class="tag nb-cc">${esc(it.country||"TR")}</span>${(it.tags||[]).map(t=>`<span class="tag">${esc(TG[t]||t)}</span>`).join(" ")}${it.src?` <span class="nb-per">${esc(it.src)}</span>`:""}${it.post?` <a class="post" href="#archive-news@${it.post}">${TRL?"Arşivdeki post →":"Archived post →"}</a>`:""}</div></li>`;
+  const ccs=(j.countries&&j.countries.length?j.countries:["TR"]);
+  const tags=`<div class="nb-tags arc-tabs">${ccs.map(c=>`<button data-c="${c}" class="nb-ccb${NB.cc===c?" on":""}">${c}</button>`).join("")}<span class="nb-sep"></span>${(j.tags||[]).filter(t=>(j.items||[]).some(it=>(it.tags||[]).includes(t.id))).map(t=>`<button data-t="${t.id}" class="${NB.tag===t.id?"on":""}">${esc(TRL?t.tr:t.en)}</button>`).join("")}</div>`;
+  const F=[["near",TRL?"Yakın dönem · yarın – 3 ay":"Near term · tomorrow – 3 months"],["mid",TRL?"Orta dönem · 3 ay – 2 yıl":"Mid term · 3 months – 2 years"],["long",TRL?"Uzun dönem · 2 yıl +":"Long term · 2 years +"]];
+  const tb=document.getElementById("nb-tagbar");if(tb)tb.innerHTML=tags;
+  let h=F.map(([k,t])=>{const x=its.filter(it=>where(it)===k);return panel(t,"",x.length?`<ul class="nb-list">${x.map(row).join("")}</ul>`:`<p class="note" style="margin:0">${TRL?"Bu dönem için kayıt yok.":"Nothing on record for this period."}</p>`)}).join("");
+  const past=its.filter(it=>where(it)==="past"),bym={};past.forEach(it=>{const m=(it.first_seen||"").slice(0,7);(bym[m]=bym[m]||[]).push(it)});
+  const ms=Object.keys(bym).sort().reverse();
+  h+=panel(TRL?"Geçmiş · etkisi bitmiş haberler":"Past · news whose period has ended",TRL?"Yayınlandığı aya göre klasörlü. Üstteki etiketlerle filtrelenir.":"Filed by the month it was published. Filter with the tags above.",
+    ms.length?ms.map((m,i)=>`<details class="wk"${i===0?" open":""}><summary><b>${new Date(m+"-01T00:00:00").toLocaleDateString(TRL?"tr-TR":"en-GB",{month:"long",year:"numeric"})}</b><span class="hk">${bym[m].length}</span></summary><div class="wkb"><ul class="nb-list">${bym[m].map(row).join("")}</ul></div></details>`).join(""):`<p class="note" style="margin:0">${TRL?"Henüz etkisi bitmiş haber yok.":"No news has run its course yet."}</p>`);
+  return h;
+}
+function postBody(e){
+  let h="";
+  if(e.data){if(e.kind==="gb_post1")h+=nativeGB1(e.data);else if(e.kind==="gb_post2")h+=nativeGB2(e.data);else if(e.kind==="news")h+=nativeNews(e.data)}
+  if(e.media)h+=panel("The clip","The animation that went out with the post. It plays on its own; tap for controls.",`<div class="clip"><video data-auto controls muted loop playsinline preload="none" poster="${esc(e.media.poster)}" src="${esc(e.media.src)}"></video></div>`);
+  const url=e.post_id?"https://www.linkedin.com/feed/update/"+e.post_id:null;
+  h+=panel("The post",url?`As published on LinkedIn. <a class="post" href="${url}" target="_blank" rel="noopener">Open on LinkedIn ↗</a>`:(e.channel==="site"?"Published on this site.":""),e.text?`<p class="posttext">${esc(e.text)}</p>`:`<p class="note" style="margin:0">The text of this post is not on file.</p>`);
+  return h;
+}
+const covers=e=>"Covers "+fmtDate(e.analysis_date,{day:"numeric",month:"long"});
+function nextTurn(){const n=new Date(),m=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1));return m.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
+function renderDailyPost(vid,kind,weekly){
+  const box=document.getElementById(vid+"-body");if(!box)return;
+  const today=utcToday(),e=FEED.items.find(x=>x.kind===kind&&x.day===today);
+  const head=`<p class="pday">Today is <b>${fmtDate(today)}</b> (UTC). The page turns over at 00:00 UTC, ${nextTurn()} your time.</p>`;
+  if(!e){box.innerHTML=head+`<div class="panel"><h2>Not out yet</h2><p class="note" style="margin:0">Today's post has not been published yet. <span class="admin-only">Earlier posts are under <a class="post" href="#${weekly}">Weekly</a>.</span></p></div>`;return}
+  box.innerHTML=head+`<p class="pday">${covers(e)} · published ${new Date(e.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"UTC"})} UTC</p>`+postBody(e);
+}
+
+/* ---------- weekly animated chart: plays the week's closed days one by one ---------- */
+const WA_FUEL={tr:[["hydro","Hydro","var(--b1)"],["wind","Wind","var(--b2)"],["solar","Solar","var(--b3)"],["gas","Gas","var(--b4)"],["coal","Coal","var(--b5)"],["other","Other","var(--muted)"]],
+  gb:[["nuclear","Nuclear","var(--b1)"],["wind","Wind","var(--b2)"],["solar","Solar","var(--b3)"],["gas","Gas","var(--b4)"],["biomass","Biomass","var(--b5)"],["ps","Pumped hydro","var(--muted)"],["rest","Hydro/other","var(--b1-a45)"]]};
+const WA_TIMERS={};
+function weeklyAnim(vid,country,days){
+  const kind=country==="tr"?"post1":"gb_post1",cur=country==="tr"?v=>Math.round(v).toLocaleString("en-GB")+" TL":v=>gbp(v);
+  const list=FEED.items.filter(e=>e.kind===kind&&e.data&&days.includes(e.day)).sort((a,b)=>a.analysis_date.localeCompare(b.analysis_date));
+  if(list.length<2)return "";
+  const D=list.map(e=>{const d=e.data,p=d.price,pv=p.filter(v=>v!=null),F=Object.assign({},d.fuels);
+    if(country==="gb")F.rest=d.t.map((_,i)=>(F.hydro[i]==null&&F.other[i]==null)?null:(F.hydro[i]||0)+(F.other[i]||0));
+    const tot={};WA_FUEL[country].forEach(([k])=>tot[k]=(F[k]||[]).reduce((a,v)=>a+Math.max(0,v||0),0));
+    const all=Object.values(tot).reduce((a,b)=>a+b,0)||1;
+    return {date:e.analysis_date,gwh:Object.fromEntries(Object.entries(tot).map(([k,v])=>[k,v/1000*(country==="gb"?0.5:1)])),t:d.t,p,avg:pv.reduce((a,b)=>a+b,0)/(pv.length||1),min:Math.min(...pv),max:Math.max(...pv),iMin:p.indexOf(Math.min(...pv)),iMax:p.indexOf(Math.max(...pv)),mix:Object.fromEntries(Object.entries(tot).map(([k,v])=>[k,v/all]))}});
+  const unit=country==="tr"?"TL/MWh, hourly":"£/MWh, half-hourly",label=country==="tr"?"day-ahead price (PTF)":"system price";
+  const head=`<div class="panel wanim" id="${vid}-wa">
+    <h2>The week in motion</h2>
+    <p class="note">How to read: the ${label} of each closed day is drawn in turn, oldest first. Earlier days stay behind as faint lines, so the week builds up on one chart. ${true?"The bars underneath show how much each source generated that day, in GWh and as a share of the total; bar length is on one scale for the whole week.":"The bar underneath is that day's generation mix."} Press a day to jump to it.</p>
+    <div class="wa-top"><div><div class="wa-date" id="${vid}-wa-d"></div><div class="wa-stats" id="${vid}-wa-s"></div></div><button class="wa-btn" id="${vid}-wa-b" type="button">Pause</button></div>
+    <svg class="chart" id="${vid}-wa-c" viewBox="0 0 900 300" role="img" aria-label="${esc(label)} by day, animated through the week"></svg>
+    <div class="legend" style="margin-top:2px"><span>${esc(unit)}, local time</span></div>
+    ${true?`<div class="wa-rows" id="${vid}-wa-r">${WA_FUEL[country].map(([k,n,c])=>`<div class="wa-row"><span>${esc(n)}</span><div class="wa-track"><span class="wa-fill" data-k="${k}" style="background:${c}"></span><span class="wa-val" data-k="${k}"></span></div></div>`).join("")}</div>`:
+    `<div class="wa-mix" id="${vid}-wa-m">${WA_FUEL[country].map(([k,n,c])=>`<span data-k="${k}" style="background:${c}" title="${esc(n)}"></span>`).join("")}</div>
+    <div class="legend" id="${vid}-wa-l"></div>`}
+    <div class="wa-prog"><i id="${vid}-wa-p"></i></div>
+    <div class="wa-days" id="${vid}-wa-days">${D.map((d,i)=>`<button type="button" data-i="${i}">${fmtDate(d.date,{weekday:"short",day:"numeric",month:"short"})}<b>${cur(d.avg)}</b></button>`).join("")}</div>
+  </div>`;
+  setTimeout(()=>waRun(vid,country,D,cur),0);
+  return head;
+}
+function waRun(vid,country,D,cur){
+  const svg=document.getElementById(vid+"-wa-c");if(!svg)return;
+  const all=D.flatMap(d=>d.p.filter(v=>v!=null)),tk=axisY(Math.min(0,...all),Math.max(...all));
+  const W=900,H=300,L=64,R=16,T=16,B=30,lab=D[0].t,every=lab.length>30?8:4;
+  const f=frame(W,H,L,R,T,B,tk,v=>(country==="tr"?"":"£")+Math.round(v).toLocaleString("en-GB"),lab,every);
+  const x=i=>L+(W-L-R)*i/((D[0].t.length-1)||1);
+  const path=d=>segs(d.p.map(v=>v!=null)).map(sg=>sg.map((i,k)=>(k?"L":"M")+x(i).toFixed(1)+","+f.y(d.p[i]).toFixed(1)).join("")).join("");
+  let at=0,playing=!matchMedia("(prefers-reduced-motion: reduce)").matches,timer=null;
+  const btn=document.getElementById(vid+"-wa-b"),chips=[...document.querySelectorAll(`#${vid}-wa-days button`)];
+  function show(i){
+    at=i;const d=D[i];
+    const ghosts=D.slice(0,i).map((g,j)=>`<path class="wa-ghost" d="${path(g)}" fill="none" stroke="var(--muted)" stroke-width="1.4" opacity="${(0.18+0.32*(j+1)/i).toFixed(2)}"/>`).join("");
+    const dot=(k,txt,up)=>d.p[k]==null?"":`<circle cx="${x(k)}" cy="${f.y(d.p[k])}" r="4.5" fill="var(--bg)" stroke="var(--b1)" stroke-width="2"/><text x="${Math.min(W-R-4,Math.max(L+40,x(k)))}" y="${(up||f.y(d.p[k])+20>H-B-4)?f.y(d.p[k])-10:f.y(d.p[k])+20}" text-anchor="middle" font-size="12.5" fill="var(--text)" font-family="var(--font-mono)">${txt}</text>`;
+    svg.innerHTML=f.g+ghosts+`<path class="wa-cur" pathLength="1" d="${path(d)}" fill="none" stroke="var(--b1)" stroke-width="2.6" stroke-linejoin="round"/>`+dot(d.iMax,cur(d.max)+" at "+d.t[d.iMax],true)+dot(d.iMin,cur(d.min)+" at "+d.t[d.iMin],false);
+    document.getElementById(vid+"-wa-d").textContent=fmtDate(d.date,{weekday:"long",day:"numeric",month:"long"});
+    document.getElementById(vid+"-wa-s").innerHTML=`<span>Average<b>${cur(d.avg)}</b></span><span>Lowest<b>${cur(d.min)}</b></span><span>Highest<b>${cur(d.max)}</b></span>`;
+    if(true){
+      const top=Math.max(...D.flatMap(x=>Object.values(x.gwh)))||1;
+      document.querySelectorAll(`#${vid}-wa-r .wa-fill`).forEach(el=>el.style.width=(100*(d.gwh[el.dataset.k]||0)/top).toFixed(2)+"%");
+      document.querySelectorAll(`#${vid}-wa-r .wa-val`).forEach(el=>{const k=el.dataset.k,w=100*(d.gwh[k]||0)/top;
+        el.textContent=Math.round(d.gwh[k]||0).toLocaleString("en-GB")+" GWh · "+(100*(d.mix[k]||0)).toFixed(1)+"%";
+        const out=el.offsetWidth>el.parentElement.clientWidth*w/100;  // text wider than the bar it would sit in
+        const room=el.parentElement.clientWidth*(1-w/100)>=el.offsetWidth;  // fits to the right of the bar
+        el.classList.toggle("out",out);el.style.left=out?(room?w.toFixed(2)+"%":"auto"):"0";el.style.right=out&&!room?"0":"auto"});
+    }else{
+    document.querySelectorAll(`#${vid}-wa-m span`).forEach(sp=>sp.style.flexBasis=(100*(d.mix[sp.dataset.k]||0)).toFixed(2)+"%");
+    document.getElementById(vid+"-wa-l").innerHTML=WA_FUEL[country].map(([k,n,c])=>`<span><i style="background:${c}"></i>${esc(n)} ${Math.round(100*(d.mix[k]||0))}%</span>`).join("");
+    }
+    chips.forEach((c,j)=>{c.classList.toggle("on",j===i);c.classList.toggle("seen",j<i)});
+    document.getElementById(vid+"-wa-p").style.width=(100*(i+1)/D.length)+"%";
+  }
+  function tick(){clearTimeout(timer);if(!playing)return;timer=setTimeout(()=>{show(at>=D.length-1?0:at+1);tick()},at>=D.length-1?4200:2800)}
+  function setPlay(v){playing=v;btn.textContent=v?"Pause":"Play";v?tick():clearTimeout(timer)}
+  btn.onclick=()=>setPlay(!playing);
+  chips.forEach((c,j)=>c.onclick=()=>{setPlay(false);show(j)});
+  clearTimeout(WA_TIMERS[vid]);WA_TIMERS[vid]=null;
+  if(!playing){btn.textContent="Play";show(D.length-1);return}
+  show(0);
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)clearTimeout(timer);else if(playing)tick()}),{threshold:.3});
+  io.observe(svg);
+}
+function renderWeekly(vid,country){
+  const box=document.getElementById(vid+"-body");if(!box)return;
+  const today=utcToday(),its=FEED.items.filter(x=>x.country===country&&x.day<today);
+  const days=[...new Set(its.map(x=>x.day))].sort().reverse().slice(0,7);
+  if(!days.length){box.innerHTML='<p class="note-p">No earlier posts yet.</p>';return}
+  box.innerHTML=weeklyAnim(vid,country,days)+days.map(d=>`<div class="wkday"><h2>${fmtDate(d,{weekday:"long",day:"numeric",month:"long"})}</h2>${its.filter(x=>x.day===d).sort((a,b)=>PORDER[a.kind]-PORDER[b.kind]).map(e=>`<details class="wk"><summary><span class="tag">${PK[e.kind]}</span><span class="hk">${esc(hookOf(e.text)||covers(e))}</span><span class="mono" style="color:var(--muted);font-size:12.5px">${covers(e)}</span></summary><div class="wkb">${postBody(e)}</div></details>`).join("")}</div>`).join("");
+}
+// GIF column width follows the text column height x the clip's aspect ratio (Ali, 11 Nov 2026)
+function fitTR(box){  /* one GIF frame size on every post page except news (Ali, 13 Nov 2026): fixed column width, GIF pinned at the top */
+  const L=box.querySelector(".trL"),R=box.querySelector(".trR");if(!L||!R)return;
+  const f=()=>{if(innerWidth<=1180){L.style.width="";R.style.height="";R.style.overflowY="";return}if(!box.clientWidth)return;
+    if(box.closest("#tr-news")){const v=L.querySelector("video"),ar=v&&v.videoWidth&&v.videoHeight?v.videoWidth/v.videoHeight:0.8;L.style.width=Math.round(Math.min(box.clientWidth*0.5,Math.max(240,(innerHeight-126)*ar+46)))+"px";return}
+    if(box.closest("#gb-outlook")){const as=document.getElementById("gb-analysis"),ab=document.getElementById("gb-analysis-post"),os=box.closest("section");
+      if(as&&ab&&ab.querySelector(".trR")){const bk=as.getAttribute("style");as.style.cssText="display:block;position:absolute;visibility:hidden;left:-99999px;top:0;box-sizing:border-box;width:"+os.clientWidth+"px";const w=fitW(ab);if(bk===null)as.removeAttribute("style");else as.setAttribute("style",bk);
+        if(w){L.style.width=w+"px";R.style.height=Math.round(w/0.8)+"px";return}}}  /* GB day-ahead GIF = GB day-end GIF size (Ali, 16 Nov 2026) */
+    fitW(box)};  /* GIF height = text column height (Ali, 13 Nov 2026) */
+  const v=L.querySelector("video");if(v)v.addEventListener("loadedmetadata",f);if(window.ResizeObserver)new ResizeObserver(f).observe(box);addEventListener("resize",f);f()}
+function fitW(box){const L=box.querySelector(".trL"),R=box.querySelector(".trR");if(!L||!R||!box.clientWidth)return 0;R.style.height="";R.style.overflowY="";const B=box.clientWidth;let w=parseFloat(L.style.width)||Math.round(B*0.4);
+  for(let i=0;i<6;i++){L.style.width=w+"px";const n=Math.round(Math.min(B*0.6,Math.max(240,R.offsetHeight*0.8)));if(Math.abs(n-w)<=2){w=n;break}w=n}L.style.width=w+"px";R.style.height=Math.round(w/0.8)+"px";return w}
+const GIFW=0.5;  /* share of the content width: the old day-end scorecard GIF size (Ali, 13 Nov 2026) */
+function renderTRPage(vid,kind){
+  const sec=document.getElementById(vid),gate=document.getElementById(vid+"-gate"),box=document.getElementById(vid+"-post");if(!sec)return;
+  const today=utcToday();let e=FEED.items.find(x=>x.kind===kind&&x.day===today),late=false;
+  /* "site boş olamaz" (Ali, 11 Nov 2026): Energy news falls back to the latest post when today's is not out */
+  if(!e&&vid==="tr-news"){e=FEED.items.filter(x=>x.kind===kind).sort((a,b)=>b.at.localeCompare(a.at))[0];late=!!e}
+  const head=`<p class="pday">Today is <b>${fmtDate(today)}</b> (UTC). The page turns over at 00:00 UTC, ${nextTurn()} your time.</p>`;
+  sec.classList.toggle("stale",!e);
+  if(!e){gate.innerHTML=`<h1>Not out yet</h1>`+head+`<div class="panel"><p class="note" style="margin:0">Today's ${PK[kind].toLowerCase()} has not been published yet. <span class="admin-only">Earlier days are under <a class="post" href="#${kind.startsWith("gb")?"gb":"tr"}-weekly">Weekly</a>.</span></p></div>`;{const m0=document.getElementById(vid+"-method"),p0=m0&&m0.closest(".panel");if(p0&&box.contains(p0))sec.appendChild(p0)}box.innerHTML="";return}
+  const meta=head+`<p class="pday">${covers(e)} · published ${new Date(e.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"UTC"})} UTC</p>`;
+  const TRP=vid==="tr-netload"||vid==="tr-daily"||vid==="gb-analysis"||vid==="tr-news"||vid==="gb-outlook";
+  if(vid==="gb-outlook")locTitle("go-title",e.analysis_date);
+  if(vid==="gb-analysis")locTitle("g-title",e.analysis_date);
+  if(vid==="tr-news")locTitle("n-title",e.analysis_date);
+  gate.innerHTML=TRP?(late?`<p class="pday" style="margin:0 0 10px">${window.paLang&&paLang.get()==="tr"?"Bugünün haber postu henüz çıkmadı; son yayın gösteriliyor.":"Today's news post is not out yet; showing the latest one."}</p>`:""):meta;
+  let h="",hc="";
+  const LG=!!(TRP&&window.paLang&&paLang.get()==="tr"),med=(LG&&e.media_tr)||e.media;
+  if(med)hc=panel(TRP?"":"The clip",TRP?"":"The animation that went out with the post. It plays on its own; tap for controls.",`<div class="clip"><video data-auto controls muted loop playsinline preload="none" poster="${esc(med.poster)}" src="${esc(med.src)}"></video></div>`);
+  const url=e.post_id?"https://www.linkedin.com/feed/update/"+e.post_id:null;
+  let ptext=(LG&&e.text_tr)||e.text||"";
+  if(TRP){
+    const ls=ptext.split("\n");
+    if(ls[0]&&ls[0].includes(" · ")){const hk=document.getElementById({"tr-netload":"d-hook","tr-daily":"m-hook","gb-analysis":"g-hook","tr-news":"n-hook","gb-outlook":"go-hook"}[vid]);if(hk&&ls[1]&&ls[1].trim())hk.textContent=ls[1].trim();ptext=ls.slice(ls[1]&&ls[1].trim()?2:1).join("\n")}
+    const di=ptext.search(/(^|\n)(Descriptive analysis of published data|Yayımlanmış verilerin betimleyici analizi)/);if(di>=0)ptext=ptext.slice(0,di);
+    ptext=ptext.replace(/(\n\s*#\S+(\s+#\S+)*\s*)+$/,"").trim();
+  }
+  if(vid==="tr-news"){const ps=(e.text||"").split(/\n\s*\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith("#"));const hk=document.getElementById("n-hook");if(hk)hk.textContent="";ptext=""}  /* headline not repeated: it is in the GIF and in its horizon frame (Ali, 13 Nov 2026) */
+  const mbox=document.getElementById(vid+"-method");
+  if(TRP&&mbox){
+    if(!mbox.dataset.def)mbox.dataset.def=mbox.innerHTML;
+    const mi=ptext.search(/(^|\n)(METHOD|YÖNTEM|SOURCES|KAYNAKLAR)\s*\n/);let si=mi<0?-1:ptext.slice(mi).search(/(^|\n)(Source|Kaynak):/);if(si>=0)si+=mi;
+    if(mi>=0){
+      let end=si<0?ptext.indexOf("\n\n",ptext.indexOf("\n",mi+1)):ptext.indexOf("\n\n",si);if(end<0)end=ptext.length;
+      const m=ptext.slice(mi,end).replace(/^\n?(METHOD|YÖNTEM|SOURCES|KAYNAKLAR)\s*\n/,"").split("\n").filter(l=>!/^\s*(🕐|Source:|Kaynak:)/.test(l)).join("\n").trim();
+      ptext=(ptext.slice(0,mi)+ptext.slice(end)).replace(/\n{3,}/g,"\n\n").trim();
+      let m2="";const sj=ptext.search(/(^|\n)(SOURCES|KAYNAKLAR)\s*\n/);  /* a second block (sources after method) goes to the panel too */
+      if(sj>=0){let e2=ptext.indexOf("\n\n",ptext.indexOf("\n",sj+1));if(e2<0)e2=ptext.length;m2=ptext.slice(sj,e2).replace(/^\n?(SOURCES|KAYNAKLAR)\s*\n/,"").split("\n").filter(l=>!/^\s*🕐/.test(l)).join("\n").trim();ptext=(ptext.slice(0,sj)+ptext.slice(e2)).replace(/\n{3,}/g,"\n\n").trim()}
+      mbox.innerHTML=`<p class="posttext">${esc(m+(m2?"\n\n"+m2:""))}</p>`;
+    }else{
+      const si2=ptext.search(/(^|\n)(Source|Kaynak):/);let src="";
+      if(si2>=0){let end=ptext.indexOf("\n\n",si2+1);if(end<0)end=ptext.length;src=ptext.slice(si2,end).trim();ptext=(ptext.slice(0,si2)+ptext.slice(end)).replace(/\n{3,}/g,"\n\n").trim()}
+      mbox.innerHTML=mbox.dataset.def;
+    }
+    if(url)mbox.innerHTML+=`<p class="note" style="margin:14px 0 0">As published on LinkedIn. <a class="post" href="${url}" target="_blank" rel="noopener">Open on LinkedIn ↗</a></p>`;
+    else if(e.channel==="site")mbox.innerHTML+=`<p class="note" style="margin:14px 0 0">Published on this site.</p>`;
+  }
+  if(vid==="tr-news")h+=`<div id="nb-box">${newsBook()}</div>`;
+  else h+=panel(TRP?"":"The post",url&&!TRP?`As published on LinkedIn. <a class="post" href="${url}" target="_blank" rel="noopener">Open on LinkedIn ↗</a>`:(!TRP&&e.channel==="site"?"Published on this site.":""),ptext?`<p class="posttext">${esc(ptext)}</p>`:`<p class="note" style="margin:0">The text of this post is not on file.</p>`);
+  const mp=TRP&&mbox?mbox.closest(".panel"):null;
+  if(TRP&&hc){box.innerHTML=`<div class="trgrid"><div class="trL">${hc}</div><div class="trR">${h}</div></div>`;if(mp)box.querySelector(".trR").appendChild(mp);fitTR(box)}
+  else{box.innerHTML=hc+h;if(mp)box.appendChild(mp)}
+}
+function renderPosts(){
+  FEED.day=utcToday();if(typeof renderTimeline==="function")setTimeout(renderTimeline,0);
+  renderTRPage("tr-netload","post2");renderTRPage("tr-daily","post1");
+  renderTRPage("tr-news","news");
+  renderTRPage("gb-analysis","gb_post1");
+  renderTRPage("gb-outlook","gb_post2");
+  renderWeekly("tr-weekly","tr");renderWeekly("gb-weekly","gb");
+}
+window.addEventListener("pa-lang",()=>{if(FEED.items.length)renderPosts()});
+// Market structure: any two countries side by side (Ali, 13 Nov 2026). Data: markets.json; countries are
+// added step by step, "planned" ones are listed with their data source and show "to be added".
+const MK={d:null,a:"TR",b:"GB"};
+function mkT(o){return o?(window.paLang&&paLang.get()==="tr"?o.tr:o.en)||o.en||"":""}
+function renderMarkets(){
+  const d=MK.d;if(!d)return;const TRL=window.paLang&&paLang.get()==="tr";
+  const L=TRL?{eb:"Piyasa yapısı",t:"İki elektrik piyasasını karşılaştır",le:"İstediğin iki ülkeyi seç. Her piyasa aynı sırayı izler: gün öncesi, gün içi, dengeleme. Ama kurallar, bir dengesizliğin neye mal olacağını değiştirecek kadar farklı.",c1:"Ülke 1",c2:"Ülke 2",th:"",na:"Eklenecek",ready:"Hazır",plan:"Eklenecek (kaynak: ",note:"Hazır ülkeler: ",note2:". Diğerleri sırayla eklenecek; her biri için veri kaynağı listede yazıyor. Son güncelleme ",pair:"Bu iki piyasada fark neden önemli",same:"Aynı ülkeyi iki kez seçtin."}
+    :{eb:"Market structure",t:"Compare two power markets",le:"Pick any two countries. Every market runs the same sequence, day-ahead, intraday, balancing, but the rules differ in ways that change what an imbalance costs.",c1:"Country 1",c2:"Country 2",th:"",na:"To be added",ready:"Ready",plan:"To be added (source: ",note:"Ready: ",note2:". The rest are added step by step; each one's data source is shown in the list. Last updated ",pair:"Why the difference matters for these two",same:"You picked the same country twice."};
+  const set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
+  set("mk-eyebrow",L.eb);set("mk-title",L.t);set("mk-lede",L.le);set("mk-la",L.c1);set("mk-lb",L.c2);
+  const opts=sel=>{const r=d.countries.filter(c=>c.status==="ready"),p=d.countries.filter(c=>c.status!=="ready");
+    return `<optgroup label="${esc(L.ready)}">`+r.map(c=>`<option value="${c.code}"${c.code===sel?" selected":""}>${esc(mkT(c))}</option>`).join("")+`</optgroup><optgroup label="${esc(TRL?"Eklenecek":"To be added")}">`+p.map(c=>`<option value="${c.code}"${c.code===sel?" selected":""}>${esc(mkT(c))}</option>`).join("")+`</optgroup>`};
+  const A=document.getElementById("mk-a"),B=document.getElementById("mk-b");A.innerHTML=opts(MK.a);B.innerHTML=opts(MK.b);
+  const ca=d.countries.find(c=>c.code===MK.a),cb=d.countries.find(c=>c.code===MK.b);
+  set("mk-ha",mkT(ca));set("mk-hb",mkT(cb));
+  const cell=(c,k)=>{const v=c.values&&c.values[k];return v?`<td>${esc(mkT(v))}</td>`:`<td class="mk-na">${esc(c.status==="ready"?"—":L.na)}</td>`};
+  document.getElementById("mk-body").innerHTML=d.rows.map(r=>`<tr><td>${esc(mkT(r))}</td>${cell(ca,r.key)}${cell(cb,r.key)}</tr>`).join("");
+  const ready=d.countries.filter(c=>c.status==="ready").map(mkT).join(", ");
+  set("mk-note",(MK.a===MK.b?L.same+" ":"")+L.note+ready+L.note2+d.updated+".");
+  const pk=[MK.a,MK.b].sort().join("|"),pr=d.pairs&&d.pairs[pk],box=document.getElementById("mk-pair");
+  if(pr&&MK.a!==MK.b){box.hidden=false;set("mk-pair-t",L.pair);document.getElementById("mk-pair-b").innerHTML=(TRL?pr.tr:pr.en).map(t=>`<p class="body">${esc(t)}</p>`).join("")}else box.hidden=true;
+}
+fetch("markets.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{MK.d=j;renderMarkets()}).catch(()=>{});
+document.addEventListener("change",ev=>{if(ev.target.id==="mk-a"){MK.a=ev.target.value;renderMarkets()}else if(ev.target.id==="mk-b"){MK.b=ev.target.value;renderMarkets()}});
+window.addEventListener("pa-lang",renderMarkets);
+// Home timeline (Ali, 13 Nov 2026): today's publication slots, posts only (the Work Status idea, for readers).
+// Times are Istanbul; a slot is "published" when its post is in the feed with today's Istanbul date.
+const TL=[["09:25","news","tr-news",["Energy news","Enerji haberleri"],"TR"],["10:27","gb_post2","gb-outlook",["Day-ahead outlook","Gün öncesi görünüm"],"GB"],
+  ["11:35","post2","tr-netload",["Day-ahead outlook","Gün öncesi görünüm"],"TR"],["12:30","fcard","tr-dash",["Forecast scorecard","Tahmin karnesi"],"TR"],
+  ["14:12","gb_post1","gb-analysis",["Day-end scorecard","Gün sonu karnesi"],"GB"],["15:15","post1","tr-daily",["Day-end scorecard","Gün sonu karnesi"],"TR"]];
+function renderTimeline(){
+  const box=document.getElementById("tl-rows");if(!box)return;const TRL=window.paLang&&paLang.get()==="tr";
+  const ist=d=>new Date(d).toLocaleString("sv-SE",{timeZone:"Europe/Istanbul"}),now=ist(Date.now()),today=now.slice(0,10),hm=now.slice(11,16);
+  document.getElementById("tl-t").textContent=TRL?"Bugünün yayın akışı":"Today's publishing schedule";
+  document.getElementById("tl-n").textContent=TRL?"Saatler İstanbul saati (TSİ). Yayınlanan her içerik kendi sayfasında açılır.":"Times are Istanbul time (UTC+3). Each item opens on its own page once it is out.";
+  box.innerHTML=TL.map(([t,k,v,n,cc])=>{
+    let at=null;
+    if(k==="fcard"){const d=((FC.j||{}).days||[]).find(x=>(x.made_at||"").slice(0,10)===today);if(d)at=ist(d.made_at).slice(11,16)}
+    else{const e=(FEED.items||[]).find(x=>x.kind===k&&x.at&&ist(x.at).slice(0,10)===today);if(e)at=ist(e.at).slice(11,16)}
+    const late=!at&&hm>t&&((+hm.slice(0,2))*60+(+hm.slice(3)))-((+t.slice(0,2))*60+(+t.slice(3)))>90;
+    const st=at?`<span class="dir down">✓ ${TRL?"Yayında":"Out"} ${at}</span>`:late?`<span class="dir up">${TRL?"Gecikti":"Late"}</span>`:`<span class="dir flat">${TRL?"Bekleniyor":"Due"}</span>`;
+    return `<tr><td class="mono" style="width:70px">${t}</td><td style="width:150px"><span class="tag">${esc({TR:["Türkiye","Türkiye"],GB:["Great Britain","Birleşik Krallık"]}[cc][TRL?1:0])}</span></td><td>${at?`<a class="post" href="#${v}">${esc(n[TRL?1:0])}</a>`:esc(n[TRL?1:0])}</td><td class="num">${st}</td></tr>`}).join("");
+}
+window.addEventListener("pa-lang",renderTimeline);setInterval(renderTimeline,60000);
+
+// Published archive (Ali, 13 Nov 2026): everything on the site, no LinkedIn links; Daily / Weekly / Monthly,
+// each with the same categories as the menu. Türkiye only (Ali: "bu TR olduğu için TR de kalsın"); what a tier sees is set in arcLimit(). Data: archive/index.json + archive/<YYYY-MM>.json (lazy).
+window.ARC={cad:window.ARC_CAD||"daily",cat:"outlook",idx:null,months:{},open:window.ARC_OPEN||null};
+const ARC_CATS={daily:[["outlook","Day-ahead outlook","Gün öncesi görünüm",["post2"]],["scorecard","Day-end scorecard","Gün sonu karnesi",["post1"]],["fcard","Forecast scorecard","Tahmin karnesi",null,"tr-dash"]],
+  weekly:[["weekly","Weekly","Haftalık",[]]],news:[["news","Energy news","Enerji haberleri",["news"]]],monthly:[["monthly","Forecast vs actual","Tahmin ve Gerçekleşen",[]]]};
+function arcLimit(){/* days of archive per subscription tier; Free = last 7 days, Pro and above = all */return document.documentElement.classList.contains("is-pro")?Infinity:7}
+function renderArc(){
+  const box=document.getElementById("a-rows");if(!box)return;const TRL=window.paLang&&paLang.get()==="tr";
+  const set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
+  const CN={daily:["Daily","Günlük"],weekly:["Weekly","Haftalık"],monthly:["Monthly","Aylık"],news:["News","Haberler"]}[ARC.cad];
+  set("arc-eb",(TRL?"Yayın arşivi · ":"Published archive · ")+CN[TRL?1:0]);set("arc-t",TRL?"Yayımlanan analizler":"Published analysis");
+  set("arc-le",TRL?"Her yayın sitede, analiz ettiği güne göre dizinli. Bir güne tıkla, metni ve grafiği burada oku.":"Every post lives on this site, indexed by the day it analyses. Open a day to read the text and see the chart here.");
+  const cats=ARC_CATS[ARC.cad];if(!cats.some(c=>c[0]===ARC.cat))ARC.cat=cats[0][0];
+  document.getElementById("arc-cats").innerHTML=cats.map(c=>`<button data-c="${c[0]}" class="${c[0]===ARC.cat?"on":""}">${esc(c[TRL?2:1])}</button>`).join("");
+  const lim=ARC.cad==="news"?Infinity:arcLimit(),pro=lim===Infinity;
+  document.getElementById("arc-pro").hidden=pro;set("arc-pro-t",TRL?"Son yedi gün gösteriliyor. Tam arşiv erişim koduyla açılır.":"The last seven days are shown. The full archive opens with an access code.");
+  const cat=cats.find(c=>c[0]===ARC.cat);
+  if(cat[4]){box.innerHTML=`<div class="panel"><p class="note" style="margin:0">${TRL?"Bu bölümün kaydı kendi sayfasında tutuluyor: ":"This section keeps its record on its own page: "}<a class="post" href="#${cat[4]}">${esc(cat[TRL?2:1])} →</a></p></div>`;return}
+  if(!ARC.idx){box.innerHTML='<p class="note-p">Loading…</p>';return}
+  let rows=ARC.idx.filter(r=>cat[3].includes(r.kind));
+  if(!rows.length){box.innerHTML=`<div class="panel"><p class="note" style="margin:0">${TRL?"Bu klasörde henüz yayın yok.":"Nothing published in this folder yet."}</p></div>`;return}
+  const days=[...new Set(rows.map(r=>r.analysis_date))].sort().reverse(),keep=days.slice(0,lim);
+  rows=rows.filter(r=>keep.includes(r.analysis_date));
+  const LBL={post1:["Türkiye","Türkiye"],post2:["Türkiye","Türkiye"],news:["Türkiye","Türkiye"],gb_post1:["Great Britain","Birleşik Krallık"],gb_post2:["Great Britain","Birleşik Krallık"]};
+  let h="",month="";
+  keep.forEach((d,n)=>{const dt=new Date(d+"T00:00:00"),m=dt.toLocaleDateString(TRL?"tr-TR":"en-GB",{month:"long",year:"numeric"});
+    if(m!==month){if(month)h+="</div>";h+=`<div class="wkday"><h2>${m}</h2>`;month=m}
+    const its=rows.filter(r=>r.analysis_date===d);
+    h+=`<details class="wk" id="arc-${d}" data-d="${d}"${ARC.open&&d===ARC.open?" open":""}><summary><b>${dt.toLocaleDateString(TRL?"tr-TR":"en-GB",{weekday:"short",day:"numeric",month:"short"})}</b><span>${""}</span></summary><div class="wkb">${its.map(r=>`<div class="arc-post" data-k="${esc(r.key)}" data-m="${r.month}"><p class="note-p">Loading…</p></div>`).join("")}</div></details>`});
+  box.innerHTML=h+(month?"</div>":"");
+  box.querySelectorAll("details.wk").forEach(dl=>{const f=()=>{if(dl.open)arcFill(dl)};dl.addEventListener("toggle",f);f()});
+  if(ARC.open){const t=document.getElementById("arc-"+ARC.open);if(t)setTimeout(()=>t.scrollIntoView({block:"start"}),50)}
+}
+
+// Archived post in the same frame as today's page (Ali, 13 Nov 2026): hook line, GIF left, text right,
+// method/sources panel below; header line, disclaimer and hashtags stripped like the live pages.
+function arcFrame(e,TRL){
+  const med=(TRL&&e.media_tr)||e.media;let t=((TRL&&e.text_tr)||e.text||"").trim(),hook="",method="";
+  const ls=t.split("\n");
+  if(ls[0]&&ls[0].includes(" · ")){if(ls[1]&&ls[1].trim()){hook=ls[1].trim();t=ls.slice(2).join("\n")}else t=ls.slice(1).join("\n")}
+  const di=t.search(/(^|\n)(Descriptive analysis of published data|Yayımlanmış verilerin betimleyici analizi)/);if(di>=0)t=t.slice(0,di);
+  t=t.replace(/(\n\s*#\S+(\s+#\S+)*\s*)+$/,"").trim();
+  const mi=t.search(/(^|\n)(METHOD|YÖNTEM|SOURCES|KAYNAKLAR)\s*\n/);
+  if(mi>=0){let end=t.indexOf("\n\n",t.indexOf("\n",mi+1));if(end<0)end=t.length;method=t.slice(mi,end).replace(/^\n?(METHOD|YÖNTEM|SOURCES|KAYNAKLAR)\s*\n/,"").split("\n").filter(l=>!/^\s*🕐/.test(l)).join("\n").trim();t=(t.slice(0,mi)+t.slice(end)).replace(/\n{3,}/g,"\n\n").trim()}
+  else{const si=t.search(/(^|\n)(Source|Kaynak):/);if(si>=0){let end=t.indexOf("\n\n",si+1);if(end<0)end=t.length;method=t.slice(si,end).trim();t=(t.slice(0,si)+t.slice(end)).replace(/\n{3,}/g,"\n\n").trim()}}
+  if(e.kind==="news"){const ps=(e.text||"").split(/\n\s*\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith("#"));hook="";t=(TRL?ps[1]:ps[0])||ps[0]||""}
+  const vid=med?`<div class="panel arc-l"><video controls muted loop playsinline preload="none" poster="${esc(med.poster)}" src="${esc(med.src)}"></video></div>`:"";
+  const txt=`<div class="panel arc-r">${t?`<p class="posttext">${esc(t)}</p>`:`<p class="note" style="margin:0">${TRL?"Bu yayının metni kayıtlı değil.":"The text of this post is not on file."}</p>`}</div>`;
+  return (hook?`<p class="note-p arc-hook">${esc(hook)}</p>`:"")+`<div class="arc-grid${med?"":" one"}">${vid}${txt}</div>`+(method?`<div class="panel"><p class="posttext" style="margin:0">${esc(method)}</p></div>`:"");
+}
+function arcFill(dl){
+  const TRL=window.paLang&&paLang.get()==="tr";
+  dl.querySelectorAll(".arc-post").forEach(el=>{const m=el.dataset.m;
+    const go=list=>{const e=list.find(x=>x.key===el.dataset.k);if(!e){el.innerHTML="";return}
+      el.innerHTML=arcFrame(e,TRL)};
+    if(ARC.months[m])go(ARC.months[m]);else fetch("archive/"+m+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(l=>{ARC.months[m]=l;go(l)});
+  });
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest("#arc-cats button");if(b){ARC.cat=b.dataset.c;renderArc()}});
+fetch("archive/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(j=>{ARC.idx=j;renderArc()});
+window.addEventListener("pa-lang",renderArc);
+
+// Tahmin karnesi (Ali, 13 Nov 2026): forecast-card.json from the forecast-card workflow.
+const FCT={demand_peak:["Demand peak hour","Tüketim zirve saati"],cons_dir:["Consumption vs today","Tüketim, bugüne göre"],wind_dir:["Wind vs today","Rüzgâr, bugüne göre"],wind_peak:["Windiest hour","En rüzgârlı saat"],wind_band:["Daily wind within ±15%","Günlük rüzgâr ±%15 bandında"],net_low:["Lowest consumption minus wind","En düşük tüketim eksi rüzgâr"]};
+const trNum=t=>String(t).replace(/(\d),(\d{3})/g,"$1\u2063$2").replace(/(\d)\.(\d)/g,"$1,$2").replace(/\u2063/g,".").replace(/([+-])(\d[\d.,]*)%/g,"$1%$2");
+function renderFC(j){
+  if(!j||!document.getElementById("fc-cur"))return;const TRL=window.paLang&&paLang.get()==="tr";
+  const L=TRL?{eb:"Türkiye, tahmin karnesi",t:"Tahmin karnesi",le:"Her gün 12:30 ile 12:59 arasında, gün öncesi piyasası kapandıktan sonra ve fiyat açıklanmadan önce sistem yarın için kontrol edilebilir altı iddia ortaya koyar: talep, tüketim, rüzgâr ve net yük. Fiyat yok. Ertesi sabah her iddia doğru ya da yanlış işaretlenir ve tüm kayıtlar saklanır.",cur:"Yarın için iddialar",made:"Yapıldı: ",none:"Bugünün tahmini 12:30–12:59 arasında yayınlanır.",last:"Son kontrol edilen gün",nolast:"Henüz kontrol edilen gün yok; ilk sonuç tahminden sonraki sabah gelir.",c1:"İddia",c2:"Gerçekleşen",c3:"Sonuç",rec:"Kayıt",r1:"İddia türü",r2:"Tuttu",r3:"Oran",ok:"Tuttu",bad:"Tutmadı",pend:"Bekliyor",days:" kontrol edilen gün",all:"Tüm iddialar",f1:"Kayıtlı tahmin",f2:"Kontrol edilen gün",f3:"Tutan iddia",f4:"Son tahmin",gday:"gün",note:"Tahmin dosyası yapıldığı anda kayda geçer ve sonradan değiştirilmez."}
+   :{eb:"Türkiye, forecast scorecard",t:"Forecast scorecard",le:"Every day between 12:30 and 12:59, after the day-ahead market has closed and before its price is out, the system makes six checkable claims about tomorrow: demand, consumption, wind and net load. No prices. The next morning each claim is marked right or wrong, and every record stays on file.",cur:"Claims for tomorrow",made:"Made: ",none:"Today's forecast is published between 12:30 and 12:59.",last:"Last checked day",nolast:"No day checked yet; the first result arrives the morning after the first forecast.",c1:"Claim",c2:"Actual",c3:"Result",rec:"Record",r1:"Claim type",r2:"Held",r3:"Rate",ok:"Held",bad:"Missed",pend:"Pending",days:" days checked",all:"All claims",f1:"Forecasts on record",f2:"Days checked",f3:"Claims held",f4:"Latest forecast",gday:"days",note:"A forecast file is recorded the moment it is made and never changed afterwards."};
+  const set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
+  ["eb","t","le"].forEach((k,i)=>set(["fc-eyebrow","fc-title","fc-lede"][i],L[k]));
+  const days=j.days||[],tx=c=>TRL?c.tr:c.en,dt=s=>new Date(s+"T00:00:00").toLocaleDateString(TRL?"tr-TR":"en-GB",{day:"numeric",month:"long",year:"numeric"});
+  const tm=s=>new Date(s).toLocaleString(TRL?"tr-TR":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Istanbul"})+" TSİ";
+  const scored=days.filter(d=>d.claims.some(c=>"held" in c)),cur=days.filter(d=>!d.claims.some(c=>"held" in c)).pop();
+  set("fc-cur-t",L.cur+(cur?" · "+dt(cur.target_date):""));set("fc-cur-n",cur?L.made+tm(cur.made_at)+". "+L.note:L.none);
+  document.getElementById("fc-cur").innerHTML=cur?cur.claims.map((c,i)=>`<tr><td class="mono" style="color:var(--muted);width:28px">${i+1}</td><td>${esc(tx(c))}</td></tr>`).join("")
+    :Object.values(FCT).map((t,i)=>`<tr><td class="mono" style="color:var(--muted);width:28px">${i+1}</td><td style="color:var(--muted)">${esc(t[TRL?1:0])}</td></tr>`).join("");  /* not empty before the first run: the six claim types */
+  if(!cur&&!days.length)set("fc-cur-t",TRL?"Her gün yapılacak altı iddia":"The six claims made every day");
+  if(!cur&&!days.length)set("fc-cur-n",TRL?"İlk tahmin 13 Kasım 2026, 12:30–12:59 TSİ arasında çıkar. Geriye dönük tahmin yazılmaz: kayıt yalnız fiyat açıklanmadan önce yapılan tahminlerden oluşur.":"The first forecast comes out on 13 November 2026 between 12:30 and 12:59 Istanbul time. No forecast is back-filled: the record only holds claims made before the price was out.");
+  const last=scored[scored.length-1];set("fc-last-t",L.last+(last?" · "+dt(last.target_date):""));set("fc-last-n",last?L.made+tm(last.made_at):L.nolast);
+  set("fc-h1",L.c1);set("fc-h2",L.c2);set("fc-h3",L.c3);
+  document.getElementById("fc-last").innerHTML=last?last.claims.map(c=>`<tr><td>${esc(tx(c))}</td><td class="mono">${esc(c.actual?(TRL?trNum(c.actual):c.actual):"—")}</td><td><span class="${c.held?"ok":"bad"}">${"held" in c?(c.held?"✓ "+L.ok:"✗ "+L.bad):L.pend}</span></td></tr>`).join(""):"";
+  const by={};let n=0,k=0;scored.forEach(d=>d.claims.forEach(c=>{if(!("held" in c))return;const b=by[c.id]=by[c.id]||{t:(FCT[c.id]||[tx(c),tx(c)])[TRL?1:0],n:0,k:0};b.n++;n++;if(c.held){b.k++;k++}}));
+  set("fc-rec-t",L.rec);set("fc-r1",L.r1);set("fc-r2",L.r2);set("fc-r3",L.r3);
+  const pct=(a,b)=>b?Math.round(100*a/b)+"%":"—";
+  document.getElementById("fc-rec").innerHTML=Object.values(by).map(b=>`<tr><td>${esc(b.t)}</td><td class="num mono">${b.k} / ${b.n}</td><td class="num mono">${pct(b.k,b.n)}</td></tr>`).join("")+(n?`<tr><td><b>${L.all}</b></td><td class="num mono"><b>${k} / ${n}</b></td><td class="num mono"><b>${pct(k,n)}</b></td></tr>`:"");
+  set("fc-rec-n",scored.length+L.days+" · "+L.note);
+  document.getElementById("fc-figs").innerHTML=[[L.f1,String(days.length),L.gday],[L.f2,String(scored.length),L.gday],[L.f3,pct(k,n),k+" / "+n],[L.f4,days.length?tm(days[days.length-1].made_at):"—",""]].map(([a,b,c])=>`<div class="fig"><div class="k">${esc(a)}</div><div class="v">${esc(b)}</div><div class="n">${esc(c)}</div></div>`).join("");
+}
+const FC={j:null};fetch("forecast-card.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{days:[]}).catch(()=>({days:[]})).then(j=>{FC.j=j;renderFC(j);if(typeof renderTimeline==="function")renderTimeline()});
+window.addEventListener("pa-lang",()=>renderFC(FC.j));
+
+
+function armTurnover(){const n=new Date(),ms=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1)-n.getTime()+2000;setTimeout(()=>{renderPosts();armTurnover()},ms)}
+fetch("feed.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{FEED.items=j.items||[];renderPosts();armTurnover()})
+ .catch(()=>["tr-news","gb-analysis","gb-outlook","tr-weekly","gb-weekly"].forEach(v=>{const b=document.getElementById(v+"-body");if(b)b.innerHTML='<p class="note-p">Could not load the posts.</p>'}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&FEED.items.length&&FEED.day!==utcToday())renderPosts()});
+const tl=v=>Math.round(v).toLocaleString("en-GB");
+const $=id=>document.getElementById(id);
+const setT=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+const ago=iso=>{if(!iso)return"";const h=(Date.now()-new Date(iso))/36e5;return h<1?"under an hour ago":h<48?Math.round(h)+" h ago":Math.round(h/24)+" days ago"};
+const arr=v=>v>0?"▲ "+v+"%":v<0?"▼ "+Math.abs(v)+"%":"= 0%";
+const deltaSpan=(lbl,v)=>v===null||v===undefined?"":`<span>${lbl} <b style="font-weight:500;color:var(--text)">${arr(v)}</b></span>`;
+const hrCol=p=>p>=75?"b2":p>=50?"b3":"b5";
+
+/* generic line chart with crosshair, keyboard and optional shaded blocks */
+function lineChart(id,pts,o){
+  const svg=$(id),W=900,H=o.h||220,L=54,R=14,T=14,B=28,n=pts.length;
+  if(!n){svg.innerHTML="";return}
+  const vs=pts.map(p=>p.v).filter(v=>v!==null);
+  let y0=o.min!==undefined?o.min:Math.min(...vs),y1=o.max!==undefined?o.max:Math.max(...vs);
+  if(o.min===undefined){const pad=(y1-y0)*.14||1;y0-=pad;y1+=pad}
+  const step=n>1?(W-L-R)/(n-1):0,X=i=>L+step*i,Y=q=>T+(H-T-B)*(1-(q-y0)/(y1-y0));
+  let s="";
+  (o.bands||[]).forEach(b=>{if(b.r)s+=`<rect x="${X(b.r[0])-step/2}" y="${T}" width="${(b.r[1]-b.r[0]+1)*step}" height="${H-T-B}" fill="${b.c}" opacity=".13" rx="4"/>`});
+  const G=o.grid||3;for(let g=0;g<=G;g++){const q=y0+(y1-y0)*g/G;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(q)}" y2="${Y(q)}" stroke="#26364B"/><text x="${L-9}" y="${Y(q)+4}" text-anchor="end" fill="#8A9BB0" font-size="11" font-family="IBM Plex Mono">${o.fmt(q)}</text>`}
+  if(o.ref!==undefined)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(o.ref)}" y2="${Y(o.ref)}" stroke="#8A9BB0" stroke-dasharray="5 4"/>`;
+  let path="",pen=false;pts.forEach((p,i)=>{if(p.v===null){pen=false;return}path+=(pen?"L":"M")+X(i)+","+Y(p.v);pen=true});
+  s+=`<path d="${path}" fill="none" stroke="${o.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const every=Math.ceil(n/(o.ticks||8));
+  pts.forEach((p,i)=>{if(i%every===0||i===n-1)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="${i===n-1?"end":i===0?"start":"middle"}" fill="#8A9BB0" font-size="11" font-family="IBM Plex Mono">${p.lab}</text>`});
+  s+=`<line class="guide" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#8A9BB0" stroke-dasharray="3 3" opacity="0"/><circle class="dot" r="5" fill="${o.color}" stroke="#16202E" stroke-width="2" opacity="0"/>`;
+  pts.forEach((p,i)=>{if(p.v===null)return;const hw=Math.max(step,8);s+=`<rect class="hit" data-i="${i}" data-x="${X(i)}" data-y="${Y(p.v)}" x="${X(i)-hw/2}" y="${T}" width="${hw}" height="${H-T-B}" fill="transparent" data-tip="${p.tip}"/>`});
+  svg.innerHTML=s;
+}
+
+function renderFresh(){
+  const f=[];
+  if(DASH.daily)f.push(["b1","Closed day "+sd(DASH.daily.date)+" · updated "+ago(DASH.daily.updated)]);
+  if(DASH.next)f.push(["b2","Outlook "+sd(DASH.next.date)+" · updated "+ago(DASH.next.updated)]);
+  if(DASH.actual&&DASH.actual.summary)f.push(["b3","Record "+(DASH.actual.summary.days_checked||0)+" days · updated "+ago(DASH.actual.summary.updated)]);
+  $("k-fresh").innerHTML=f.map(([c,t])=>`<span><i style="background:var(--${c})"></i>${t}</span>`).join("");
+}
+
+function renderDashDaily(d){
+  setT("k-title",fmtDate(d.date));
+  const F=d.figures||[],get=k=>F.find(f=>f.k===k);
+  const figs=F.map(f=>{
+    let dl="";
+    if(f.k==="Daily average")dl=deltaSpan("D-1",d.d1&&d.d1.avg)+deltaSpan("D-7",d.d8&&d.d8.avg);
+    if(f.k==="Floor")dl=deltaSpan("D-1",d.d1&&d.d1.min)+deltaSpan("D-7",d.d8&&d.d8.min);
+    return {...f,dl};
+  });
+  figs.push({k:"Renewables",v:(d.renewable_pct??"—")+"%",n:"of generation, fossil "+(d.fossil_pct??"—")+"%"});
+  const sm=DASH.actual&&DASH.actual.summary;
+  if(sm&&sm.claims_total){
+    const days=DASH.days,last=days.slice(-14),prev=days.slice(-28,-14),r=a=>{const t=a.reduce((p,x)=>p+(x.of||0),0);return t?100*a.reduce((p,x)=>p+(x.held||0),0)/t:null};
+    const a=r(last),b=r(prev),dd=a!==null&&b!==null?Math.round(a-b):null;
+    figs.push({k:"Outlook right",v:Math.round(100*sm.claims_held/sm.claims_total)+"%",n:sm.claims_held+" of "+sm.claims_total+" claims, "+sm.days_checked+" days",dl:dd===null?"":`<span>Last 14 days vs 14 before <b class="${dd>0?"ok":dd<0?"bad":""}" style="font-weight:500">${dd>0?"▲ ":dd<0?"▼ ":""}${Math.abs(dd)} pts</b></span>`});
+  }
+  $("k-figs").innerHTML=figs.map(f=>`<div class="fig"><div class="k">${f.k}</div><div class="v">${f.v}</div><div class="n">${f.n}</div>${f.dl?`<div class="d">${f.dl}</div>`:""}</div>`).join("");
+
+  const mix=d.mix||[],tot=mix.reduce((a,r)=>a+r.v,0)||1,R=46,C=2*Math.PI*R,gap=1.2;
+  let off=0,arcs=`<circle cx="60" cy="60" r="${R}" fill="none" style="stroke:var(--surface-2)" stroke-width="16"/>`;
+  mix.forEach(r=>{const len=C*r.v/tot;arcs+=`<circle cx="60" cy="60" r="${R}" fill="none" style="stroke:var(--${r.c})" stroke-width="16" stroke-dasharray="${Math.max(0,len-gap)} ${C-len+gap}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)" data-tip="${esc(r.k)}|<b>${r.v}%</b> of generation"/>`;off+=len});
+  arcs+=`<text x="60" y="58" text-anchor="middle" fill="#E6EDF5" font-size="17" font-family="IBM Plex Mono">${d.renewable_pct??"—"}%</text><text x="60" y="74" text-anchor="middle" fill="#8A9BB0" font-size="9" font-family="IBM Plex Mono">RENEWABLE</text>`;
+  $("k-donut").innerHTML=arcs;
+  $("k-dl").innerHTML=mix.map(r=>`<div data-tip="${esc(r.k)}|<b>${r.v}%</b> of generation"><i style="background:var(--${r.c})"></i><span>${r.k}</span><b>${r.v}%</b></div>`).join("");
+  setT("k-mixnote","Solar splits into "+(d.solar_licensed_pct??"—")+"% licensed and "+(d.solar_rooftop_pct??"—")+"% distributed rooftop.");
+
+  const up=num(d.yal_mwh),dn=num(d.yat_mwh),mx=Math.max(up||0,dn||0)||1,bal=get("Balancing cost"),w=d.worst_hours||[];
+  setT("k-balnote","Net cost "+(bal?bal.v:"—")+" TL. Demand peaked at "+String(d.peak_demand_hour??0).padStart(2,"0")+":00 with "+(d.peak_demand_mwh||"—")+" MWh.");
+  $("k-bal").innerHTML=
+    `<div class="row" data-tip="Up-regulation (YAL)|<b>${d.yal_mwh||"—"}</b> MWh instructed up"><span>Up (YAL)</span><span class="track"><span class="fill" style="width:${100*(up||0)/mx}%;background:var(--b4)"></span></span><span class="pc">${d.yal_mwh||"—"}</span></div>`+
+    `<div class="row" data-tip="Down-regulation (YAT)|<b>${d.yat_mwh||"—"}</b> MWh instructed down"><span>Down (YAT)</span><span class="track"><span class="fill" style="width:${100*(dn||0)/mx}%;background:var(--b1)"></span></span><span class="pc">${d.yat_mwh||"—"}</span></div>`+
+    (w.length?`<table style="margin-top:14px"><thead><tr><th>Hour</th><th class="num">DA</th><th class="num">RT</th><th class="num">Cost</th></tr></thead><tbody>${w.map(r=>`<tr data-tip="${r.hour}, ${r.dir}-regulation|${r.mwh.toLocaleString("en-GB")} MWh<br>Day-ahead <b>${r.mcp.toLocaleString("en-GB")}</b> vs real time <b>${r.smp.toLocaleString("en-GB")}</b> TL/MWh<br>Wedge <b>${(r.mcp-r.smp).toLocaleString("en-GB")}</b> TL/MWh"><td class="mono">${r.hour} ${r.dir}</td><td class="num">${r.mcp.toLocaleString("en-GB")}</td><td class="num">${r.smp.toLocaleString("en-GB")}</td><td class="num">${r.cost.toLocaleString("en-GB")}k</td></tr>`).join("")}</tbody></table>`:"");
+  setT("k-cons",d.constraint_mwh&&d.constraint_mwh!=="0"?d.constraint_mwh+" MWh of instructions carried a grid-constraint code.":"No grid-constraint instructions.");
+
+  const rowsC=[["wind","Wind generation","Total wind output over the day"],["avg","Average price","Mean day-ahead price over 24 hours"],["min","Cheapest hour's price","Price of the day's cheapest hour"],["spread","Gap, dearest vs cheapest hour","Dearest hour's price minus cheapest hour's price"]];
+  const cell=(o,key)=>{if(!o||!o.date||o[key]===null||o[key]===undefined)return'<td class="num">—</td>';const v=o[key],w=Math.min(100,Math.abs(v));return `<td class="num" data-tip="${sd(o.date)}|Yesterday is <b>${arr(v)}</b> vs ${fmtDate(o.date)}"><span class="cv">${arr(v)}</span><span class="cb"><i style="width:${w/2}%;${v<0?"right:50%":"left:50%"};"></i></span></td>`};
+  setT("k-cmp-h1",d.d1&&d.d1.date?"vs "+sd(d.d1.date):"vs day before");
+  setT("k-cmp-h7",d.d8&&d.d8.date?"vs "+sd(d.d8.date):"vs week before");
+  $("k-cmp").innerHTML=(d.d1||d.d8)?rowsC.map(([k,l,tt])=>`<tr><td title="${tt}">${l}</td>${cell(d.d1,k)}${cell(d.d8,k)}</tr>`).join(""):'<tr><td colspan="3" style="color:var(--muted)">No comparison yet.</td></tr>';
+  renderFresh();
+}
+
+function renderNext(d){
+  setT("k-nxt-t","Net load outlook, "+fmtDate(d.date));
+  {const hh=r=>r?String(r[0]).padStart(2,"0")+":00–"+String(r[1]).padStart(2,"0")+":59":null,lb=hh(d.lowBlock),tb=hh(d.topBlock),wm=/wind forecast ([\d,]+) MWh/.exec(d.note||"");
+   setT("k-nxt-note",(lb?"Expected cheapest hours: "+lb+". ":"")+(tb?"Expected dearest hours: "+tb+". ":"No hour reaches the top band, so no dearest-hours claim. ")+(wm?"Wind is forecast at "+wm[1]+" MWh for the day.":""));}
+  $("k-nxt-figs").innerHTML=(d.figures||[]).map(f=>`<div><div class="k">${f.k}</div><div class="v">${f.v}</div><div class="n">${f.n}</div></div>`).join("");
+  const v=d.netLoad||[],lb=d.lowBlock,tb=d.topBlock,inb=(r,h)=>r&&h>=r[0]&&h<=r[1];
+  lineChart("k-nxt",v.map((q,h)=>({v:q,lab:String(h).padStart(2,"0"),tip:`${String(h).padStart(2,"0")}:00|Net load <b>${tl(q)}</b> MWh${inb(lb,h)?"<br>Inside the <b>low</b> block":""}${inb(tb,h)?"<br>Inside the <b>top</b> block":""}${h===d.windPeakHour?"<br>Wind forecast peak":""}${h===d.loadPlanPeakHour?"<br>Load plan peak":""}`})),
+    {color:"#E6EDF5",fmt:q=>Math.round(q/1000)+"k",bands:[{r:lb,c:"#38BDF8"},{r:tb,c:"#F43F5E"}],ticks:8});
+  renderFresh();
+}
+
+function renderDashActual(j){
+  DASH.days=Object.values(j.days||{}).sort((a,b)=>a.date.localeCompare(b.date));
+  const n=DASH.days.length,A=$("k-sca"),B=$("k-scb");
+  A.max=B.max=$("k-msa").max=$("k-msb").max=Math.max(0,n-1);A.value=$("k-msa").value=0;B.value=$("k-msb").value=Math.max(0,n-1);
+  drawMini();renderWindow();
+  if(DASH.daily)renderDashDaily(DASH.daily);
+  if(window._vRepick)window._vRepick();
+  renderFresh();
+}
+
+function drawMini(){
+  const v=DASH.days.map(d=>typeof d.spread_tl_mwh==="number"?d.spread_tl_mwh:0),n=v.length,svg=$("k-scmini");
+  if(!n){svg.innerHTML="";return}
+  const hi=Math.max(...v)||1,bw=900/n;
+  svg.innerHTML=v.map((q,i)=>`<rect x="${bw*i+bw*.15}" y="${44-40*q/hi}" width="${bw*.7}" height="${40*q/hi}" fill="#8A9BB0" opacity=".35"/>`).join("");
+  $("k-mmini").innerHTML=svg.innerHTML;
+}
+
+function renderWindow(){
+  const A=$("k-sca"),B=$("k-scb");
+  let a=+A.value,b=+B.value;if(a>b){[a,b]=[b,a]}
+  const all=DASH.days,n=all.length,days=all.slice(a,b+1),win=$("k-scwin");
+  const mw=$("k-mwin");if(n){mw.style.left=(100*a/n)+"%";mw.style.width=(100*(b-a+1)/n)+"%";$("k-msa").value=A.value;$("k-msb").value=B.value}
+  if(n){win.style.left=(100*a/n)+"%";win.style.width=(100*(b-a+1)/n)+"%";setT("k-sclbl",sd(all[a].date)+" – "+sd(all[b].date)+" · "+days.length+" days");setT("k-mini-lbl",sd(all[a].date)+" – "+sd(all[b].date)+" · "+days.length+" days");document.querySelectorAll("#tr-dash .wbadge").forEach(x=>x.textContent=sd(all[a].date)+" – "+sd(all[b].date)+" · "+days.length+" d")}
+  else{win.style.width="0";setT("k-sclbl","no data")}
+  document.querySelectorAll(".sc-presets button").forEach(x=>x.classList.toggle("on",(+x.dataset.n===0&&a===0&&b===n-1)||(+x.dataset.n>0&&b===n-1&&b-a+1===+x.dataset.n)));
+
+  /* rolling series from full history, so the window edge never resets them */
+  const allv=all.map(d=>typeof d.spread_tl_mwh==="number"?d.spread_tl_mwh:null);
+  const maAll=allv.map((_,i)=>{const w=allv.slice(Math.max(0,i-6),i+1).filter(x=>x!==null);return w.length?w.reduce((p,q)=>p+q,0)/w.length:null});
+  const hrAll=all.map((_,i)=>{if(i<6)return null;const w=all.slice(i-6,i+1),t=w.reduce((p,x)=>p+(x.of||0),0);return t?100*w.reduce((p,x)=>p+(x.held||0),0)/t:null});
+
+  /* spread bars */
+  const sp=[];days.forEach((d,k)=>{if(typeof d.spread_tl_mwh==="number")sp.push({d,ma:maAll[a+k]})});
+  const svg=$("k-spread");
+  if(!sp.length){svg.innerHTML="";setT("k-spnote","No spread recorded in this window.")}
+  else{
+    const W=900,H=260,L=54,R=14,T=14,Bm=28,m=sp.length,v=sp.map(x=>x.d.spread_tl_mwh);
+    const hi=Math.max(...v)*1.1||1,bw=(W-L-R)/m,X=i=>L+bw*i+bw/2,Y=q=>T+(H-T-Bm)*(1-q/hi);
+    let s="";
+    for(let g=0;g<=3;g++){const q=hi*g/3;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(q)}" y2="${Y(q)}" stroke="#26364B"/><text x="${L-9}" y="${Y(q)+4}" text-anchor="end" fill="#8A9BB0" font-size="11" font-family="IBM Plex Mono">${tl(q)}</text>`}
+    const bwid=Math.max(2,Math.min(bw-2,bw*.7));
+    sp.forEach((x,i)=>{s+=`<rect class="bar" data-i="${i}" x="${X(i)-bwid/2}" y="${Y(x.d.spread_tl_mwh)}" width="${bwid}" height="${Y(0)-Y(x.d.spread_tl_mwh)}" rx="${Math.min(4,bwid/2)}" fill="#FBBF24" opacity=".75"/>`});
+    s+=`<polyline fill="none" stroke="#E6EDF5" stroke-width="2" stroke-linejoin="round" points="${sp.map((x,i)=>X(i)+","+Y(x.ma)).join(" ")}"/>`;
+    const every=Math.ceil(m/8);
+    sp.forEach((x,i)=>{if(i%every===0||i===m-1)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="${i===m-1&&m>1?"end":"middle"}" fill="#8A9BB0" font-size="11" font-family="IBM Plex Mono">${sd(x.d.date)}</text>`});
+    s+=`<line class="guide" x1="0" x2="0" y1="${T}" y2="${H-Bm}" stroke="#8A9BB0" stroke-dasharray="3 3" opacity="0"/>`;
+    const win4=(d,re)=>{const c=(d.checks||[]).find(c=>re.test(c.claim));const m=c&&/(\d\d:\d\d)-(\d\d:\d\d), ([\d,]+) TL\/MWh/.exec(c.detail||"");return m?{h:m[1]+"–"+m[2],p:m[3]}:null};
+    sp.forEach((x,i)=>{const d=x.d,diff=x.ma?Math.round(100*(d.spread_tl_mwh-x.ma)/x.ma):0,lo=win4(d,/Cheapest four/),hi4=win4(d,/Most expensive four/);
+      s+=`<rect class="hit" data-i="${i}" data-x="${X(i)}" x="${X(i)-bw/2}" y="${T}" width="${bw}" height="${H-T-Bm}" fill="transparent" data-tip="${fmtDate(d.date)}|${hi4?`Dearest 4 h ${hi4.h}: <b>${hi4.p}</b><br>`:""}${lo?`Cheapest 4 h ${lo.h}: <b>${lo.p}</b><br>`:""}Spread <b>${tl(d.spread_tl_mwh)}</b> TL/MWh<br>7-day avg <b>${tl(x.ma)}</b> (${diff>0?"+":""}${diff}%)"/>`});
+    svg.innerHTML=s;
+    const imax=v.indexOf(Math.max(...v)),imin=v.indexOf(Math.min(...v));
+    setT("k-spnote","Latest day "+tl(v[m-1])+" TL/MWh against a seven-day average of "+tl(sp[m-1].ma)+". Widest "+tl(v[imax])+" on "+sd(sp[imax].d.date)+", narrowest "+tl(v[imin])+" on "+sd(sp[imin].d.date)+".");
+  }
+
+  /* rolling hit rate */
+  const h=days.reduce((p,d)=>p+(d.held||0),0),t=days.reduce((p,d)=>p+(d.of||0),0),wavg=t?100*h/t:null;
+  lineChart("k-hr",days.map((d,k)=>{const r=hrAll[a+k];return {v:r,lab:sd(d.date),tip:`${fmtDate(d.date)}|7-day rolling <b>${r===null?"—":Math.round(r)+"%"}</b><br>That day <b>${d.held} / ${d.of}</b> held`}}),
+    {color:"#34D399",min:0,max:100,grid:4,fmt:q=>Math.round(q)+"%",ref:wavg===null?undefined:wavg,ticks:8});
+  if(days.length){const rs=days.map((_,k)=>hrAll[a+k]).filter(x=>x!==null);setT("k-hrnote",(wavg===null?"":"Over the selected days "+Math.round(wavg)+"% of claims were right.")+(rs.length>1?" The seven-day figure went from "+Math.round(rs[0])+"% to "+Math.round(rs[rs.length-1])+"%.":"")+(a<6?" The line starts on the seventh day of the record.":""))}
+  else setT("k-hrnote","No checks yet.");
+
+  /* record strip + stats */
+  const col=d=>{const r=d.of?d.held/d.of:0;return r>=1?"b2":r>=.75?"b3":r>=.5?"b4":"b5"};
+  $("k-strip").innerHTML=days.map(d=>`<span style="background:var(--${col(d)})" data-tip="${fmtDate(d.date)}|<b>${d.held} of ${d.of}</b> claims held${(d.checks||[]).map(c=>"<br>"+(c.held?"✓ ":"✗ ")+esc(c.claim)).join("")}"></span>`).join("");
+  setT("k-rectag",t?Math.round(100*h/t)+"%":"");
+  setT("k-recnote",days.length?h+" of "+t+" claims right over "+days.length+" days.":"No checks yet.");
+  let cur=0;for(let i=all.length-1;i>=0&&all[i].of&&all[i].held===all[i].of;i--)cur++;
+  let best=0,run=0;days.forEach(d=>{run=d.of&&d.held===d.of?run+1:0;best=Math.max(best,run)});
+  const full=days.filter(d=>d.of&&d.held===d.of).length;
+  $("k-stats").innerHTML=[["Current run",cur+" d","days in a row, all right"],["Best run",best+" d","in the selected days"],["Perfect days",full+" / "+days.length,"every claim right"]].map(([k,v,nn])=>`<div><div class="k">${k}</div><div class="v">${v}</div><div class="n">${nn}</div></div>`).join("");
+
+  /* per claim */
+  const by={};
+  days.forEach(d=>(d.checks||[]).forEach(c=>{if(c.held===null||c.held===undefined)return;const q=by[c.claim]||(by[c.claim]={h:0,n:0});q.n++;if(c.held)q.h++}));
+  $("k-claims").innerHTML=Object.entries(by).map(([k,q])=>{const p=Math.round(100*q.h/q.n);return `<div class="row" style="grid-template-columns:1fr 90px 46px" data-tip="${esc(k)}|Held on <b>${q.h} of ${q.n}</b> days in window"><span style="font-size:13px">${esc(k)}</span><span class="track"><span class="fill" style="width:${p}%;background:var(--${hrCol(p)})"></span></span><span class="pc">${p}%</span></div>`}).join("")||'<p class="note">No checks yet.</p>';
+
+  /* weekday */
+  const wn=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],wk=wn.map(()=>({h:0,t:0,d:0}));
+  days.forEach(d=>{const i=(new Date(d.date+"T00:00:00").getDay()+6)%7;wk[i].h+=d.held||0;wk[i].t+=d.of||0;wk[i].d++});
+  $("k-wd").innerHTML=wk.map((x,i)=>{const p=x.t?Math.round(100*x.h/x.t):null;return `<div class="c" data-tip="${wn[i]}|${p===null?"No days in window":`<b>${x.h} of ${x.t}</b> claims held<br>across ${x.d} day${x.d>1?"s":""}`}"><span class="p">${p===null?"—":p+"%"}</span><span class="col"><i style="height:${p||0}%;background:var(--${p===null?"surface-2":hrCol(p)})"></i></span><span class="l">${wn[i]}</span></div>`}).join("");
+  const ok=wk.map((x,i)=>({i,p:x.t?x.h/x.t:null,d:x.d})).filter(x=>x.p!==null&&x.d>=2);
+  if(ok.length>1){ok.sort((x,y)=>y.p-x.p);setT("k-wdnote","Strongest on "+wn[ok[0].i]+" ("+Math.round(100*ok[0].p)+"%), weakest on "+wn[ok[ok.length-1].i]+" ("+Math.round(100*ok[ok.length-1].p)+"%). Only a handful of days per weekday, so read this as a hint rather than a pattern.")}
+  else setT("k-wdnote","Too few days in the window for a weekday split.");
+
+  /* table */
+  $("k-rows").innerHTML=days.slice().reverse().map(d=>`<tr><td class="mono">${d.date}</td><td class="mono">${esc(d.low_block||"—")}</td><td class="mono">${esc(d.top_block||"—")}</td><td class="num">${d.held} / ${d.of}</td><td class="num">${typeof d.spread_tl_mwh==="number"?tl(d.spread_tl_mwh):"—"}</td></tr>`).join("");
+  DASH.win=days;
+}
+
+/* scroller + csv */
+["k-sca","k-scb"].forEach(id=>$(id).addEventListener("input",renderWindow));
+[["k-msa","k-sca"],["k-msb","k-scb"]].forEach(([m,t])=>$(m).addEventListener("input",()=>{$(t).value=$(m).value;renderWindow()}));
+{/* floating mini bar: a fixed overlay, so showing it never changes page layout (no scroll jumps) */
+ const mb=$("k-mini"),sc=$("k-sc"),tk=document.querySelector(".trk"),top0=()=>innerWidth<=880?56:0;let raf=0;
+ const upd=()=>{raf=0;if(sc.offsetParent===null){mb.classList.remove("on");return}const a=sc.getBoundingClientRect(),t=tk.getBoundingClientRect(),on=a.bottom<top0()&&t.bottom>top0()+90;
+   if(on){mb.style.left=t.left+"px";mb.style.width=t.width+"px";mb.style.top=top0()+"px"}mb.classList.toggle("on",on)};
+ addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener("resize",upd);
+ $("k-mini-up").addEventListener("click",()=>sc.scrollIntoView({behavior:"smooth",block:"start"}));}
+document.querySelectorAll(".sc-presets button").forEach(x=>x.addEventListener("click",()=>{
+  const n=DASH.days.length,k=+x.dataset.n;$("k-scb").value=n-1;$("k-sca").value=k?Math.max(0,n-k):0;renderWindow();
+}));
+$("k-csv").addEventListener("click",e=>{
+  e.preventDefault();e.stopPropagation();
+  if(!PRO.code){location.hash="plans";setTimeout(()=>{const b=document.getElementById("pro-code");if(b)b.focus()},300);return}
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const rows=[["date","low_block","top_block","held","of","spread_tl_mwh"].join(",")].concat((DASH.win||[]).map(d=>[d.date,q(d.low_block),q(d.top_block),d.held,d.of,d.spread_tl_mwh??""].join(",")));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));a.download="outlook-record.csv";document.body.appendChild(a);a.click();a.remove();
+});
+
+/* tooltip: hover, tap, and arrow keys on focused charts */
+(function(){
+  const tip=$("tip");let cur=null;
+  function mark(el,on){
+    const svg=el&&el.closest("svg");if(!svg)return;
+    const g=svg.querySelector(".guide"),dot=svg.querySelector(".dot");
+    if(g){g.setAttribute("opacity",on&&el.dataset.x?"1":"0");if(on&&el.dataset.x){g.setAttribute("x1",el.dataset.x);g.setAttribute("x2",el.dataset.x)}}
+    if(dot){dot.setAttribute("opacity",on&&el.dataset.y?"1":"0");if(on&&el.dataset.y){dot.setAttribute("cx",el.dataset.x);dot.setAttribute("cy",el.dataset.y)}}
+    svg.querySelectorAll("rect.bar").forEach(r=>r.setAttribute("opacity",!on?".75":r.dataset.i===el.dataset.i?"1":".45"));
+  }
+  function show(el,x,y){
+    if(cur&&cur!==el)mark(cur,false);
+    const [t,body]=(el.getAttribute("data-tip")||"").split("|");
+    tip.innerHTML=(body!==undefined?`<div class="t">${t}</div>${body}`:t);
+    tip.classList.add("on");cur=el;move(x,y);mark(el,true);
+  }
+  function hide(){if(cur)mark(cur,false);tip.classList.remove("on");cur=null}
+  function move(x,y){
+    const r=tip.getBoundingClientRect(),W=innerWidth,H=innerHeight;
+    let l=x+14,t=y+14;if(l+r.width>W-8)l=x-r.width-14;if(t+r.height>H-8)t=y-r.height-14;
+    tip.style.left=Math.max(8,l)+"px";tip.style.top=Math.max(8,t)+"px";
+  }
+  function showAt(el){const r=el.getBoundingClientRect();show(el,r.left+r.width/2,r.top+r.height*.35)}
+  document.addEventListener("pointerover",e=>{if(e.pointerType==="touch")return;const el=e.target.closest("[data-tip]");if(el)show(el,e.clientX,e.clientY)});
+  document.addEventListener("pointermove",e=>{if(cur&&e.pointerType!=="touch")move(e.clientX,e.clientY)});
+  document.addEventListener("pointerout",e=>{if(e.pointerType==="touch")return;const el=e.target.closest("[data-tip]");if(el&&!el.contains(e.relatedTarget))hide()});
+  document.addEventListener("click",e=>{const el=e.target.closest("[data-tip]");if(el){if(cur===el)hide();else show(el,e.clientX,e.clientY)}else if(cur)hide()});
+  document.addEventListener("keydown",e=>{
+    const svg=document.activeElement;if(!svg||!svg.matches||!svg.matches("svg.chart"))return;
+    const hits=[...svg.querySelectorAll("rect.hit")];if(!hits.length)return;
+    let i=cur&&svg.contains(cur)?hits.indexOf(cur):-1;
+    if(e.key==="ArrowRight")i=Math.min(hits.length-1,i+1);else if(e.key==="ArrowLeft")i=i<0?hits.length-1:Math.max(0,i-1);
+    else if(e.key==="Home")i=0;else if(e.key==="End")i=hits.length-1;else if(e.key==="Escape"){hide();return}else return;
+    e.preventDefault();showAt(hits[i]);
+  });
+  document.addEventListener("focusout",e=>{if(e.target.matches&&e.target.matches("svg.chart"))hide()});
+  addEventListener("scroll",()=>{const ae=document.activeElement;if(cur&&!(ae&&ae.matches&&ae.matches("svg.chart")))hide()},{passive:true});
+})();
+
+
+/* animated charts (media/index.json, MP4 copies of the LinkedIn GIFs) */
+(function(){
+  const KIND_NOTE={"tr":"Hour by hour through the closed day: the day-ahead bid curves, the generation stack and where the price cleared.","tr-outlook":"Net load hour by hour, published before the day-ahead result, with the bands each hour falls into.","gb":"Great Britain closed day against the same day a week earlier and the day before: system price range, energy by fuel."};
+  const ORDER=["tr","tr-outlook","gb"];let M={},kind=null,day=null;
+  const POSTKIND={"tr":"post1","tr-outlook":"post2","gb":"gb_post1"};let PUB={};
+  function checkCard(k,date){
+    if(k==="gb")return '<div class="h">Check</div><p class="empty-s" style="margin:0">The GB scorecard describes a closed day; it makes no claims to check.</p>';
+    const d=DASH.days.find(x=>x.date===date);
+    const head=k==="tr-outlook"?"What the outlook claimed":"How the outlook for this day did";
+    const N=DASH.next;
+    if(!d&&k==="tr-outlook"&&N&&N.date===date){
+      const hh=r=>r?String(r[0]).padStart(2,"0")+":00–"+String(r[1]).padStart(2,"0")+":59":null,lb=hh(N.lowBlock),tb=hh(N.topBlock);
+      const cl=[];if(lb){cl.push(["Price low lands in the low block",lb]);cl.push(["Cheapest four consecutive hours start in the low block",lb])}
+      if(tb){cl.push(["Price high lands in the top block",tb]);cl.push(["Most expensive four consecutive hours start in the top block",tb])}
+      return `<div class="h">${head}<b>pending</b></div><ul>${cl.map(([c,r])=>`<li><span style="color:var(--muted)">○</span><span>${c}</span><span class="dt">${r} · checked after the day-ahead result</span></li>`).join("")}</ul>`;
+    }
+    if(!d)return `<div class="h">${head}</div><p class="empty-s" style="margin:0">${date>=(DASH.days.length?DASH.days[DASH.days.length-1].date:"")?"Not checked yet. The check runs after the day-ahead result is in.":"No check on record for this day."}</p>`;
+    return `<div class="h">${head}<b class="${d.held===d.of?"ok":d.held/d.of>=.5?"":"bad"}">${d.held} / ${d.of} held</b></div><ul>${(d.checks||[]).map(c=>`<li><span class="${c.held?"ok":"bad"}">${c.held?"✓":"✗"}</span><span>${esc(c.claim)}</span><span class="dt">${esc(c.detail||"")}</span></li>`).join("")}</ul>`;
+  }
+  function pick(k,d){
+    kind=k;const list=M[k]||[];day=d||(list.length?list[list.length-1].date:null);
+    document.querySelectorAll("#k-vtabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k?"true":"false"));
+    $("k-vdates").innerHTML=list.slice(-8).reverse().map(i=>`<button data-d="${i.date}" class="${i.date===day?"on":""}" aria-label="${fmtDate(i.date)}"><img src="${i.poster}" alt="" loading="lazy"><span>${sd(i.date)}</span></button>`).join("");
+    const it=list.find(i=>i.date===day),v=$("k-video");
+    if(!it){v.removeAttribute("src");setT("k-vnote","No animation published yet.");return}
+    v.poster=it.poster;v.src=it.src;v.load();
+    const p=v.play();if(p&&p.catch)p.catch(()=>{});
+    setT("k-vkind",it.label);setT("k-vdate",fmtDate(it.date));
+    setT("k-vnote",(KIND_NOTE[k]||"")+(it.duration_s?" "+Math.round(it.duration_s)+" s loop.":""));
+    $("k-vcheck").innerHTML=checkCard(k,it.date);
+    const pub=PUB[it.date+"#"+POSTKIND[k]],id=pub&&(pub.post_id||"").replace("urn:li:share:","");
+    $("k-vlinks").innerHTML=(id?`<a class="btn" href="https://www.linkedin.com/feed/update/urn:li:share:${id}" target="_blank" rel="noopener">Read the LinkedIn post ↗</a>`:"")+`<a class="btn" href="${it.src}" download>Download MP4</a>`;
+  }
+  proJSON("published","published.json").then(j=>{PUB=j||{};if(kind)pick(kind,day)}).catch(()=>{});
+  window._vRepick=()=>{if(kind)pick(kind,day)};
+  fetch("media/index.json").then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!document.getElementById("k-vtabs"))return;
+    (j.items||[]).forEach(i=>{(M[i.kind]=M[i.kind]||[]).push(i)});
+    Object.values(M).forEach(a=>a.sort((x,y)=>x.date.localeCompare(y.date)));
+    const ks=ORDER.filter(k=>M[k]&&M[k].length);
+    if(!ks.length)throw 0;
+    $("k-vtabs").innerHTML=ks.map(k=>`<button role="tab" data-k="${k}">${M[k][0].label}</button>`).join("");
+    setT("k-vlbl",(j.items||[]).length+" clips · last "+ago(j.updated));
+    $("k-vtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(b.dataset.k)});
+    $("k-vdates").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(kind,b.dataset.d)});
+    const io=new IntersectionObserver(es=>{es.forEach(en=>{const v=$("k-video");if(!v.src)return;if(en.isIntersecting){const p=v.play();if(p&&p.catch)p.catch(()=>{})}else v.pause()})},{threshold:.25});
+    io.observe($("k-video"));
+    pick(ks[0]);
+  }).catch(()=>{document.querySelector(".panel.vid").innerHTML='<p class="note" style="margin:0">No animations published yet.</p>'});
+})();
+proJSON("actual","actual.json").then(j=>{DASH.actual=j;renderDashActual(j)}).catch(()=>renderDashActual({days:{},summary:{}}));
+fetch("daily.json").then(r=>r.ok?r.json():Promise.reject()).then(d=>{DASH.daily=d;renderDashDaily(d)}).catch(()=>{setT("k-title","No analysis published yet");$("k-figs").innerHTML=""});
+fetch("data.json").then(r=>r.ok?r.json():Promise.reject()).then(d=>{DASH.next=d;renderNext(d)}).catch(()=>{setT("k-nxt-note","No outlook published yet.")});
+</script>
+<!-- ===== BACK TO HUB ===== -->
+<a id="ab-home" href="https://alibingul-dev.github.io/" aria-label="Back to alibingul-dev.github.io" hidden>
+  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span>Ali Bingül</span>
+</a>
+<style>
+#ab-home{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;display:inline-flex;align-items:center;gap:6px;
+  padding:7px 13px 7px 9px;border-radius:999px;background:rgba(17,17,20,.74);color:#ecebe6;border:1px solid rgba(255,255,255,.16);
+  font:500 13px/1 Inter,system-ui,-apple-system,Segoe UI,sans-serif;text-decoration:none;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:.85;transition:opacity .15s,transform .15s}
+#ab-home[hidden]{display:none}
+#ab-home:hover{opacity:1;transform:translateX(-2px)}
+#ab-home svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media print{#ab-home{display:none}}
+@media (min-width:881px){#ab-home{left:calc(var(--rail,270px) + 14px)}}
+</style>
+<script>
+(function(){
+  var a=document.getElementById('ab-home'); if(!a) return;
+  var web=location.hostname==='alibingul-dev.github.io';
+  var app=window.matchMedia && matchMedia('(display-mode: standalone)').matches;
+  if(web && !app) a.hidden=false;
+})();
+</script>
+<!-- ===== /BACK TO HUB ===== -->
+<script>
+/* Pro code form */
+(function(){
+  var f=document.getElementById("pro-form"),inp=document.getElementById("pro-code"),msg=document.getElementById("pro-msg"),off=document.getElementById("pro-off");
+  if(!f)return;
+  function tr(){try{return localStorage.getItem("pa-lang")==="tr"}catch(e){return false}}
+  f.addEventListener("submit",function(ev){
+    ev.preventDefault();var c=(inp.value||"").toUpperCase().replace(/[\u2010-\u2015\u2212_\s]+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"");
+    var BAD=tr()?"Bu kod tanınmadı. Karakterleri kontrol et; doğruysa kodun süresi dolmuş ya da iptal edilmiş olabilir.":"This code was not recognised. Check each character; if it is right, the code may have expired or been cancelled.";
+    if(!/^PA(-[A-Z0-9]{4}){2,8}$/.test(c)){msg.textContent=BAD;return}
+    msg.textContent=tr()?"Kontrol ediliyor…":"Checking…";
+    codeLookup(c).then(function(L){
+      if(L===null)return proCheck(c);
+      if(L==="down")return "down";
+      if(L.tier)return proCheck(c);
+      if(L.p===PROP_ID){try{localStorage.setItem("pa-pcode",c);localStorage.setItem("pa-prop","1")}catch(e){}
+        /* GİP Prop Bot lives in this shell: show its view instead of the bare product page */
+        document.documentElement.classList.add("has-prop");inp.value="";msg.textContent="";history.replaceState(null,"","#gip-prop");go("gip-prop");return "go"}
+      if(L.p){msg.textContent=tr()?"Açılıyor…":"Opening…";try{sessionStorage.setItem("pa-prod",JSON.stringify({p:L.p,c:c}))}catch(e){}location.href="product.html?p="+L.p;return "go"}
+      return false;
+    }).then(function(ok){
+      if(ok==="go")return;
+      if(ok===true){try{localStorage.setItem("pa-pro",c)}catch(e){}location.reload();return}
+      msg.textContent=ok==="wait"?(tr()?"Çok fazla deneme. 10 dakika sonra tekrar dene.":"Too many attempts. Try again in 10 minutes."):ok==="down"?(tr()?"Pro verisi yüklenemedi. Biraz sonra tekrar dene.":"Could not load the Pro data. Try again shortly."):BAD;
+    });
+  });
+  if(off)off.addEventListener("click",function(){proForget();location.reload()});
+})();
+/* Early access: anonymous intent counts via GoatCounter events. No name, no e-mail, nothing stored server-side beyond counts. */
+(function(){
+  var box=document.getElementById("ea"),form=document.getElementById("ea-form"),err=document.getElementById("ea-err"),done=document.getElementById("ea-done");
+  if(!box||!form)return;
+  var KEY="pa-ea";
+  try{if(localStorage.getItem(KEY))box.classList.add("sent")}catch(e){}
+  function tr(){try{return localStorage.getItem("pa-lang")==="tr"}catch(e){return false}}
+  function hit(path){
+    try{if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:path,title:"Early access",event:true});return true}}catch(e){}
+    return false;
+  }
+  form.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var f=new FormData(form),plan=f.get("plan"),mkts=f.getAll("mkt");
+    if(!plan||!mkts.length){
+      err.textContent=tr()?"Lütfen iki soruyu da yanıtla.":"Please answer both questions.";
+      return;
+    }
+    err.textContent="";
+    var ok=hit("intent/plan/"+plan);
+    mkts.forEach(function(m){hit("intent/market/"+m)});
+    if(!ok){
+      /* counter blocked (ad blocker) or not loaded yet: still thank the visitor, but do not mark as sent so a retry can count */
+      box.classList.add("sent");done.focus();return;
+    }
+    try{localStorage.setItem(KEY,new Date().toISOString().slice(0,10))}catch(e){}
+    box.classList.add("sent");done.focus();
+  });
+})();
+</script>
+<script data-goatcounter="https://poweranalytics.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<button id="pwa-install" type="button" hidden>Install app</button>
+<style>
+#pwa-install{position:fixed;right:16px;bottom:16px;z-index:70;font-family:var(--font-body);font-size:14px;font-weight:600;
+  color:var(--bg);background:var(--b1);border:0;border-radius:var(--r-pill);padding:10px 18px;cursor:pointer;box-shadow:0 8px 24px var(--shade-2)}
+#pwa-install:hover{filter:brightness(1.08)}
+#pwa-install[hidden]{display:none}
+</style>
+<script>
+(function(){
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});
+  }
+  var deferred=null,btn=document.getElementById("pwa-install");
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;btn.hidden=false;});
+  btn.addEventListener("click",function(){
+    if(!deferred)return;
+    deferred.prompt();
+    deferred.userChoice.finally(function(){deferred=null;btn.hidden=true;});
+  });
+  window.addEventListener("appinstalled",function(){btn.hidden=true;});
+})();
+</script>
+<script>
+/* clips marked data-auto play while on screen and pause when scrolled away */
+(function(){
+  if(!("IntersectionObserver" in window))return;
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){var v=en.target;
+    if(en.isIntersecting){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.25});
+  function scan(root){(root.querySelectorAll?root:document).querySelectorAll("video[data-auto]").forEach(function(v){if(!v._auto){v._auto=1;io.observe(v)}})}
+  new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches("video[data-auto]"))scan(n.parentNode);else scan(n)}})})}).observe(document.body,{childList:true,subtree:true});
+  scan(document);
+})();
+</script>
+<script src="i18n.js"></script>
+</body>
+</html>
