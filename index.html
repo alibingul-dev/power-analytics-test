@@ -77,7 +77,9 @@ nav.tabs a[aria-current=page]{color:var(--teal);font-weight:600}
 .drawer .scrim{position:absolute;inset:0;background:rgba(4,8,15,.6);backdrop-filter:blur(2px)}
 .drawer .panel{position:absolute;top:0;bottom:0;left:0;width:min(300px,82vw);background:#0b1220;border-right:1px solid var(--line);padding:max(22px,env(safe-area-inset-top)) 14px 24px;overflow-y:auto;animation:slide .22s ease-out}
 @keyframes slide{from{transform:translateX(-100%)}}
-.tree .mk-h{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--text);margin:16px 8px 6px}
+.tree .mk-h{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:18px 12px 4px;cursor:default;user-select:none;pointer-events:none}
+.tree .mk-h .code{width:auto;height:auto;border-radius:0;background:none;color:var(--mute);font-size:11px}
+.tree .mk-h .code::after{content:"·";margin-left:6px}
 .tree .grp{font:500 11px ui-monospace,monospace;letter-spacing:1.4px;text-transform:uppercase;color:var(--teal);margin:6px 8px 4px}
 .tree a{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;color:var(--mute);font-size:14px}
 .tree a:hover{background:var(--panel);color:var(--text)}.tree a.on{color:var(--text);background:linear-gradient(90deg,rgba(79,209,197,.14),transparent);box-shadow:inset 2px 0 0 var(--teal)}
