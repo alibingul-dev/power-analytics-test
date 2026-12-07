@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en" data-noi18n>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Price Forecast</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+ --bg:#0E1520;--card:#16202E;--surface-2:#1D2A3B;--line:#26364B;--fg:#E6EDF5;--muted:#8A9BB0;--accent:#FBBF24;--navy:#38BDF8;--good:#34D399;--bad:#F43F5E;--band:rgba(56,189,248,.14);--input:#1D2A3B;
+ --font:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;--display:Archivo,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:clip}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;padding:24px clamp(16px,3vw,48px) 60px;-webkit-font-smoothing:antialiased}
+h1{font-family:var(--display);font-size:28px;margin:0;font-weight:800;letter-spacing:-.02em}
+h2{font-family:var(--display);font-size:15px;margin:0 0 10px;font-weight:600;color:var(--muted)}
+.sub{color:var(--muted);font-size:14px;max-width:95ch;margin-top:4px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px;min-width:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:980px){.grid2{grid-template-columns:1fr}}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}
+.ctl label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input[type=date],select{font:500 14px var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:var(--fg)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--navy);outline-offset:1px}
+button{font:600 13px var(--font);padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer}
+.axs{margin:0 0 10px;font-size:15px;font-weight:600}.axs b{font-size:20px}.axs .good,.axs .bad{font-weight:700}.axs .n{font-weight:400;font-size:12px;color:var(--muted);display:block;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
+.kpi .l{font-size:12.5px;color:var(--muted)}
+.kpi .v{font:500 22px/1.15 var(--mono);margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12px;color:var(--muted);margin-top:2px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.cbox{position:relative;height:300px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{background:var(--surface-2);font-weight:600;text-align:right;padding:7px 10px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:5px 10px;border-top:1px solid var(--line);text-align:right;font-family:var(--mono)}
+.why p{margin:0 0 8px;font-size:14px}
+.why ul{margin:0 0 8px;padding-left:18px;font-size:14px}
+.why li{margin-bottom:4px}
+.note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.disc{font-size:12.5px;color:var(--muted);margin:20px 0 0;max-width:120ch}
+.method p{font-size:14px;margin:0 0 8px;max-width:110ch}
+.lock{max-width:560px;margin:12vh auto;text-align:center}.lock a{color:var(--navy)}
+.mono{font-family:var(--mono)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.cur{display:flex;gap:4px}.cur button{padding:6px 10px}.cur button[aria-pressed=true]{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(251,191,36,.15);color:var(--accent);border:1px solid rgba(251,191,36,.4)}
+.tag.hit{background:rgba(244,63,94,.15);color:var(--bad);border-color:rgba(244,63,94,.4)}
+.tag.off{background:var(--surface-2);color:var(--muted);border-color:var(--line)}
+td .tag{padding:1px 8px;font-size:11.5px}
+td.dim,th.dim{color:var(--muted)}
+tr.avg td{font-weight:500;background:var(--band)}
+table.lbl td:first-child{font-family:var(--font);white-space:nowrap}table.lbl th{white-space:normal;min-width:84px}
+.sb{display:inline-block;padding:0 7px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid}
+.sb.sa{color:var(--navy);border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.12)}
+.sb.sb_{color:var(--accent);border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)}
+.sb.sc{color:var(--good);border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.12)}
+td.wy{font-family:var(--font);text-align:left;font-size:12.5px;line-height:1.35;min-width:300px;white-space:normal}
+td.wy td.wy{position:relative;padding-right:64px}#hours caption{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}#hours caption .capr{font-size:.85em}details.ev summary{position:absolute;right:8px;top:6px;cursor:pointer;font-size:.78em;color:var(--muted,#888);list-style:none;white-space:nowrap}details.ev summary::-webkit-details-marker{display:none}details.ev summary::before{content:'▸ '}details.ev[open] summary::before{content:'▾ '}
+.l2{color:var(--muted);font-size:11.5px}
+.why .st{margin:0 0 8px;padding-left:18px;font-size:13.5px}
+caption{text-align:left;padding:8px 10px;font-weight:600;color:var(--fg);background:var(--surface-2);caption-side:top}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+<div id="app" hidden>
+  <div class="top"><h1 id="t-title"></h1><div class="cur" id="cur" hidden><button type="button" data-cur="try" aria-pressed="true">TL</button><button type="button" data-cur="usd">USD</button><button type="button" data-cur="eur">EUR</button></div></div>
+  <div class="sub" id="t-sub"></div>
+
+  <div class="panel">
+    <h2 id="t-range"></h2>
+    <div class="ctl">
+      <label><span id="t-from"></span><input type="date" id="from"></label>
+      <label><span id="t-to"></span><input type="date" id="to"></label>
+      <button type="button" id="all"></button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="cbox"><canvas id="cDaily" role="img"></canvas></div>
+    <p class="note" id="t-dailynote"></p><p class="note" id="t-tlonly" hidden></p>
+  </div>
+
+  <div class="panel">
+    <h2 id="t-score"></h2>
+    <p class="note" id="t-devnote" style="margin:0 0 10px"></p>
+    <h2 id="t-bands"></h2><div class="tbl"><table id="bands" class="lbl"></table></div><p class="note" id="t-bandnote" style="margin-bottom:16px"></p>
+    <h2 id="t-ramps"></h2><div class="tbl"><table id="ramps" class="lbl"></table></div><p class="note" id="t-rampnote"></p>
+    <p class="note" id="t-defs"></p>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h2 id="t-day"></h2>
+      <div class="ctl"><label><span id="t-pick"></span><select id="day"></select></label><span id="ytag"></span><span id="stag"></span></div>
+      <div class="kpis" id="dcards"></div>
+      <div class="cbox"><canvas id="cDay" role="img"></canvas></div>
+      <p class="note" id="t-daynote"></p>
+    </div>
+    <div class="panel why">
+      <div id="axs" class="axs"></div>
+      <h2 id="t-why"></h2>
+      <div id="why"></div>
+      <div class="cbox" style="height:240px"><canvas id="cWhy" role="img"></canvas></div>
+      <p class="note" id="t-whynote"></p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="ctl" style="justify-content:space-between"><h2 id="t-hours" style="margin:0"></h2><button type="button" id="dl"></button></div>
+    <div class="tbl"><table id="hours"></table></div>
+    <p class="note" id="t-whycol"></p>
+    <p class="note" id="t-yknote"></p>
+    <p class="note" id="t-snote"></p>
+    <p class="note" id="t-dlnote"></p>
+  </div>
+
+  <div class="panel method">
+    <h2 id="t-method"></h2>
+    <div id="method"></div>
+  </div>
+
+  <p class="disc" id="t-disc"></p>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+function siteLang(){try{return localStorage.getItem("pa-lang")==="tr"?"tr":"en"}catch(e){return "en"}}
+let L=siteLang(),D=null,DAYS=[],cD=null,cH=null,cW=null;
+let CUR="try";try{CUR=localStorage.getItem("pa-dpf-cur")||"try"}catch(e){}
+const U=()=>CUR==="try"?"TL/MWh":CUR.toUpperCase()+"/MWh";
+const rate=r=>CUR==="try"?1:(r&&r.fx&&r.fx[CUR])||null;
+const nP=(v,r)=>{const k=rate(r);if(k==null||v==null)return "—";return CUR==="try"?n0(v):n1(v/k)};
+const uu=str=>CUR==="try"?str:str.replace(/TL\/MWh/g,U());
+const nC=v=>CUR==="try"?n0(v):n1(v);
+const SUM=()=>CUR==="try"?D.summary:((D.summary_fx||{})[CUR]||D.summary);
+
+const T={
+en:{title:"Daily Price Forecast",
+ sub:"A next-day forecast of Türkiye's day-ahead price (PTF), hour by hour, scored against what the price actually did. Each forecast uses the EPİAŞ load plan and wind forecast as archived the day before; the archive time is shown for every day, and days archived after the 12:30 market close are flagged, because those inputs may have been revised after clearing. Today's forecast for tomorrow is not shown: this page is a track record, not a trading signal.",
+ range:"Track record",from:"From",to:"To",all:"Whole history",
+ k_mae:"Model miss",k_d1:"Same hour yesterday",k_d7:"Same hour last week",k_beat:"Days the model beat yesterday",k_bias:"Average direction of miss",k_wape:"WAPE (DAM volume-weighted)",d_wape:"weighted by DAM matched MWh; copying yesterday: {d1}%",
+ d_mae:"average absolute miss per hour",d_naive:"miss if you had just copied it",d_beat:"of {n} days",d_bias:"positive = forecast too high",
+ dailynote:"Each point is one day's average day-ahead price (PTF, TL/MWh): the model's forecast against the price EPİAŞ actually published. Click a day to see it hour by hour.",
+ day:"One day up close",pick:"Day",
+ daynote:"Actual is the price EPİAŞ published for that day. Inputs archived {at}{late}.",late:" — after the 12:30 market close, so the load plan and wind forecast may have been revised after clearing",
+ s_fc:"Forecast",s_act:"Actual",s_hi:"Upper band (80%)",s_lo:"Lower band (80%)",bandnote2:" Band: 80% range from past misses in the same part of the merit order (low / mid / high forecast price); over {n} past days {c}% of real hours fell inside.",dc_fa:"Forecast PTF, arithmetic",dc_fw:"Forecast PTF, weighted",dc_aa:"Actual PTF, arithmetic",dc_aw:"Actual PTF, weighted",dc_mae:"MAE",dc_wape:"WAPE",dc_dmae:"average absolute miss per hour; copying yesterday: {d1}",dc_dwape:"DAM matched MWh-weighted; copying yesterday: {d1}%",dc_da:"Difference, arithmetic",dc_dw:"Difference, weighted",dc_d24:"plain average of 24 hours",dc_dq:"weighted by DAM matched MWh",dc_dq7:"weighted by last week's DAM matched MWh (this day not cleared yet)",dc_dd:"forecast − actual; + = forecast too high",s_d1:"Yesterday",s_d7:"Last week",s_model:"Model",
+ why:"Why the forecast missed",axs_t:"AXI daily forecast performance score",axs_l:["Very weak","Weak","Average","Strong","Very strong"],axs_n:"0–100 (pts): share of the {n} scored days whose WAPE was worse than this day. 0–19 very weak, 20–39 weak, 40–59 average, 60–79 strong, 80–100 very strong.",axs_live:"Not scored yet: the actual PTF is not out.",
+ whynote:"Bars split each hour's miss (TL/MWh) into the estimated contributions of the latest stage (see the badge); the grey part is what the data cannot explain (block and flexible bids, the gap between the hourly curve and the published price, outages, interconnection, the price floor or cap). This is an after-the-fact analysis, not a forecast.",
+ c_load:"Load plan was off",c_wind:"Wind forecast was off",c_left:"Not explained by the inputs",
+ nowhy:"The final breakdown with realised load and wind comes after the day closes; until then the estimate below comes from the market's own curves and plans.",
+ w_miss:"The forecast missed by {mae} TL/MWh per hour on average and was {dir} by {bias} TL/MWh.",
+ w_high:"too high",w_low:"too low",
+ w_parts:"Per hour on average, the load plan error moved the forecast by {ld} TL/MWh and the wind forecast error by {wd} TL/MWh. With perfect load and wind inputs the same model would have missed by {perf} TL/MWh.",
+ w_hit:"What would have made it hit:",
+ w_shift_nl:"Net load {dir} by {gw} GW in every hour would have cut the miss to {after} TL/MWh.",
+ up:"higher",down:"lower",
+ w_noshift:"No realistic flat change in {what} (within {lim} GW) would have fixed this day: the miss was in the shape across hours, not the level.",what_nl:"net load",what_gas:"gas generation",
+ w_overfit:"An exact hit in all 24 hours would need 24 free numbers tuned to this day after the fact. That is an overfit: it explains yesterday perfectly and forecasts tomorrow badly, so the model is not built that way.",
+ hours:"Hour by hour",
+ h:["Hour","Forecast","Actual","Miss"],
+ h_why:"Why the miss (estimated contribution)",wl:"load plan",ww:"wind forecast",wu:"not explained",w_small:"within noise",
+ st:{a:"Preliminary (after PTF)",b:"Updated (after KGÜP)",c:"Final (day closed)"},upd:"last update",
+ p_mod:"model's own call vs last week's market",p_sup:"offers to sell",p_dem:"bids to buy",p_mkt:"market vs last week (sellers and buyers not split yet)",p_oth:"other offers",p_othm:"other market change",
+ src:{ruzgar:"wind plan",gunes:"solar plan",akarsu:"run-of-river plan",linyit:"lignite plan",jeotermal:"geothermal plan",biokutle:"biomass plan",dogalgaz:"gas plan",ithalKomur:"imported coal plan",barajli:"dam hydro plan",tasKomur:"hard coal plan",fuelOil:"fuel oil plan",nafta:"naphtha plan"},
+ mwh_a:"at the forecast price, vs the same hour last week: {s} MWh offered, {b} MWh bid",mwh_m:"; {m} MWh added on both sides at any price, netted out (moves no price)",
+ mwh_b:"KGÜP plan vs the same hour last week: {l}",
+ prev:"before — {st}: {a} → now: {b}",nolead:"no single cause",detail:"details",
+ vd:{sup_vol:["More volume came up for sale than last week","Less volume came up for sale than last week"],sup_px:["Sellers offered cheaper than last week","Sellers priced more aggressively than last week"],dem_vol:["Less buying demand than last week","More buying demand than last week"],dem_px:["Buyers bid lower than last week","Buyers were willing to pay more than last week"],mkt:["The market cleared cheaper than last week","The market cleared dearer than last week"],same:"Supply and demand were about the same as last week",oth:["Other plants offered cheaper","Other plants offered dearer"],src:["More {s} than last week","Less {s} than last week"],load:["Less consumption than forecast","More consumption than forecast"],wind:["More wind than forecast","Less wind than forecast"],res:["Block and flexible bids pulled the price down","Block and flexible bids pushed the price up"],resc:["Something outside load and wind moved the price","Something outside load and wind moved the price"],mod:["the model expected a much dearer day than last week","the model expected a much cheaper day than last week"],modonly:["The model expected a much dearer day than last week; the market did not follow","The model expected a much cheaper day than last week; the market did not follow"],join:", ",and:" and "},
+ stavg:"Estimated contribution by stage, average of the day:",
+ h_yk:"YEKDEM curtailment risk",yk_risk:"flagged",yk_hit:"flagged · happened",yk_miss:"not flagged · happened",yk_none:"—",
+ whycol:"The bold line in each cell is a one-sentence verdict: the part that carries the miss (both, when two do); the small numbers under it are its evidence. 'Why the miss' is built in three stages and every row says which one it shows. Preliminary (after PTF, about 14:00 the day before): that day's EPİAŞ supply and demand curves against the same hour last week; the price effect of sellers and of buyers is the average of taking each side first. Updated (after KGÜP, about 16:00 the day before): the sellers' part is split by source using the first-version generation plan (wind, solar, run-of-river, lignite...); gas, imported coal and dam hydro set the price, so their plans are shown in MWh but not counted as a cause. Volume added on both sides at any price (portfolio and bilateral rebalancing) moves no price and is netted out before the split. In both early stages the miss is the model's own call against last week's market, minus how far sellers and buyers moved the market since then. Final (day closed): the load plan and wind forecast against what really happened. 'Not explained' is always shown: in the early stages it is the gap between the hourly curves and the published price (block and flexible bids); in the final stage everything the load and wind inputs do not cover. All parts are estimated contributions in TL/MWh, not certainties; a part is in bold only when it carries between half and one and a half times the miss, in the same direction, and more than 'not explained'. Signs follow the miss: + means the part pushed the forecast above the actual price. The forecast and its score never change; only this column is updated.",
+ yknote:"YEKDEM column: an hour is flagged at forecast time when the price could fall under 100 TL/MWh, the level below which a YEKDEM plant's output is not worth selling; 'happened' means the realised price did fall under 100 TL/MWh.",
+ avg:"Average of the day",dl:"Download for Excel (CSV)",
+ dlnote:"The CSV holds every scored day, one row per hour, with the unit in each column name (TL/MWh, GW). Prices are always in TL/MWh; the day's TCMB rates are in the usdtry and eurtry columns. It opens in Excel as UTF-8.",
+ score:"Where the model is strong and where it is weak",
+ devnote:"Deviation ratio: {dr}% — the model's average miss ({mae} TL/MWh) divided by the average price of the period ({mp} TL/MWh). Read it like a percentage error: 10% means a typical hour is off by a tenth of the price. Copying yesterday would have been {dr1}%. The ratio balloons on cheap days even when the miss in TL/MWh is small, so both numbers are shown.",
+ bands:"By price level, from the lowest to the highest hour",
+ bh:["Band (TL/MWh)","Hours","MAE (TL/MWh)","Yesterday MAE (TL/MWh)","Bias (TL/MWh)","BSR (%)","WSR (%)"],
+ bandnote:"The realised price is cut into five equal-width bands between the lowest and the highest hour in the record. The bands at the ends hold few hours: under 20 hours the numbers are marked grey and should not be trusted.",
+ ramps:"On climbs and declines",
+ rh:["Hours","Count","MAE (TL/MWh)","BSR (%)","WSR (%)","Real slope (TL/MWh per hour)","Forecast slope","Slope ratio"],
+ rl:{up:"Price climbs (change ≥ +{v} TL/MWh)",down:"Price declines (change ≤ {v} TL/MWh)",flat:"Flat hours",fc_up:"Model called a climb (≥ +{v} TL/MWh)",fc_down:"Model called a decline (≤ {v} TL/MWh)"},
+ rampnote:"Climbs and declines are the steepest fifth of hourly changes. Slope ratio = forecast slope ÷ real slope: 1.0 means the model moves as much as the market; 0.6 means it sees the move but draws it at 60% of its real size. The first three rows pick hours by what the market did; the last two by what the model said.",
+ defs:"WAPE: weighted absolute percent error, %: the sum over hours of |forecast − actual| × DAM matched quantity (MWh) divided by the sum of |actual| × the same quantity; hours with more cleared volume count more. MAE: average absolute miss per hour, in TL/MWh. Bias: average signed miss; positive = forecast too high. BSR: share of hours where the forecast got the direction of the hour-over-hour change right (hour 00:00 is compared with the previous day's 23:00). WSR: the same share weighted by the size of the real change, so big moves count more; WSR above BSR means the model gets the large moves right more often than the small ones.",
+ ytag_risk:"PTF below 100 TL/MWh risk · {n} hours flagged",ytag_hit:"PTF below 100 TL/MWh risk · {n} flagged, {m} happened",ytag_miss:"No flag, but {m} hours were under 100 TL/MWh",ytag_off:"No PTF below 100 TL/MWh risk flagged",
+ ynote:"The flag is for YEKDEM plants: an hour is flagged when the forecast minus the 80th percentile of the model's recent misses falls under 100 TL/MWh. Track record: flagged on {f} of {d} days; the price really went under 100 TL/MWh on {h} of those; {miss} days were under 100 TL/MWh without a flag.",
+ method:"How the forecast is made",
+ m:["For the next day, the model takes three public things: yesterday's price in the same hour, last week's price in the same hour and the forecast net load (EPİAŞ load plan minus the wind forecast). It also knows whether the day is a weekend. Generation plans (KGÜP) are not used: they are submitted after the market clears, so they would leak the result into the forecast. {mo}",
+    "The weights are re-estimated every day on the previous {n} days only (a ridge regression with one baseline per hour), so the model never sees the day it forecasts. The forecast is kept between zero and the highest price of the last 30 days.",
+    "Current weights: {coef}.",
+    "Inputs come from a daily archive. The archive is meant to run before the 12:30 market close; on {late} of {n2} days it ran later, and those days are flagged, because the load plan and wind forecast may have been revised after clearing. From 5 November 2026 the archive tries from 09:00 and never overwrites a pre-12:30 capture. Days without an archive are not scored."],
+ m_mo:"The bid-offer curve was also tested as a price: last week's curve shifted by the change in the net load plan (a potential merit-order price). On its own it missed by {mo} TL/MWh against {d7} TL/MWh for simply copying last week, because the hourly curve excludes block and flexible offers and a shift of several GW leaves its usable range. It is therefore not in the model; only its steepness is shown, as a volatility warning.",
+ coef:{p_d1:"yesterday's price ×{v}",p_d7:"last week's price ×{v}",netload:"{v} TL/MWh per GW of net load",weekend:"weekend {v} TL/MWh",p_mo:"bid-offer price ×{v}"},
+ late_tag:"inputs archived after 12:30",
+ live_opt:"Tomorrow · {d} · forecast",live_cap:"tomorrow, forecast made before the market close",
+ livewhy:"This is tomorrow's forecast: there is no actual price yet, so there is nothing to explain. EPİAŞ publishes tomorrow's price at about 14:00 today; this day then gets its actual, its miss and the breakdown.",
+ livenote:"Made {at} from the EPİAŞ load plan and wind forecast archived at {cap}. Tomorrow's actual price is published by EPİAŞ at about 14:00 today; this row then moves into the record below and is scored.",
+ livenone:"Today's inputs were not archived before the 12:30 market close, so no forecast is published for tomorrow. The forecast is normally here by about 11:00. The last scored day is {d}.",
+ livedisc:"Personal work on public data; my own view, not my employer's. For information only: not investment, trading or hedging advice, and not a buy or sell signal.",
+ lh:["Hour","Forecast","YEKDEM curtailment risk"],
+ fxnote:"Converted at that day's TCMB rate, {k} TRY per {u} (the rate EPİAŞ applies to the day-ahead price).",fxmissing:"No exchange rate for this day yet; shown in TL/MWh.",
+ tlonly:"Accuracy is measured and shown in TL/MWh, the currency the price is formed in; the TL / USD / EUR selector converts the day view only.",
+ stag:"Steep bid-offer curve · {n} hours",stag_off:"No steep-curve hours",stag_na:"No bid-offer curve for this day yet",
+ h_slope:"Curve steepness (TL/MWh per GW)",
+ snote:"Curve steepness comes from last week's same-hour bid-offer curve (the EPİAŞ supply and demand curve): how much the clearing price moves when demand shifts by 1 GW. Hours at or above {thr} TL/MWh per GW are marked steep: in the record, the price moved {a} TL/MWh week on week in steep hours against {b} TL/MWh in flat ones, and the model's own miss was larger too. It is a volatility warning, not a price.",
+ disc:"Personal work on public EPİAŞ data; not the view of any employer. For information only: not investment, trading or hedging advice. No live forecast is published. Baseload AI · power-analytics",
+ lockH:"Daily Price Forecast is part of Pro",lockP:"Enter your code on the Plans page, or see what Pro includes.",lockBad:"The code saved in this browser does not open this page. ",lockA:"Go to Plans →",
+ empty:"No scored days in this range."},
+tr:{title:"Günlük Fiyat Tahmini",
+ sub:"Türkiye gün öncesi fiyatının (PTF) ertesi gün için saat saat tahmini ve fiyatın gerçekte ne yaptığıyla karşılaştırması. Her tahmin EPİAŞ yük planı ve rüzgâr tahmininin bir gün önce arşivlenen hâlini kullanır; her günün arşiv saati gösterilir, GÖP'ün 12:30 kapanışından sonra arşivlenen günler işaretlidir, çünkü o girdiler kapanıştan sonra revize edilmiş olabilir. Bugün yapılan yarın tahmini gösterilmez: bu sayfa bir sicil, al-sat sinyali değil.",
+ range:"Sicil",from:"Başlangıç",to:"Bitiş",all:"Tüm geçmiş",
+ k_mae:"Modelin sapması",k_d1:"Dünün aynı saati",k_d7:"Geçen haftanın aynı saati",k_beat:"Modelin dünü geçtiği gün",k_bias:"Sapmanın ortalama yönü",k_wape:"WAPE (GÖP hacim ağırlıklı)",d_wape:"GÖP eşleşme miktarı (MWh) ağırlıklı; dünü kopyalamak: %{d1}",
+ d_mae:"saat başına ortalama mutlak sapma",d_naive:"sadece onu kopyalasaydın sapma",d_beat:"{n} günün",d_bias:"artı = tahmin yüksek kaldı",
+ dailynote:"Her nokta bir günün ortalama PTF'si (TL/MWh): modelin tahmini ve EPİAŞ'ın yayımladığı gerçekleşen fiyat. Saatlik görmek için bir güne tıkla.",
+ day:"Bir güne yakından bak",pick:"Gün",
+ daynote:"Gerçekleşen, EPİAŞ'ın o gün için yayımladığı fiyat. Girdiler {at}{late} arşivlendi.",late:" — yani 12:30 kapanışından sonra; yük planı ve rüzgâr tahmini kapanıştan sonra revize edilmiş olabilir",
+ s_fc:"Tahmin",s_act:"Gerçekleşen",s_hi:"Üst bant (%80)",s_lo:"Alt bant (%80)",bandnote2:" Bant: merit order'ın aynı bölgesindeki (düşük / orta / yüksek tahmin fiyatı) geçmiş sapmalardan %80 aralık; geçmiş {n} günde gerçek saatlerin %{c}'i bandın içinde kaldı.",dc_fa:"Tahmini aritmetik PTF",dc_fw:"Tahmini ağırlıklı PTF",dc_aa:"Gerçekleşen aritmetik PTF",dc_aw:"Gerçekleşen ağırlıklı PTF",dc_mae:"MAE",dc_wape:"WAPE",dc_dmae:"saat başına ortalama mutlak sapma; dünü kopyalamak: {d1}",dc_dwape:"GÖP eşleşme miktarı (MWh) ağırlıklı; dünü kopyalamak: %{d1}",dc_da:"Aritmetik fark",dc_dw:"Ağırlıklı fark",dc_d24:"24 saatin düz ortalaması",dc_dq:"GÖP eşleşme miktarı (MWh) ağırlıklı",dc_dq7:"geçen haftanın GÖP eşleşme miktarı (MWh) ağırlıklı (bu gün henüz kapanmadı)",dc_dd:"tahmin − gerçekleşen; + = tahmin yüksek",s_d1:"Dün",s_d7:"Geçen hafta",s_model:"Model",
+ why:"Tahmin neden saptı",axs_t:"AXI Günlük Tahmin Performansı Skoru",axs_l:["Çok Zayıf","Zayıf","Ortalama","Güçlü","Çok Güçlü"],axs_n:"0–100 (puan): puanlanan {n} günün kaçında WAPE bu günden kötüydü, yüzde olarak. 0–19 çok zayıf, 20–39 zayıf, 40–59 ortalama, 60–79 güçlü, 80–100 çok güçlü.",axs_live:"Henüz puanlanmadı: gerçekleşen PTF açıklanmadı.",
+ whynote:"Çubuklar her saatin sapmasını (TL/MWh) en son aşamanın tahmini katkılarına böler (etikete bak); gri kısım verinin açıklayamadığı kısımdır (blok ve esnek teklifler, saatlik eğri ile yayımlanan fiyat arasındaki fark, arızalar, enterkonneksiyon, taban ya da tavan fiyat). Bu bir gün sonu analizidir, tahmin değildir.",
+ c_load:"Yük planı şaştı",c_wind:"Rüzgâr tahmini şaştı",c_left:"Girdilerle açıklanamayan",
+ nowhy:"Gerçekleşen tüketim ve rüzgârla nihai ayrıştırma gün kapanınca gelir; o zamana kadar aşağıdaki tahmin piyasanın kendi eğrilerinden ve planlarından gelir.",
+ w_miss:"Tahmin saat başına ortalama {mae} TL/MWh saptı ve ortalamada {bias} TL/MWh {dir} kaldı.",
+ w_high:"yüksek",w_low:"düşük",
+ w_parts:"Saat başına ortalamada yük planı hatası tahmini {ld} TL/MWh, rüzgâr tahmini hatası {wd} TL/MWh oynattı. Yük ve rüzgâr girdileri kusursuz olsaydı aynı model {perf} TL/MWh sapardı.",
+ w_hit:"Bire bir tutması için ne gerekirdi:",
+ w_shift_nl:"Net yük her saatte {gw} GW daha {dir} olsaydı sapma {after} TL/MWh'a inerdi.",
+ up:"yüksek",down:"düşük",
+ w_noshift:"{what} tek başına makul bir düz kaymayla ({lim} GW içinde) bu günü düzeltemezdi: sapma seviyede değil, saatler arasındaki biçimdeydi.",what_nl:"Net yük",what_gas:"Gaz üretimi",
+ w_overfit:"24 saatin hepsini tam tutturmak, o güne sonradan ayarlanmış 24 serbest sayı ister. Buna aşırı uyum (overfit) denir: dünü kusursuz açıklar, yarını kötü tahmin eder. Model bu yüzden böyle kurulmadı.",
+ hours:"Saat saat",
+ h:["Saat","Tahmin","Gerçekleşen","Sapma"],
+ h_why:"Fark neden çıktı (tahmini katkı)",wl:"yük planı",ww:"rüzgâr tahmini",wu:"açıklanamayan",w_small:"gürültü sınırında",
+ st:{a:"Ön (PTF sonrası)",b:"Güncellendi (KÜP sonrası)",c:"Nihai (gün kapanışı)"},upd:"son güncelleme",
+ p_mod:"modelin geçen haftaya göre kendi beklentisi",p_sup:"satış teklifleri",p_dem:"alış teklifleri",p_mkt:"piyasa geçen haftaya göre (satıcı ve alıcı henüz ayrılmadı)",p_oth:"diğer satış teklifleri",p_othm:"diğer piyasa değişimi",
+ src:{ruzgar:"rüzgâr planı",gunes:"güneş planı",akarsu:"akarsu planı",linyit:"linyit planı",jeotermal:"jeotermal planı",biokutle:"biyokütle planı",dogalgaz:"doğalgaz planı",ithalKomur:"ithal kömür planı",barajli:"barajlı hidro planı",tasKomur:"taş kömürü planı",fuelOil:"fuel oil planı",nafta:"nafta planı"},
+ mwh_a:"tahmin fiyatında, geçen haftanın aynı saatine göre: {s} MWh satış, {b} MWh alış teklifi",mwh_m:"; iki tarafa her fiyattan eklenen {m} MWh ayrıca düşüldü (fiyatı oynatmaz)",
+ mwh_b:"KÜP planı geçen haftanın aynı saatine göre: {l}",
+ prev:"önce — {st}: {a} → şimdi: {b}",nolead:"tek bir sebep yok",detail:"ayrıntı",
+ vd:{sup_vol:["Satışa geçen haftadan fazla hacim geldi","Satışa geçen haftadan az hacim geldi"],sup_px:["Satıcılar geçen haftadan ucuza teklif verdi","Satıcılar geçen haftadan agresif fiyatladı"],dem_vol:["Alım talebi geçen haftadan azdı","Alım talebi geçen haftadan fazlaydı"],dem_px:["Alıcılar geçen haftadan düşük fiyat teklif etti","Alıcılar geçen haftadan yüksek fiyat ödemeye razı oldu"],mkt:["Piyasa geçen haftadan ucuza kapandı","Piyasa geçen haftadan pahalıya kapandı"],same:"Arz ve talep geçen haftayla aynı kaldı",oth:["Diğer santraller daha ucuza teklif verdi","Diğer santraller daha pahalıya teklif verdi"],src:["Geçen haftadan fazla {s} var","Geçen haftadan az {s} var"],load:["Tahmin edilenden az tüketim oldu","Tahmin edilenden fazla tüketim oldu"],wind:["Tahmin edilenden fazla rüzgâr esti","Tahmin edilenden az rüzgâr esti"],res:["Blok ve esnek teklifler fiyatı aşağı çekti","Blok ve esnek teklifler fiyatı yukarı itti"],resc:["Yük ve rüzgâr dışında bir şey fiyatı oynattı","Yük ve rüzgâr dışında bir şey fiyatı oynattı"],mod:["model geçen haftadan çok daha pahalı bir gün bekledi","model geçen haftadan çok daha ucuz bir gün bekledi"],modonly:["Model geçen haftadan çok daha pahalı bir gün bekledi, piyasa o kadar yükselmedi","Model geçen haftadan çok daha ucuz bir gün bekledi, piyasa o kadar düşmedi"],join:", ",and:" ve "},
+ stavg:"Aşamaya göre tahmini katkı, günün ortalaması:",
+ h_yk:"YEKDEM kesinti riski",yk_risk:"işaretli",yk_hit:"işaretli · gerçekleşti",yk_miss:"işaretsiz · gerçekleşti",yk_none:"—",
+ whycol:"Her hücrenin kalın satırı tek cümlelik hükümdür: sapmayı taşıyan parça (ikisi birlikte taşıyorsa ikisi); altındaki küçük sayılar o hükmün dayanağıdır. 'Fark neden çıktı' üç aşamada kurulur, her satır hangisini gösterdiğini yazar. Ön (PTF sonrası, bir gün önce ~14:00): o günün EPİAŞ arz ve talep eğrileri geçen haftanın aynı saatiyle karşılaştırılır; satıcıların ve alıcıların fiyat etkisi, iki tarafı sırayla önce alan iki hesabın ortalamasıdır. Güncellendi (KÜP sonrası, bir gün önce ~16:00): satış tarafı ilk versiyon üretim planıyla kaynaklara bölünür (rüzgâr, güneş, akarsu, linyit...); doğalgaz, ithal kömür ve barajlı hidro fiyatı belirler, bu yüzden planları MWh olarak gösterilir ama sebep sayılmaz. Her fiyattan iki tarafa birden eklenen hacim (portföy ve ikili anlaşma dengelemesi) fiyatı oynatmaz, bölmeden önce düşülür. İlk iki aşamada sapma, modelin geçen haftanın piyasasına göre kendi beklentisi eksi satıcıların ve alıcıların o zamandan beri piyasayı ne kadar oynattığıdır. Nihai (gün kapanışı): yük planı ve rüzgâr tahmini gerçekleşenle karşılaştırılır. 'Açıklanamayan' her zaman ayrı gösterilir: ilk aşamalarda saatlik eğriler ile yayımlanan fiyat arasındaki fark (blok ve esnek teklifler); nihai aşamada yük ve rüzgâr girdilerinin kapsamadığı her şey. Tüm kısımlar TL/MWh cinsinden tahmini katkıdır, kesin değildir; bir kısım ancak sapmayla aynı yönde, sapmanın yarısı ile bir buçuk katı arasında ve 'açıklanamayan'dan büyükse kalın yazılır. İşaretler sapmayla aynı: + o kısmın tahmini gerçekleşenin üstüne ittiği anlamına gelir. Tahmin ve puanı hiç değişmez; yalnız bu sütun güncellenir.",
+ yknote:"YEKDEM sütunu: fiyatın 100 TL/MWh altına inebileceği saatler tahmin anında işaretlenir; 100 TL/MWh, bir YEKDEM santralinin üretimini satmaya değmediği seviye. 'Gerçekleşti', gerçekleşen fiyatın 100 TL/MWh altına indiği anlamına gelir.",
+ avg:"Günün ortalaması",dl:"Excel için indir (CSV)",
+ dlnote:"CSV puanlanmış her günü, saat başına bir satır olarak taşır; birim her sütunun adında (TL/MWh, GW). Fiyatlar her zaman TL/MWh; günün TCMB kurları usdtry ve eurtry sütunlarında. Excel'de UTF-8 olarak açılır.",
+ score:"Model nerede güçlü, nerede zayıf",
+ devnote:"Sapma oranı: %{dr} — modelin ortalama sapması ({mae} TL/MWh) bölü dönemin ortalama fiyatı ({mp} TL/MWh). Yüzde hata gibi oku: %10, tipik bir saatin fiyatın onda biri kadar şaştığı demek. Dünü kopyalamak %{dr1} olurdu. Ucuz günlerde TL/MWh sapması küçük olsa da oran şişer, bu yüzden ikisi birden gösteriliyor.",
+ bands:"Fiyat seviyesine göre, en düşük saatten en yükseğe",
+ bh:["Bant (TL/MWh)","Saat","MAE (TL/MWh)","Dün MAE (TL/MWh)","Yanlılık (TL/MWh)","BSR (%)","WSR (%)"],
+ bandnote:"Gerçekleşen fiyat, kayıttaki en düşük ve en yüksek saat arasında eşit genişlikte beş banda bölünür. Uç bantlarda az saat var: 20 saatin altındaki rakamlar gri işaretli, güvenilmez.",
+ ramps:"Tırmanış ve düşüşlerde",
+ rh:["Saatler","Adet","MAE (TL/MWh)","BSR (%)","WSR (%)","Gerçek eğim (TL/MWh / saat)","Tahmin eğimi","Eğim oranı"],
+ rl:{up:"Fiyat tırmanışı (değişim ≥ +{v} TL/MWh)",down:"Fiyat düşüşü (değişim ≤ {v} TL/MWh)",flat:"Düz saatler",fc_up:"Model tırmanış dedi (≥ +{v} TL/MWh)",fc_down:"Model düşüş dedi (≤ {v} TL/MWh)"},
+ rampnote:"Tırmanış ve düşüş, saatlik değişimlerin en dik beşte biri. Eğim oranı = tahmin eğimi ÷ gerçek eğim: 1,0 model piyasa kadar hareket ediyor demek; 0,6 hareketi görüyor ama %60 boyunda çiziyor demek. İlk üç satır saatleri piyasanın yaptığına göre, son ikisi modelin dediğine göre seçer.",
+ defs:"WAPE: ağırlıklı mutlak yüzde hata, %: saatler boyunca |tahmin − gerçekleşen| × GÖP eşleşme miktarı (MWh) toplamının, |gerçekleşen| × aynı miktar toplamına oranı; eşleşen hacmi büyük saatler daha çok sayılır. MAE: saat başına ortalama mutlak sapma, TL/MWh. Yanlılık: işaretli ortalama sapma; artı = tahmin yüksek. BSR: saatten saate değişimin yönünü tahminin doğru bildiği saatlerin payı (00:00, önceki günün 23:00'üyle kıyaslanır). WSR: aynı pay, gerçek değişimin büyüklüğüyle ağırlıklı; büyük hareketler daha çok sayılır. WSR'nin BSR'den yüksek olması modelin büyük hareketleri küçüklerden daha sık tutturduğu anlamına gelir.",
+ ytag_risk:"PTF 100 TL/MWh altı riski · {n} saat işaretli",ytag_hit:"PTF 100 TL/MWh altı riski · {n} işaretli, {m} gerçekleşti",ytag_miss:"İşaret yok ama {m} saat 100 TL/MWh altındaydı",ytag_off:"PTF 100 TL/MWh altı riski işaretlenmedi",
+ ynote:"Etiket YEKDEM santralleri için: tahmin eksi modelin son sapmalarının %80'lik eşiği 100 TL/MWh altına inen saat işaretlenir. Sicil: {d} günün {f}'inde işaret yandı; bunların {h}'inde fiyat gerçekten 100 TL/MWh altına indi; {miss} gün işaretsiz 100 TL/MWh altı gördü.",
+ method:"Tahmin nasıl yapılıyor",
+ m:["Model ertesi gün için kamuya açık üç şeye bakar: dünün aynı saatteki fiyatı, geçen haftanın aynı saatteki fiyatı ve tahmini net yük (EPİAŞ yük planı eksi rüzgâr tahmini). Günün hafta sonu olup olmadığını da bilir. Üretim planları (KGÜP) kullanılmaz: piyasa kapandıktan sonra verilir, sonucu tahmine sızdırırdı. {mo}",
+    "Ağırlıklar her gün yalnız önceki {n} günle yeniden hesaplanır (saat başına ayrı taban değerli ridge regresyon); model tahmin ettiği günü hiç görmez. Tahmin sıfır ile son 30 günün en yüksek fiyatı arasında tutulur.",
+    "Güncel ağırlıklar: {coef}.",
+    "Girdiler günlük bir arşivden gelir. Arşivin 12:30 kapanışından önce koşması hedeflenir; {n2} günün {late}'inde daha geç koştu ve o günler işaretli, çünkü yük planı ve rüzgâr tahmini kapanıştan sonra revize edilmiş olabilir. 5 Kasım 2026'dan itibaren arşiv 09:00'dan başlayarak dener ve 12:30 öncesi kaydın üzerine yazmaz. Arşivi olmayan günler puanlanmaz."],
+ m_mo:"Alış-satış eğrisi fiyat olarak da denendi: geçen haftanın eğrisi net yük planı farkı kadar kaydırıldı (potansiyel merit order fiyatı). Tek başına {mo} TL/MWh saptı; geçen haftayı aynen yazmak {d7} TL/MWh sapardı. Sebep: saatlik eğri blok ve esnek teklifleri içermiyor, birkaç GW'lık kayma eğrinin kullanılabilir aralığının dışına çıkıyor. Bu yüzden modelde yok; yalnız dikliği volatilite uyarısı olarak gösteriliyor.",
+ coef:{p_d1:"dünün fiyatı ×{v}",p_d7:"geçen haftanın fiyatı ×{v}",netload:"net yükün her GW'ı için {v} TL/MWh",weekend:"hafta sonu {v} TL/MWh",p_mo:"alış-satış eğrisi fiyatı ×{v}"},
+ late_tag:"girdiler 12:30'dan sonra arşivlendi",
+ live_opt:"Yarın · {d} · tahmin",live_cap:"yarın, piyasa kapanışından önce yapılan tahmin",
+ livewhy:"Bu yarının tahmini: henüz gerçekleşen fiyat yok, açıklanacak bir sapma da yok. EPİAŞ yarının fiyatını bugün 14:00 civarı yayımlar; o zaman bu güne gerçekleşen, sapma ve ayrıştırma gelir.",
+ livenote:"{at} yapıldı; EPİAŞ yük planı ve rüzgâr tahmini {cap} arşivlendi. Yarının gerçekleşen fiyatını EPİAŞ bugün 14:00 civarı yayımlar; bu satır sonra aşağıdaki sicile geçer ve puanlanır.",
+ livenone:"Bugünün girdileri 12:30 kapanışından önce arşivlenemedi, bu yüzden yarın için tahmin yayımlanmıyor. Tahmin normalde 11:00 civarı burada olur. Son puanlanan gün: {d}.",
+ livedisc:"Kamuya açık veriyle yapılmış kişisel çalışma; kendi görüşüm, işverenimin görüşü değil. Yalnız bilgi amaçlıdır: yatırım, alım-satım ya da hedge tavsiyesi değildir, al-sat sinyali değildir.",
+ lh:["Saat","Tahmin","YEKDEM kesinti riski"],
+ fxnote:"O günün TCMB kuruyla çevrildi: {k} TRY / {u} (EPİAŞ'ın gün öncesi fiyata uyguladığı kur).",fxmissing:"Bu gün için kur henüz yok; TL/MWh gösteriliyor.",
+ tlonly:"İsabet, fiyatın oluştuğu para birimi olan TL/MWh ile ölçülür ve gösterilir; TL / USD / EUR seçici yalnız gün görünümünü çevirir.",
+ stag:"Dik alış-satış eğrisi · {n} saat",stag_off:"Dik eğrili saat yok",stag_na:"Bu gün için alış-satış eğrisi henüz yok",
+ h_slope:"Eğri dikliği (TL/MWh / GW)",
+ snote:"Eğri dikliği geçen haftanın aynı saatteki alış-satış eğrisinden (EPİAŞ arz-talep eğrisi) gelir: talep 1 GW kayınca takas fiyatı ne kadar oynar. {thr} TL/MWh / GW ve üstü saatler dik işaretlidir: sicilde dik saatlerde fiyat haftadan haftaya {a} TL/MWh, düz saatlerde {b} TL/MWh oynadı; modelin kendi sapması da dik saatlerde daha büyük. Bu bir volatilite uyarısıdır, fiyat değil.",
+ disc:"EPİAŞ'ın kamuya açık verisiyle yapılmış kişisel çalışma; hiçbir işverenin görüşü değildir. Yalnız bilgi amaçlıdır: yatırım, alım-satım ya da hedge tavsiyesi değildir. Canlı tahmin yayımlanmaz. Baseload AI · power-analytics",
+ naH:"Erişim yok",naP:"Bu sayfa açık değil.",lockH:"Günlük Fiyat Tahmini Pro'ya dahil",lockP:"Kodunu Planlar sayfasına gir ya da Pro'da neler olduğuna bak.",lockBad:"Bu tarayıcıda kayıtlı kod bu sayfayı açmıyor. ",lockA:"Planlara git →",
+ empty:"Bu aralıkta puanlanmış gün yok."}
+};
+const t=()=>T[L];
+const loc=()=>L==="tr"?"tr-TR":"en-GB";
+const n0=v=>v==null||!isFinite(v)?"—":Math.round(v).toLocaleString(loc());
+const n1=v=>v==null||!isFinite(v)?"—":v.toLocaleString(loc(),{minimumFractionDigits:1,maximumFractionDigits:1});
+const n2=v=>v==null||!isFinite(v)?"—":v.toLocaleString(loc(),{minimumFractionDigits:2,maximumFractionDigits:2});
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(m,k)=>o[k]!=null?o[k]:m);
+const dlab=s=>new Date(s+"T12:00:00").toLocaleDateString(loc(),{day:"numeric",month:"short",year:"numeric",weekday:"short"});
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+
+/* ---------- Pro gate: data ships inside the encrypted tier bundles ---------- */
+const b64u8=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function loadData(){
+  let code=null;try{code=localStorage.getItem("pa-pro")}catch(e){}
+  if(!code)throw new Error("nocode");
+  const te=new TextEncoder(),sub=crypto.subtle;let wk=null,salt=null;
+  for(const tier of["custom","ultra","max","pro"]){
+    let B;try{const r=await fetch(tier+".bundle.json",{cache:"no-store"});if(!r.ok)continue;B=await r.json()}catch(e){continue}
+    if(!wk||salt!==B.kdf.salt){salt=B.kdf.salt;const base=await sub.importKey("raw",te.encode(code),"PBKDF2",false,["deriveKey"]);
+      wk=await sub.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64u8(B.kdf.salt),iterations:B.kdf.iter},base,{name:"AES-GCM",length:256},false,["decrypt"])}
+    for(const k of B.keys){let raw;try{raw=await sub.decrypt({name:"AES-GCM",iv:b64u8(k.iv)},wk,b64u8(k.ct))}catch(e){continue}
+      const ck=await sub.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+      const d=JSON.parse(new TextDecoder().decode(await sub.decrypt({name:"AES-GCM",iv:b64u8(B.iv)},ck,b64u8(B.ct))));
+      if(d.dpf&&d.dpf.days)return d.dpf}
+  }
+  throw new Error("badcode");
+}
+function locked(why){
+  const x=t();
+  document.body.innerHTML='<div class="lock"><h2>'+(x.naH||"Not available")+'</h2><p>'+(x.naP||"This page is not open.")+'</p></div>';
+}
+
+/* ---------- charts ---------- */
+const C={fc:"#38BDF8",act:"#E6EDF5",d1:"#8A9BB0",d7:"#4A5A70",nl:"#FBBF24",gas:"#F43F5E",left:"#4A5A70",grid:"#26364B",tick:"#8A9BB0"};
+function base(ylab){return{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},
+  plugins:{legend:{labels:{color:C.tick,boxWidth:12}},tooltip:{callbacks:{label:c=>c.dataset.label+": "+(c.chart.options.unit==="TL/MWh"?n0(c.parsed.y):n1(c.parsed.y))+" "+(c.chart.options.unit||"TL/MWh")}}},
+  scales:{x:{ticks:{color:C.tick,maxRotation:0,autoSkip:true},grid:{color:C.grid}},y:{title:{display:true,text:ylab,color:C.tick},ticks:{color:C.tick,callback:v=>ylab==="TL/MWh"?n0(v):n1(v)},grid:{color:C.grid}}},unit:ylab}}
+
+function inRange(){const f=$("from").value,to=$("to").value;return DAYS.filter(r=>r.date>=f&&r.date<=to)}
+function liveRow(){const L=D.live;if(!L||!L.fc)return null;const tom=new Date(Date.now()+3*3600e3+86400e3).toISOString().slice(0,10);return L.date===tom?L:null}
+function findDay(v){return v==="live"?liveRow():DAYS.find(z=>z.date===v)}
+
+function kpis(rows){
+  const x=t();
+  if(!rows.length){$("kpis").innerHTML='<div class="kpi"><div class="l">'+x.empty+'</div></div>';return}
+  const rr=rows.filter(r=>rate(r));if(!rr.length){$("kpis").innerHTML='<div class="kpi"><div class="l">'+x.fxmissing+'</div></div>';return}
+  const c=(r,k)=>r[k]/rate(r);
+  const m=avg(rr.map(r=>c(r,"mae"))),d1=avg(rr.map(r=>c(r,"mae_d1"))),d7=avg(rr.map(r=>c(r,"mae_d7"))),b=avg(rr.map(r=>c(r,"bias")));
+  const beat=rr.filter(r=>r.mae<r.mae_d1).length,pct=100*beat/rr.length,rows_n=rr.length;
+  const wr=rr.filter(r=>r.qty&&r.qty.length===24),wp=key=>{let n=0,dn=0;wr.forEach(r=>{const kk=rate(r);for(let h=0;h<24;h++){n+=r.qty[h]*Math.abs(r[key][h]-r.actual[h])/kk;dn+=r.qty[h]*Math.abs(r.actual[h])/kk}});return dn>0?100*n/dn:null};
+  const wm=wr.length?wp("fc"):null,wd1=wr.length?wp("naive_d1"):null;
+  const k=(l,v,d,cls)=>'<div class="kpi"><div class="l">'+l+'</div><div class="v '+(cls||"")+'">'+v+'</div><div class="d">'+d+'</div></div>';
+  $("kpis").innerHTML=
+    k(x.k_mae,nC(m)+" "+U(),x.d_mae,m<d1?"good":"bad")+
+    k(x.k_d1,nC(d1)+" "+U(),x.d_naive)+
+    k(x.k_d7,nC(d7)+" "+U(),x.d_naive)+
+    k(x.k_beat,n0(pct)+"%",fill(x.d_beat,{n:n0(rows_n)}),pct>=50?"good":"bad")+
+    k(x.k_bias,(b>0?"+":"")+nC(b)+" "+U(),x.d_bias)+
+    (wm!=null?k(x.k_wape,n1(wm)+"%",fill(x.d_wape,{d1:n1(wd1)}),wm<wd1?"good":"bad"):"");
+}
+
+function drawDaily(rows){
+  const x=t();if(cD)cD.destroy();
+  cD=new Chart($("cDaily"),{type:"line",data:{labels:rows.map(r=>dlab(r.date)),datasets:[
+    {label:x.s_fc,data:rows.map(r=>rate(r)?avg(r.fc)/rate(r):null),borderColor:C.fc,backgroundColor:C.fc,pointRadius:2,borderWidth:2},
+    {label:x.s_act,data:rows.map(r=>rate(r)?avg(r.actual)/rate(r):null),borderColor:C.act,backgroundColor:C.act,pointRadius:2,borderWidth:2}]},
+    options:Object.assign(base(U()),{onClick:(e,els)=>{if(els.length){$("day").value=rows[els[0].index].date;drawDay()}}})});
+  $("cDaily").setAttribute("aria-label",uu(x.dailynote));$("t-dailynote").textContent=uu(x.dailynote);
+}
+
+/* ---------- staged "why the miss" ---------- */
+const SBC={a:"sa",b:"sb_",c:"sc"};
+const fT=v=>{if(!v)return "";const z=/([+-]\d\d:\d\d|Z)$/.test(v)?v:v+":00+03:00";const q=new Date(z);if(isNaN(q))return v;
+  return q.toLocaleString(loc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Istanbul"})};
+const atH=(S,i)=>Array.isArray(S)?S[i]:S;
+const pick=(a,i)=>a?a[i]:null;
+function parts(r,k,i,full){
+  const x=t(),S=(r.why_stages||{})[k];if(!S)return null;const P=[],m=atH(S.method,i);
+  if(k==="a"){if(m==="curve")P.push([x.p_sup,pick(S.c_supply,i),0,"sup"],[x.p_dem,pick(S.c_demand,i),0,"dem"]);else P.push([x.p_mkt,pick(S.c_market,i),0,"mkt"]);P.push([x.p_mod,pick(S.c_model,i),0,"mod"])}
+  else if(k==="b"){const cs=S.c_src||{};let q=Object.keys(cs).map(z=>[x.src[z]||z,cs[z][i],0,"src"]).filter(p=>p[1]!=null);
+    q.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));if(!full)q=q.slice(0,2);P.push(...q);
+    P.push([m==="curve"?x.p_oth:x.p_othm,pick(S.c_other,i),0,m==="curve"?"oth":"mkt"]);if(m==="curve")P.push([x.p_dem,pick(S.c_demand,i),0,"dem"]);P.push([x.p_mod,pick(S.c_model,i),0,"mod"])}
+  else P.push([x.wl,pick(S.c_load,i),0,"load"],[x.ww,pick(S.c_wind,i),0,"wind"]);
+  P.push([x.wu,pick(S.residual,i),1,k==="c"?"resc":"res"]);
+  return P.filter(p=>p[1]!=null)}
+/* plain-language verdict per hour, no numbers: which behaviour carried the miss. Sign as the parts: + pushed the forecast above the actual. */
+function verdict(P,err,ctx){const x=t(),V=x.vd;if(!P||!P.length)return x.nolead;
+  const sig=v=>Math.abs(v)>=Math.max(0.2*Math.abs(err),30),up=p=>p[1]>0?0:1,low=w=>w.charAt(0).toLowerCase()+w.slice(1);
+  const noun=l=>l.replace(/ planı$| plan$/,"");
+  const by={};P.forEach(p=>{(by[p[3]]=by[p[3]]||[]).push(p)});
+  const out=[];
+  const R=P.find(p=>p[2]),N=P.filter(p=>!p[2]),top=N.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0];
+  if(R&&top&&Math.abs(R[1])>Math.abs(top[1])&&Math.abs(R[1])>=0.5*Math.abs(err))return V[R[3]][up(R)];
+  const mo=ctx&&ctx.offer!=null?ctx.offer:null,mb=ctx&&ctx.bid!=null?ctx.bid:null,VOL=300;
+  const sp=(by.sup||[])[0],dm=(by.dem||[])[0];
+  if(sp&&dm){
+    if(!sig(sp[1])&&!sig(dm[1])||(sp[1]*dm[1]<0&&Math.abs(sp[1]+dm[1])<0.3*Math.max(Math.abs(sp[1]),Math.abs(dm[1]))))out.push(V.same);
+    else{if(sig(sp[1]))out.push((mo!=null&&Math.abs(mo)>=VOL&&Math.sign(mo)===Math.sign(sp[1])?V.sup_vol:V.sup_px)[up(sp)]);
+         if(sig(dm[1]))out.push((mb!=null&&Math.abs(mb)>=VOL&&Math.sign(mb)===-Math.sign(dm[1])?V.dem_vol:V.dem_px)[up(dm)])}}
+  (by.mkt||[]).forEach(p=>{if(sig(p[1]))out.push(V.mkt[up(p)])});
+  (by.oth||[]).forEach(p=>{if(sig(p[1]))out.push(V.oth[up(p)])});
+  (by.src||[]).filter(p=>sig(p[1])).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,2).forEach(p=>out.push(fill(V.src[up(p)],{s:noun(p[0])})));
+  (by.load||[]).forEach(p=>{if(sig(p[1]))out.push(V.load[up(p)])});
+  (by.wind||[]).forEach(p=>{if(sig(p[1]))out.push(V.wind[up(p)])});
+  const md=(by.mod||[])[0];
+  if(md&&sig(md[1])&&Math.sign(md[1])===Math.sign(err)){if(!out.length||out[0]===V.same)return V.modonly[up(md)];out.push(V.mod[up(md)])}
+  if(!out.length)return R&&sig(R[1])?V[R[3]][up(R)]:x.nolead;
+  if(out.length===1)return out[0];
+  return out.slice(0,-1).map((w,i)=>i?low(w):w).join(V.join)+V.and+low(out[out.length-1])}
+function lead(P,err){if(!P)return null;const N=P.filter(p=>!p[2]),R=P.find(p=>p[2]);if(!N.length)return null;
+  const b=N.reduce((a,c)=>Math.abs(c[1])>Math.abs(a[1])?c:a);
+  return Math.abs(b[1])>=0.5*Math.abs(err)&&Math.abs(b[1])<=1.5*Math.abs(err)&&Math.abs(b[1])>(R?Math.abs(R[1]):0)&&Math.sign(b[1])===Math.sign(err)?b:null}
+function prevStage(r,k){const s=r.why_stages||{};return k==="c"?(s.b?"b":s.a?"a":null):k==="b"?(s.a?"a":null):null}
+function badge(r,k){const x=t(),S=r.why_stages[k];return '<span class="sb '+SBC[k]+'">'+x.st[k]+'</span> <span class="l2">'+x.upd+' '+(S.at_est?"≈":"")+fT(S.at)+'</span>'}
+const avgMwh=(r,k)=>{const S=(r.why_stages||{})[k]||{},m=a=>a?a.filter(v=>v!=null).reduce((x,y)=>x+y,0)/Math.max(1,a.filter(v=>v!=null).length):null;return {offer:m(S.mwh_offer),bid:m(S.mwh_bid)}};
+function avgParts(r,k){const acc={},ord=[];for(let i=0;i<24;i++){(parts(r,k,i,true)||[]).forEach(([n,v,res,key])=>{if(!acc[n]){acc[n]=[0,0,res,key];ord.push(n)}acc[n][0]+=v;acc[n][1]++})}
+  return ord.map(n=>[n,acc[n][0]/acc[n][1],acc[n][2],acc[n][3]])}
+
+function axs(r){
+  const x=t(),el=$("axs"),m=z=>z.wape!=null?z.wape:(z.mae!=null&&z.actual?100*z.mae/Math.max(1,avg(z.actual.map(Math.abs))):null);
+  if(!r.actual){el.innerHTML=x.axs_t+': <b>—</b><span class="n">'+x.axs_live+'</span>';return}
+  const v=m(r),all=DAYS.map(m).filter(z=>z!=null);if(v==null||!all.length){el.innerHTML="";return}
+  const sc=Math.round(100*all.filter(z=>z>v).length/all.length),i=Math.min(4,Math.floor(sc/20));
+  el.innerHTML=x.axs_t+': <b class="'+(i>=3?"good":i<=1?"bad":"")+'">'+sc+'</b> – '+x.axs_l[i]+'<span class="n">'+fill(x.axs_n,{n:n0(all.length)})+'</span>';
+}
+function dcards(r){
+  const x=t(),k=rate(r),el=$("dcards");if(!k){el.innerHTML="";return}
+  let q=r.qty,q7=false;
+  if(!q){const d7=new Date(Date.parse(r.date+"T00:00:00Z")-7*864e5).toISOString().slice(0,10),z=DAYS.find(y=>y.date===d7);if(z&&z.qty){q=z.qty;q7=true}}
+  const am=a=>a?avg(a)/k:null,wm=a=>{if(!a||!q)return null;let n=0,dn=0;for(let h=0;h<24;h++){n+=a[h]*q[h];dn+=q[h]}return dn>0?n/dn/k:null};
+  const fa=am(r.fc),fw=wm(r.fc),aa=r.actual?am(r.actual):null,aw=r.actual?wm(r.actual):null;
+  const da=fa!=null&&aa!=null?fa-aa:null,dw=fw!=null&&aw!=null?fw-aw:null;
+  const v=z=>z==null?"—":nC(z)+" "+U(),sv=z=>z==null?"—":(z>0?"+":"")+nC(z)+" "+U();
+  const c=(l,val,d,cls)=>'<div class="kpi"><div class="l">'+l+'</div><div class="v '+(cls||"")+'">'+val+'</div><div class="d">'+d+'</div></div>';
+  const dq=q7?x.dc_dq7:x.dc_dq,ok=!!r.actual;
+  const mae=ok?r.mae/k:null,mae1=ok?r.mae_d1/k:null,wp=ok&&r.wape!=null?r.wape:null;
+  el.innerHTML=c(x.dc_fa,v(fa),x.dc_d24)+c(x.dc_fw,v(fw),dq)+c(x.dc_aa,v(aa),x.dc_d24)+c(x.dc_aw,v(aw),x.dc_dq)+c(x.dc_da,sv(da),x.dc_dd)+c(x.dc_dw,sv(dw),x.dc_dd)+
+    c(x.dc_mae,v(mae),fill(x.dc_dmae,{d1:v(mae1)}),mae!=null?(mae<mae1?"good":"bad"):"")+
+    c(x.dc_wape,wp==null?"—":n1(wp)+"%",wp==null?x.dc_dq:fill(x.dc_dwape,{d1:n1(r.wape_d1)}),wp!=null?(wp<r.wape_d1?"good":"bad"):"");
+}
+function drawDay(){
+  const x=t(),r=findDay($("day").value);if(!r)return;const isLive=!r.actual;
+  const hrs=[...Array(24).keys()].map(h=>String(h).padStart(2,"0")+":00");
+  if(cH)cH.destroy();
+  const k=rate(r)||1,cvt=a=>a.map(v=>v==null?null:v/k),Ud=rate(r)?U():"TL/MWh";
+  cH=new Chart($("cDay"),{type:"line",data:{labels:hrs,datasets:[
+    ...(isLive?[]:[{label:x.s_act,data:cvt(r.actual),borderColor:C.act,backgroundColor:C.act,pointRadius:0,borderWidth:2}]),
+    {label:x.s_fc,data:cvt(r.fc),borderColor:C.fc,backgroundColor:C.fc,pointRadius:isLive?2:0,borderWidth:2},
+    {label:x.s_d1,data:cvt(r.naive_d1),borderColor:C.d1,backgroundColor:C.d1,pointRadius:0,borderWidth:1.2,borderDash:[4,3]},
+    ...(r.band?[{label:x.s_hi,data:cvt(r.band.hi),borderColor:"rgba(56,189,248,.45)",backgroundColor:"rgba(56,189,248,.10)",pointRadius:0,borderWidth:1,fill:"+1"},
+      {label:x.s_lo,data:cvt(r.band.lo),borderColor:"rgba(56,189,248,.45)",backgroundColor:"rgba(56,189,248,.10)",pointRadius:0,borderWidth:1,fill:false}]:[])]},options:base(Ud)});
+  dcards(r);axs(r);
+  if(isLive){if(cW){cW.destroy();cW=null}$("cWhy").parentElement.hidden=true;$("why").innerHTML='<p>'+x.livewhy+'</p><p class="note">'+x.livedisc+'</p>'}else why(r,hrs);
+  const at=new Date(r.captured_at).toLocaleString(loc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  $("t-whynote").textContent=isLive?"":(rate(r)?uu(x.whynote):x.whynote);
+  const made=r.made_at?new Date(r.made_at).toLocaleString(loc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+  $("t-daynote").textContent=(isLive?fill(x.livenote,{at:made,cap:at})+(r.late_capture?x.late+".":""):fill(x.daynote,{at:at,late:r.late_capture?x.late:""}))+(r.band&&D.summary.band?fill(x.bandnote2,{n:n0(D.summary.band.days),c:n1(D.summary.band.cover)}):"")+(CUR!=="try"?" "+(r.fx?fill(x.fxnote,{u:CUR.toUpperCase(),k:n2(r.fx[CUR])}):x.fxmissing):"");
+  const thr=(D.summary.mo||{}).steep_from,sl=r.mo_slope||null;
+  const H=isLive?[x.h[0],x.h[1]]:x.h;let h='<caption><span>'+dlab(r.date)+(isLive?' · '+x.live_cap:'')+'</span>'+(!isLive&&r.why_stage?'<span class="capr">'+badge(r,r.why_stage)+'</span>':'')+'</caption><thead><tr>'+H.map((c,i)=>'<th>'+c+(i>0?" ("+Ud+")":"")+'</th>').join("")+'<th>'+x.h_yk+'</th>'+(isLive?'':'<th style="text-align:left">'+x.h_why+' ('+Ud+')</th>')+'</tr></thead><tbody>';
+  const K=r.why_stage,sg=v=>(v>0?"+":v<0?"−":"")+nP(Math.abs(v),r),sm=v=>(v>0?"+":v<0?"−":"")+n0(Math.abs(v));
+  const ptxt=(P,b)=>P.map(([n,v])=>(b&&n===b[0]?'<b>':'')+n+' '+sg(v)+(b&&n===b[0]?'</b>':'')).join(' · ')+' '+Ud;
+  const whyTxt=i=>{if(!K)return '<span class="dim">—</span>';
+    const err=r.fc[i]-r.actual[i],P=parts(r,K,i),S=r.why_stages[K];let o='';
+    if(Math.abs(err)<r.mae*0.25)return o+'<span class="dim">'+x.w_small+'</span>';
+    const b=lead(P,err);o+='<b>'+verdict(P,err,{offer:S.mwh_offer?S.mwh_offer[i]:null,bid:S.mwh_bid?S.mwh_bid[i]:null})+'</b>';let e='<span class="l2">'+ptxt(P,null)+'</span>';
+    if(K==="a"&&atH(S.method,i)==="curve"&&S.mwh_offer)e+='<br><span class="l2">'+fill(x.mwh_a,{s:sm(S.mwh_offer[i]),b:sm(S.mwh_bid[i])})+(S.mwh_matched&&S.mwh_matched[i]?fill(x.mwh_m,{m:sm(S.mwh_matched[i])}):"")+'</span>';
+    if(K==="b"&&S.dq_mwh){const q=Object.keys(S.dq_mwh).map(z=>[z,S.dq_mwh[z][i]]).filter(p=>p[1]).sort((a,c)=>Math.abs(c[1])-Math.abs(a[1])).slice(0,3);
+      if(q.length)e+='<br><span class="l2">'+fill(x.mwh_b,{l:q.map(([z,v])=>(x.src[z]||z)+' '+sm(v)+' MWh').join(', ')})+'</span>'}
+    const pk=prevStage(r,K);if(pk){const a0=lead(parts(r,pk,i),err);if((a0&&a0[0])!==(b&&b[0])){const f=p=>p?p[0]+' '+sg(p[1])+' '+Ud:x.nolead;
+      e+='<br><span class="l2">'+fill(x.prev,{st:x.st[pk],a:f(a0),b:f(b)})+'</span>'}}
+    return o+'<details class="ev"><summary>'+x.detail+'</summary>'+e+'</details>'};
+  const yk=r.yekdem||{},rh=yk.risk_hours||[],ah0=yk.actual_hours||[];let nsteep=0;
+  for(let i=0;i<24;i++){const e=isLive?0:r.fc[i]-r.actual[i];const sv=sl?sl[i]:null;const steep=sv!=null&&thr!=null&&sv>=thr;if(steep)nsteep++;
+    const fl=rh.includes(i),oc=ah0.includes(i);const ykc=fl&&oc?'<span class="tag hit">'+x.yk_hit+'</span>':fl?'<span class="tag">'+x.yk_risk+'</span>':oc?'<span class="tag hit">'+x.yk_miss+'</span>':'<span class="dim">'+x.yk_none+'</span>';
+    if(isLive){h+='<tr'+(fl?' style="box-shadow:inset 3px 0 var(--accent)"':'')+'><td>'+hrs[i]+'</td><td>'+nP(r.fc[i],r)+'</td><td style="font-family:var(--font);white-space:nowrap">'+(fl?'<span class="tag">'+x.yk_risk+'</span>':'<span class="dim">—</span>')+'</td></tr>';continue}
+    h+='<tr'+(fl?' style="box-shadow:inset 3px 0 var(--accent)"':'')+'><td>'+hrs[i]+'</td><td>'+nP(r.fc[i],r)+'</td><td>'+nP(r.actual[i],r)+'</td><td class="'+(Math.abs(e)>r.mae*1.5?"bad":"")+'">'+(e>0?"+":"")+nP(e,r)+'</td><td style="font-family:var(--font);white-space:nowrap">'+ykc+'</td><td class="wy">'+whyTxt(i)+'</td></tr>'}
+  const wavg=K?'<b>'+verdict(avgParts(r,K),r.bias,avgMwh(r,K))+'</b><details class="ev"><summary>'+x.detail+'</summary><span class="l2">'+ptxt(avgParts(r,K),null)+'</span></details>':'<span class="dim">—</span>';
+  if(isLive)h+='<tr class="avg"><td>'+x.avg+'</td><td>'+nP(avg(r.fc),r)+'</td><td style="font-family:var(--font)">'+n0(rh.length)+'</td></tr>';
+  else h+='<tr class="avg"><td>'+x.avg+'</td><td>'+nP(avg(r.fc),r)+'</td><td>'+nP(avg(r.actual),r)+'</td><td>'+(r.bias>0?"+":"")+nP(r.bias,r)+'</td><td style="font-family:var(--font)">'+n0(rh.length)+' / '+n0(ah0.length)+'</td><td class="wy">'+wavg+'</td></tr>';
+  const st=$("stag");if(!sl){st.className="tag off";st.textContent=x.stag_na}else if(nsteep){st.className="tag hit";st.textContent=fill(x.stag,{n:nsteep})}else{st.className="tag off";st.textContent=x.stag_off}
+  $("hours").innerHTML=h+'</tbody>';
+  const ah=yk.actual_hours||[],el=$("ytag");
+  if(isLive){if(rh.length){el.className="tag";el.textContent=fill(x.ytag_risk,{n:rh.length})}else{el.className="tag off";el.textContent=x.ytag_off}}
+  else if(rh.length&&ah.length){el.className="tag hit";el.textContent=fill(x.ytag_hit,{n:rh.length,m:ah.length})}
+  else if(rh.length){el.className="tag";el.textContent=fill(x.ytag_risk,{n:rh.length})}
+  else if(ah.length){el.className="tag hit";el.textContent=fill(x.ytag_miss,{m:ah.length})}
+  else{el.className="tag off";el.textContent=x.ytag_off}
+}
+
+const pct=v=>v==null?"—":n0(100*v);
+function score(){
+  const x=t(),S=SUM()||{};if(!S.bands)return;
+  $("t-devnote").textContent=uu(fill(x.devnote,{dr:n1(S.dev_ratio),mae:nC(S.mae),mp:nC(S.mean_price),dr1:n1(S.dev_ratio_d1)}));
+  $("t-bands").textContent=x.bands;$("t-bandnote").textContent=x.bandnote;$("t-ramps").textContent=x.ramps;$("t-rampnote").textContent=uu(x.rampnote);
+  const MIN=20,dim=n=>n<MIN?' class="dim"':'';
+  let h='<thead><tr>'+x.bh.map(c=>'<th>'+uu(c)+'</th>').join("")+'</tr></thead><tbody>';
+  S.bands.forEach(b=>{const d=dim(b.hours);h+='<tr><td'+d+'>'+nC(b.lo)+' – '+nC(b.hi)+'</td><td'+d+'>'+n0(b.hours)+'</td><td'+d+'>'+nC(b.mae)+'</td><td'+d+'>'+nC(b.mae_d1)+'</td><td'+d+'>'+(b.bias>0?"+":"")+nC(b.bias)+'</td><td'+d+'>'+pct(b.bsr)+'</td><td'+d+'>'+pct(b.wsr)+'</td></tr>'});
+  h+='<tr class="avg"><td>'+nC(S.bands[0].lo)+' – '+nC(S.bands[S.bands.length-1].hi)+'</td><td>'+n0(S.days*24)+'</td><td>'+nC(S.mae)+'</td><td>'+nC(S.mae_d1)+'</td><td></td><td>'+pct(S.bsr)+'</td><td>'+pct(S.wsr)+'</td></tr>';
+  $("bands").innerHTML=h+'</tbody>';
+  const R=S.ramps;let g='<thead><tr>'+x.rh.map(c=>'<th>'+uu(c)+'</th>').join("")+'</tr></thead><tbody>';
+  [["up",R.up,R.up_from],["down",R.down,R.down_from],["flat",R.flat,null],["fc_up",R.fc_up,R.fc_up_from],["fc_down",R.fc_down,R.fc_down_from]].forEach(([k,c,v])=>{if(!c||!c.hours)return;
+    g+='<tr><td>'+uu(fill(x.rl[k],{v:nC(v)}))+'</td><td>'+n0(c.hours)+'</td><td>'+nC(c.mae)+'</td><td>'+pct(c.bsr)+'</td><td>'+pct(c.wsr)+'</td><td>'+(c.slope_act>0?"+":"")+nC(c.slope_act)+'</td><td>'+(c.slope_fc>0?"+":"")+nC(c.slope_fc)+'</td><td>'+(k==="flat"?"—":n2(c.slope_ratio))+'</td></tr>'});
+  $("ramps").innerHTML=g+'</tbody>';
+  const Y=S.yekdem||{},T0=D.summary;
+  $("t-defs").textContent=uu(x.defs)+" "+fill(x.ynote,{f:n0(Y.days_flagged),d:n0(S.days),h:n0(Y.days_hit),miss:n0(Y.days_missed)});
+  const MO=T0.mo||{};$("t-snote").textContent=MO.steep_from!=null?fill(x.snote,{thr:n0(MO.steep_from),a:n0(MO.steep_dptf),b:n0(MO.flat_dptf)}):"";
+}
+
+function csv(){
+  const cols=["date","hour","forecast_tl_mwh","actual_tl_mwh","miss_tl_mwh","naive_d1_tl_mwh","naive_d7_tl_mwh","netload_fc_gw","netload_act_gw","late_capture","usdtry","eurtry","yekdem_risk","yekdem_actual","model_version"];
+  const out=[cols.join(",")];
+  const LVr=liveRow(),all=LVr?DAYS.concat([LVr]):DAYS;
+  all.forEach(r=>{const rh=(r.yekdem||{}).risk_hours||[],ah=(r.yekdem||{}).actual_hours||[],live=!r.actual;
+    for(let h=0;h<24;h++)out.push([r.date,h,r.fc[h],live?"":r.actual[h],live?"":(r.fc[h]-r.actual[h]).toFixed(1),r.naive_d1[h],r.naive_d7[h],r.netload_fc[h],r.netload_act?r.netload_act[h]:"",r.late_capture?1:0,r.fx?r.fx.usd:"",r.fx?r.fx.eur:"",rh.includes(h)?1:0,live?"":(ah.includes(h)?1:0),D.version].join(","))});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+out.join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="daily-price-forecast-"+all[all.length-1].date+".csv";document.body.appendChild(a);a.click();a.remove();
+}
+
+function why(r,hrs){
+  const x=t(),w=r.why,K=r.why_stage;if(cW){cW.destroy();cW=null}
+  const Uw=rate(r)?U():"TL/MWh",cu=str=>rate(r)?uu(str):str,f=v=>nP(v,r),sg=v=>(v>0?"+":v<0?"−":"")+nP(Math.abs(v),r);
+  let s='<p>'+cu(fill(x.w_miss,{mae:f(r.mae),bias:f(Math.abs(r.bias)),dir:r.bias>0?x.w_high:x.w_low}))+'</p>';
+  const ks=["a","b","c"].filter(k=>(r.why_stages||{})[k]);
+  if(ks.length){s+='<p>'+x.stavg+'</p><ul class="st">'+ks.map(k=>'<li>'+badge(r,k)+'<br><b>'+verdict(avgParts(r,k),r.bias,avgMwh(r,k))+'</b><br><span class="l2">'+avgParts(r,k).map(([n,v])=>n+' '+sg(v)).join(' · ')+' '+Uw+'</span></li>').join("")+'</ul>'}
+  if(!w)s+='<p class="note">'+x.nowhy+'</p>';
+  else{const ma=a=>avg(a.map(Math.abs));
+    s+='<p>'+cu(fill(x.w_parts,{ld:f(ma(w.c_load)),wd:f(ma(w.c_wind)),perf:f(w.mae_perfect_inputs)}))+'</p>';
+    s+='<p><b>'+x.w_hit+'</b></p><ul>';
+    const fs=w.flat_shift||{},LIM=3;
+    [["netload",x.w_shift_nl,x.what_nl]].forEach(([k,tx,what])=>{const g=fs[k];if(!g)return;
+      if(Math.abs(g.delta_gw)<=LIM&&g.mae_after<r.mae*0.9)s+='<li>'+cu(fill(tx,{gw:n2(Math.abs(g.delta_gw)),dir:g.delta_gw>0?x.up:x.down,after:f(g.mae_after)}))+'</li>';
+      else s+='<li>'+fill(x.w_noshift,{what:what,lim:n0(LIM)})+'</li>';});
+    s+='<li>'+x.w_overfit+'</li></ul>'}
+  $("why").innerHTML=s;
+  if(!K){$("cWhy").parentElement.hidden=true;return}
+  $("cWhy").parentElement.hidden=false;
+  const kk=rate(r)||1,ser={},ord=[];
+  for(let i=0;i<24;i++)(parts(r,K,i,true)||[]).forEach(([n,v,res])=>{if(!ser[n]){ser[n]={d:Array(24).fill(null),res:res};ord.push(n)}ser[n].d[i]=v/kk});
+  const PAL=[C.nl,C.fc,C.gas,"#34D399","#A78BFA","#F97316","#94A3B8","#F472B6"];let pi=0;
+  cW=new Chart($("cWhy"),{type:"bar",data:{labels:hrs,datasets:ord.map(n=>({label:n,data:ser[n].d,backgroundColor:ser[n].res?C.left:PAL[pi++%PAL.length],stack:"s"}))},
+    options:Object.assign(base(Uw),{scales:Object.assign(base(Uw).scales,{x:{stacked:true,ticks:{color:C.tick,maxRotation:0,autoSkip:true},grid:{color:C.grid}},y:{stacked:true,title:{display:true,text:Uw,color:C.tick},ticks:{color:C.tick,callback:v=>Uw==="TL/MWh"?n0(v):n1(v)},grid:{color:C.grid}}})})});
+}
+
+function method(){
+  const x=t(),c=D.latest_coef||{};
+  const parts=Object.keys(x.coef).filter(k=>c[k]!=null).map(k=>fill(x.coef[k],{v:k==="p_d1"||k==="p_d7"?n2(c[k]):n0(c[k])}));
+  const MO=D.summary.mo||{};
+  const moTxt=MO.mae_mo!=null?fill(x.m_mo,{mo:n0(MO.mae_mo),d7:n0(MO.mae_d7_same_days)}):"";
+  $("method").innerHTML=x.m.map(p=>'<p>'+fill(p,{n:n0(D.method.train_days),n2:n0(D.summary.days),late:n0(D.summary.late_capture_days),coef:parts.join(" · "),mo:moTxt})+'</p>').join("");
+}
+
+function texts(){
+  const x=t();document.documentElement.lang=L;document.title=x.title;
+  ["title","sub","range","from","to","day","pick","why","hours","method","disc","score","bands","ramps","bandnote","rampnote","dlnote"].forEach(k=>{const e=$("t-"+k);if(e)e.textContent=x[k]});
+  $("all").textContent=x.all;$("dl").textContent=x.dl;$("t-daynote").textContent="";$("t-yknote").textContent=x.yknote;$("t-whycol").textContent=x.whycol;
+  $("t-tlonly").hidden=true;$("t-dailynote").textContent=x.dailynote;$("t-daynote").textContent=x.daynote;$("t-whynote").textContent=x.whynote;
+  const cur=$("day").value;
+  const LV=liveRow();
+  $("day").innerHTML=(LV?'<option value="live">'+fill(x.live_opt,{d:dlab(LV.date)})+'</option>':'')+DAYS.slice().reverse().map(r=>'<option value="'+r.date+'">'+dlab(r.date)+' · '+nP(r.mae,r)+' '+(rate(r)?U():"TL/MWh")+(r.late_capture?' · ⚠':'')+'</option>').join("");
+  if(cur)$("day").value=cur;
+}
+
+function render(){const rows=inRange();kpis(rows);drawDaily(rows);score();drawDay();method()}
+
+function init(dpf){
+  D=dpf;DAYS=(dpf.days||[]).filter(r=>r.actual&&r.mae!=null);
+  if(!DAYS.length){$("app").hidden=false;texts();$("kpis").innerHTML='<div class="kpi"><div class="l">'+t().empty+'</div></div>';return}
+  const f=DAYS[0].date,l=DAYS[DAYS.length-1].date;
+  ["from","to"].forEach(id=>{$(id).min=f;$(id).max=l});
+  $("from").value=f;$("to").value=l;
+  $("app").hidden=false;texts();$("day").value=liveRow()?"live":l;render();
+  $("from").onchange=$("to").onchange=render;
+  $("all").onclick=()=>{$("from").value=f;$("to").value=l;render()};
+  $("day").onchange=drawDay;$("dl").onclick=csv;
+  const hasFx=DAYS.some(r=>r.fx&&r.fx.usd&&r.fx.eur);
+  if(hasFx){$("cur").hidden=false;[...document.querySelectorAll("#cur button")].forEach(b=>{b.setAttribute("aria-pressed",b.dataset.cur===CUR);
+    b.onclick=()=>{CUR=b.dataset.cur;try{localStorage.setItem("pa-dpf-cur",CUR)}catch(e){}[...document.querySelectorAll("#cur button")].forEach(z=>z.setAttribute("aria-pressed",z.dataset.cur===CUR));texts();render()}})}
+  else CUR="try";
+}
+
+window.addEventListener("storage",e=>{if(e.key==="pa-lang"&&D){L=siteLang();texts();render()}});
+loadData().then(init).catch(e=>locked(e.message));
+})();
+</script>
+</body>
+</html>

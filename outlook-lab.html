@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en" data-noi18n>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forecast vs actual</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+ --bg:#0E1520;--card:#16202E;--surface-2:#1D2A3B;--line:#26364B;--fg:#E6EDF5;--muted:#8A9BB0;--accent:#FBBF24;--navy:#38BDF8;--good:#34D399;--bad:#F43F5E;--band:rgba(56,189,248,.14);--input:#1D2A3B;
+ --font:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;--display:Archivo,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:clip}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;padding:24px clamp(16px,3vw,48px) 60px;-webkit-font-smoothing:antialiased}
+h1{font-family:var(--display);font-size:28px;margin:0;font-weight:800;letter-spacing:-.02em}
+h2{font-family:var(--display);font-size:15px;margin:0 0 10px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin:0 0 16px}
+.sub{color:var(--muted);font-size:14px;max-width:90ch}
+.wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px}
+@media (max-width:980px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.rail{display:flex;flex-direction:column;gap:16px}
+.row{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center;margin-bottom:8px}
+.row label{font-size:13.5px;color:var(--fg)}
+.row small{display:block;color:var(--muted);font-size:11.5px}
+.row label[data-tip]{position:relative;cursor:help;text-decoration:underline dotted var(--muted);text-underline-offset:3px}
+.row label[data-tip]:hover::after,.row label[data-tip]:focus::after{content:attr(data-tip);position:absolute;left:0;top:100%;margin-top:6px;z-index:50;width:min(280px,80vw);padding:8px 10px;background:var(--surface-2);border:1px solid var(--navy);border-radius:6px;color:var(--fg);font-size:12.5px;line-height:1.4;white-space:normal;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+input[type=number],select{width:100%;font:500 14px var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:var(--fg)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--navy);outline-offset:1px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.adv{margin:4px 0 12px;border-top:1px solid var(--line);padding-top:8px}
+.adv summary{cursor:pointer;font-size:13px;color:var(--muted);margin-bottom:8px}
+.adv[open] summary{color:var(--fg)}
+button{font:600 13px var(--font);padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer}
+button.primary{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
+.kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font:500 22px/1.1 var(--mono);margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12px;color:var(--muted);margin-top:2px}
+.slc{margin:6px 0 10px}.slr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}.slr b{color:var(--fg)}
+.dual{position:relative;height:30px;margin:4px 9px}.dual .trk{position:absolute;left:0;right:0;top:13px;height:4px;border-radius:2px;background:var(--line)}.dual .fill{position:absolute;top:0;height:4px;border-radius:2px;background:var(--navy)}
+.dual input{position:absolute;left:-9px;top:0;width:calc(100% + 18px);height:30px;margin:0;padding:0;border:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input::-webkit-slider-runnable-track{background:none;border:0}.dual input::-moz-range-track{background:none;border:0}
+.dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--navy);border:2px solid var(--fg);cursor:grab}
+.dual input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:var(--navy);border:2px solid var(--fg);cursor:grab}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.chips button{font-weight:500;font-size:12px;padding:4px 10px;border-radius:999px;background:transparent;color:var(--muted)}
+.chips button[aria-pressed="true"]{border-color:var(--navy);color:var(--fg);background:var(--surface-2)}.chips .sep{flex-basis:100%;height:0}
+.chartbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:16px}
+canvas{max-width:100%}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.tabs .xl{margin-left:auto;border-color:var(--good);color:var(--good)}
+@media (max-width:480px){.tabs .xl{margin-left:0;width:100%}}
+.tabs button[aria-selected=true]{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+.tbl.tall{max-height:560px;overflow-y:auto}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--surface-2);color:var(--fg);font-weight:600;text-align:right;padding:8px 10px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:6px 10px;border-top:1px solid var(--line);text-align:right;font-family:var(--mono)}
+td.why{font-family:var(--font);text-align:left;white-space:normal;min-width:280px;max-width:520px;font-size:12.5px;line-height:1.4;color:var(--fg)}td.why a{color:var(--navy)}
+td.w{font-weight:500;background:var(--band)}
+tr.year td{font-weight:500}
+tr.qtr td{font-weight:500;background:rgba(255,255,255,.04)}tr.year td{background:rgba(255,255,255,.08);border-bottom:1px solid var(--line)}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.pill.calm{background:rgba(52,211,153,.15);color:var(--good)}.pill.stormy{background:rgba(244,63,94,.15);color:var(--bad)}
+.nhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.nhead h2{margin:0}.nhead select{width:auto}
+.news.off{display:none}
+.news{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.news .nrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.news label{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:center}
+.news .m{display:flex;align-items:center;gap:3px;font-family:var(--mono);color:var(--muted);font-size:12px}
+.news .m input{width:52px;padding:3px 4px;font-size:12px}
+.news .m em{font-style:normal;margin-right:4px}
+.diff{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:8px}
+.disc{font-size:12px;color:var(--muted);margin:18px 0 0;max-width:120ch}
+.lang{display:none}
+@media (max-width:600px){ /* phone (Ali, 13 Nov 2026: "telefonda okumak zor") */
+ body{padding:16px 12px 48px;font-size:14px}h1{font-size:24px}.sub{font-size:13px}
+ .panel{padding:12px}.row{grid-template-columns:1fr 124px}
+ .kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:8px 10px}.kpi .v{font-size:18px}.kpi .l{font-size:11px}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.tabs button,.tabs select{flex:0 0 auto}
+ table{font-size:12px}th,td{padding:6px 7px;white-space:nowrap}
+ .tbl th:first-child,.tbl td:first-child{position:sticky;left:0;z-index:1;background:var(--card);font-family:var(--font);text-align:left}
+ .tbl.tall{max-height:none}.chartbox{padding:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.cfxg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.cfxg>.panel{min-width:0;overflow:hidden}.cfx .tbl{overflow:hidden;max-width:100%}.cfx table{width:100%;table-layout:fixed}.cfx th,.cfx td{white-space:normal;word-break:normal;overflow-wrap:break-word;padding:5px 6px;font-size:12.5px}.cfx td:first-child,.cfx td:nth-child(4){white-space:nowrap}.cfx th:first-child{width:72px}@media (max-width:600px){.cfx th:first-child{width:58px}}.cfx th{font-size:11.5px;line-height:1.25}@media (max-width:600px){.cfx th,.cfx td{font-size:10.5px;padding:4px 3px}}.cfx canvas{max-width:100%}@media (max-width:1100px){.cfxg{grid-template-columns:1fr}}
+.cfx .kpis{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:10px}.cfx .kpi .v{font-size:18px}
+td.yes{color:var(--bad);font-weight:600}td.no{color:var(--good)}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script data-goatcounter="https://poweranalytics.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="top">
+  <div><h1>Forecast vs actual</h1><div class="sub" id="subtitle"></div></div>
+  <div class="lang"><button id="langTR" aria-pressed="true">TR</button><button id="langEN">EN</button></div>
+</div>
+<div class="wrap">
+ <aside class="rail">
+  <div class="panel">
+   <h2 data-i="inputs">Girdiler</h2>
+   <div class="row"><label data-i="asof">Çalıştırma tarihi <small>model verisinin kesim ayı</small></label><select id="asof"></select></div>
+   <div class="row"><label data-i="cur">Para birimi <small>gösterim</small></label><select id="cur"><option value="usd">$/MWh</option><option value="try">TL/MWh</option><option value="eur">€/MWh</option></select></div>
+   <div class="row"><label data-i="tariff">BOTAŞ santral gaz tarifesi <small>TL/1000 Sm³</small></label><input type="number" id="tariff" step="100"></div>
+   <div class="row"><label data-i="fx0">Kur (çalıştırma ayı) <small>USD/TRY</small></label><input type="number" id="fx0" step="0.1"></div>
+   <div class="row"><label data-i="fxg">Aylık kur artışı <small>%/ay</small></label><input type="number" id="fxg" step="0.1"></div>
+   <div class="row"><label data-i="hyd">Hidroloji senaryosu <small>Mar–Haz k çarpanı</small></label><select id="hyd"><option value="0.85" data-i="wet">Sulu (−%15)</option><option value="1" selected data-i="normal">Normal</option><option value="1.15" data-i="dry">Kurak (+%15)</option></select></div>
+   <div class="row"><label id="capL">Tavan senaryosu <small>PTF azami fiyat, TL/MWh</small></label><select id="capSc"><option value="none">Yok (motor)</option><option value="4500">4.500 sabit</option><option value="5500">5.500 Nis-27</option></select></div>
+   <details class="adv"><summary data-i="adv">Gelişmiş ayarlar</summary>
+   <div class="row"><label data-i="kLR">PTF/G uzun dönem oranı <small>son 24 ay ortalaması</small></label><input type="number" id="kLR" step="0.01"></div>
+   <div class="row"><label data-i="rk">Oranın geri dönüş hızı φ <small>aylık, 0–1</small></label><input type="number" id="rk" step="0.01" min="0.3" max="0.95"></div>
+   </details>
+   <div class="btns"><button class="primary" id="run" data-i="run">Hesapla</button><button id="reset" data-i="reset">Varsayılanlara dön</button></div>
+     </div>
+  <div class="panel" id="newsPanel"><div class="nhead"><h2 data-i="newsH">Haber katmanı</h2><select id="newsOn" aria-label="News layer"><option value="0" data-i="off">Kapalı</option><option value="1" data-i="on">Açık</option></select></div><div class="note" data-i="newsNote" style="margin:0 0 8px"></div><div class="note" id="newsState" style="margin:0 0 8px;color:var(--fg)"></div><div class="news" id="newsList"></div></div>
+ </aside>
+ <main style="min-width:0">
+  <div class="kpis">
+   <div class="kpi"><div class="l" data-i="k1">Gelecek ay beklenen</div><div class="v" id="k1v"></div><div class="d" id="k1d"></div></div>
+   <div class="kpi"><div class="l" data-i="k2">12 ay ortalaması</div><div class="v" id="k2v"></div><div class="d" id="k2d"></div></div>
+   <div class="kpi"><div class="l" id="k3l">Cal-27 beklenen</div><div class="v" id="k3v"></div><div class="d" id="k3d"></div></div>
+   <div class="kpi"><div class="l" data-i="k4">Rejim bugün</div><div class="v" id="k4v"></div><div class="d" id="k4d"></div></div>
+  </div>
+  <div class="chartbox"><div class="nhead" style="flex-wrap:wrap;gap:8px;margin:0 0 6px"><span class="note" id="ltLbl" style="margin:0;color:var(--fg)"></span><select id="lt" aria-label="Long-term scenarios" style="width:auto"><option value="0"></option><option value="1"></option></select></div><div class="note" id="ltNote" style="display:none;margin:0 0 8px;color:var(--accent);font-weight:600"></div><div class="note" id="chartread" style="margin:0 0 8px;color:var(--fg)"></div><canvas id="chart" height="150"></canvas><div class="note" id="chartnote"></div></div>
+  <div class="tabs"><button id="tabM" aria-selected="true" data-i="tabM">Aylık</button><button id="tabY" aria-selected="false" data-i="tabY">Çeyrek ve yıl</button><button id="tabS" aria-selected="false" data-i="tabS">Karne</button><button id="tabD" aria-selected="false" data-i="tabD">Günlük</button><button id="tabH" aria-selected="false" data-i="tabH">Saatlik</button><button id="tabX" aria-selected="false" data-i="tabX">Neyi değiştirir?</button><button id="tabR" aria-selected="false" data-i="tabR">Geriye dönük test</button><button id="tabK" aria-selected="false" data-i="tabK">Kur</button><button id="tabB" aria-selected="false" data-i="tabB">Parametreler</button><select id="mSel" aria-label="Month" style="width:auto;display:none"></select><button id="xlsx" class="xl" data-i="xlsx">Excel indir</button></div>
+  <div class="chartbox" id="shapeBox" style="display:none"><div class="nhead" style="flex-wrap:wrap"><h2 id="shapeTitle" style="margin:0"></h2></div>
+  <div class="slc" id="slc"><div class="slr"><span id="slLbl"></span><b id="slTxt"></b><span id="slSum"></span></div>
+   <div class="dual"><div class="trk"><div class="fill" id="slFill"></div></div><input type="range" id="slA" min="1" max="31" step="1" value="1" aria-label="first day"><input type="range" id="slB" min="1" max="31" step="1" value="7" aria-label="last day"></div>
+   <div class="chips" id="slChips"><span id="slDtL" style="font-size:12px;color:var(--muted);align-self:center"></span><button type="button" data-dt="0" aria-pressed="true"></button><button type="button" data-dt="1" aria-pressed="true"></button><button type="button" data-dt="2" aria-pressed="true"></button><button type="button" id="sl7" aria-pressed="false"></button><button type="button" id="slAll" aria-pressed="false"></button></div><div class="note" id="slXl" style="margin:6px 0 0"></div></div><div class="note" id="shapeTop" style="margin:0 0 8px;color:var(--fg)"></div><canvas id="shapeChart" height="120"></canvas><div class="note" id="shapeBottom"></div></div>
+  <div class="chartbox" id="sensBox" style="display:none"><h2 id="sensTitle" style="margin:0 0 6px"></h2><div class="note" id="sensTop" style="margin:0 0 8px;color:var(--fg)"></div><canvas id="sensChart" height="110"></canvas><div class="note" id="sensBottom"></div></div>
+  <div class="tbl"><table id="table"></table></div>
+  <div class="note" id="tablenote"></div>
+  <section id="capfx" class="cfx"><h2 id="cfxH" style="margin:18px 0 10px;color:var(--fg)">Tavan ve kur takibi</h2>
+   <div class="cfxg">
+    <div class="panel"><h2 id="capH">Tavan (azami fiyat)</h2><div class="kpis" id="capK"></div><div class="tbl"><table id="capT"></table></div><canvas id="capC" height="150"></canvas><div class="tbl" style="margin-top:10px"><table id="capHist"></table></div><div class="note" id="capN"></div></div>
+    <div class="panel"><h2 id="fxH">Kur beklentisi (USD/TRY)</h2><div class="kpis" id="fxK"></div><div class="btns" style="margin:0 0 10px"><button id="fxApply"></button></div><canvas id="fxC" height="150"></canvas><div class="tbl" style="margin-top:10px"><table id="fxT"></table></div><div class="note" id="fxN"></div></div>
+   </div></section>
+ </main>
+</div>
+<p class="disc" id="ver"></p>
+<p class="disc" id="disc"></p>
+<script>
+let P=null, REAL=null, SNAPS=[], IDX=null, NEWS=[], LATEST=null;
+const NEWS_EN = {"H1": "BOTAŞ April-27 hike lags FX / postponed", "H2": "Extra subsidy cut: gas hike outside April", "H3": "Russian contract renewed hub-indexed", "H4": "Loss of Iranian gas → costly spot LNG", "H5": "Hormuz agreement → tension eases", "H6": "LNG glut 2028–29: TL tariff frozen, $ cost erodes", "H7": "Price/cap freeze before an early election", "H8": "Wet spring 2027", "H9": "Dry spring 2027", "H10": "Akkuyu unit 1 online early 2027", "H11": "Akkuyu unit 1 delayed (mid-2027)", "H12": "Akkuyu unit 1 full year (2028+)", "H13": "Akkuyu unit 2 in 2029", "H14": "Summer 2027 heatwave", "H15": "Carbon (ETS) cost passes into prices"};
+const I = {
+ tr:{tabK:"Kur",tabB:"Parametreler",kH:["Yıl","Saat (h)","Ortalama kur USD/TRY","Aralık kuru USD/TRY","Yıllık değişim %","İçerik"],kEng:"motor ({n} ay)",kTail:"senaryo, test edilmedi ({n} ay)",kMix:"motor {n} ay + senaryo {k} ay",kNote:"Kur yolu: çalıştırma ayı kuru {fx} USD/TRY, aylık {g}% artış (soldaki girdiler). 2030 sonuna kadar uzatıldı; motorun 24 ayından sonrası test edilmemiş senaryodur. Kur, gaz maliyetini (TL tarife / kur) ve TL fiyatı belirler.",bH:["Başlık","Birim","{a} gerçekleşen","{b} gerçekleşen","Değişim %","{y0}","{y1}","{y2}","{y3}","Motorda"],bR:{dem:["Talep","TWh","yok — talep ayrı girdi değil; gerçekleşen değer lisanslı üretim toplamı (talep vekili)."],ror:["RoR","TWh","yok — akarsu ayrı girdi değil."],dam:["Dammed","TWh","hidroloji senaryosu çarpanı {h} (Mart–Haziran); barajın fiyata etkisi ayrıca PTF/gaz oranının geri dönüşünde."],wind:["Wind","TWh","yok — ayrı girdi değil."],sol:["Solar","TWh","yok — ayrı girdi değil; yalnız lisanslı güneş."],tar:["BOTAŞ santral gaz tarifesi","TL/1000 Sm³","var — tarife TL'de sabit tutulur."],cap:["Azami Fiyat","TL/MWh","var — seçili tavan senaryosu."],fx:["Kur","USD/TRY","var — çalıştırma ayı kuru, aylık {g}% artış."]},bNote:"Gerçekleşen sütunları EPİAŞ, BOTAŞ ve EPDK kamu verisinden (12 aylık toplam ya da ortalama). Yıl sütunları yalnız motorun kullandığı başlıklar için doldurulur; 24 aydan sonrası test edilmemiş senaryo (tarife TL'de sabit). Kaynak: outlook-drivers.json.",raH:["Vade","Karşılaştırma","Motor ort. mutlak sapma $/MWh","Geçen ayın fiyatı ort. mutlak sapma $/MWh","Motor daha yakın (ay oranı)","Bant kapsaması"],raT:"TÜM ÇALIŞTIRMALAR — her ay sonunda yalnız o güne kadarki veriyle yapılmış {r} dondurulmuş çalıştırma, gerçekleşmiş {n} ay-vade çifti",raR:["Çalıştırma","Tamamlanmış ay","Motor ort. mutlak sapma $/MWh","Geçen ayın fiyatı $/MWh sapma","Bant kapsaması"],raNone:"Henüz tamamlanmış ayı olan geçmiş çalıştırma yok.",inputs:"Girdiler",tariff:"BOTAŞ santral gaz tarifesi",fx0:"Kur (çalıştırma ayı)",fxg:"Aylık kur artışı",kLR:"PTF/G uzun dönem oranı",rk:"Oranın geri dönüş hızı φ",hyd:"Hidroloji senaryosu",newsOn:"Haber katmanı",run:"Hesapla",reset:"Varsayılanlara dön",newsH:"Haber katmanı",newsOffS:"Kapalı: {n} olay eğriye eklenmiyor. Eklemek için sağ üstten Açık yap.",newsOnS:"Açık: seçili olaylar Beklenen eğriye ekleniyor.",chartNews:"Haber katmanı: Açık",newsNote:"Yazarın belirlediği örnek senaryo ağırlıkları; tahmin değildir, yatırım tavsiyesi değildir. Her olay için olasılık (%) ve gerçekleşirse fiyat etkisi (%) değiştirilebilir.",newsPast:"Haber katmanı yalnız en son çalıştırmada kullanılabilir; geçmiş çalıştırmalara sonradan bilinen haber eklenmez.",k1:"Gelecek ay beklenen",k2:"12 ay ortalaması",k3:"Cal-{y} beklenen",k4:"Rejim",tabM:"Aylık",tabY:"Çeyrek ve yıl",tabS:"Karne",tabR:"Geriye dönük test",xlsx:"Excel indir",ltLbl:"Uzun vade senaryoları (2031'e kadar)",ltOff:"Kapalı",ltOn:"Açık · test edilmedi",ltNote:"{from} ve sonrası tahmin değil, senaryodur: 24 aydan uzun vade için geriye dönük test yok, bant yok. Yatırım veya ticaret tavsiyesi değildir; kişisel görüştür, işverenimin görüşü değildir.",ltA:"Senaryo A · tarife TL'de sabit",ltB:"Senaryo B · gaz dolar değerine döner",ltHead:"Uzun vade senaryoları · test edilmedi",ltDef:"Senaryo A: BOTAŞ tarifesi TL'de hiç zamlanmaz, kur aylık %{g} artmaya devam eder; gaz maliyeti dolarda düşer. Senaryo B: {from} ayından itibaren tarife {r} ayda kura yetişir, gaz maliyeti çalıştırma ayındaki dolar değerine ({g0} $/MWh) döner ve sonra dolarda sabit kalır. İkisi de motorun PTF/G oran yolunu ve mevsim şeklini kullanır. Olasılık değildir; gerçek yol ikisinin arasında da dışında da olabilir. Karne ve Geriye dönük test bu ayları saymaz.",ltThM:["Ay","Vade (ay)","Saat (h)","Kur USD/TRY","Senaryo A $/MWh","Senaryo B $/MWh","Test edildi"],ltThY:["Yıl","Saat (h)","Senaryo A $/MWh","Senaryo B $/MWh","İçerik"],ltMix:"{n} ay motor + {k} ay senaryo",ltAll:"12 ay senaryo",ltCn:"renkli kesikli = senaryo (test edilmedi)",tabX:"Neyi değiştirir?",sxTitle:"Cal-{y} beklenenini en çok ne oynatır?",sxTop:"Her girdi tek tek kendi geçmiş aralığının alt ve üst ucuna çekilir, diğerleri ekrandaki değerlerinde sabit kalır. Tahmin ya da olasılık değildir; girdilerin birlikte hareketini göstermez.",sxBottom:"Sıfır çizgisi = ekrandaki girdilerle Cal-{y} beklenen ({b} {u}). Çubuk = o girdi aralığın ucundayken fark. Aralıklar geçmişten türetilmiştir, olasılık değildir.",sxLow:"Aralığın alt ucu",sxHigh:"Aralığın üst ucu",sxAxis:"Cal-{y} farkı ({u})",
+ sxH:["Girdi","Ekrandaki değer","Aralık (alt – üst)","Aralığın kaynağı","Cal-{y} alt uçta ({u})","Cal-{y} üst uçta ({u})","Cal-{y} oynama ({u})","12 ay ort. alt / üst ({u})"],
+ sxIn:{kLR:["PTF/G uzun dönem oranı","oran (birimsiz)","Motorun 50 aylık çalıştırmasında %10–%90 dilimi"],tariff:["BOTAŞ santral gaz tarifesi","TL/1000 Sm³","2023 indirimleri (−%17) ve 2023–2026 Nisan zamları (+%20)"],fxg:["Aylık kur artışı","%/ay","Motorun 50 aylık çalıştırmasında %10–%90 dilimi"],rk:["Oranın geri dönüş hızı","aylık, 0–1","Motorun 50 aylık çalıştırmasında %10–%90 dilimi"],hyd:["Hidroloji (Mar–Haz)","çarpan","Sayfadaki sulu / kurak senaryosu (±%15)"]},
+ sxOut:"Ekrandaki değer bu aralığın dışında; bugün en büyük kaldıraç olabilir.",cur:"Para birimi",fxNote:"TL ve € değerleri motorun tek kur yoluyla çevrildi: USD/TRY {fx} ({c}) ve sonrasında aylık %{g} artış; EUR/USD {e} sabit. Bant yalnız fiyat belirsizliğidir; kur belirsizliği banda dahil değildir.",usdOnly:"Bu bölüm her zaman $/MWh (motor birimi); para birimi seçimi buraya uygulanmaz.",shTitleD:"Günlük beklenen · dağıtım, model değil",shTitleH:"Saatlik beklenen · dağıtım, model değil",shTop:"Seçilen ayın gün tipi ve saat şekline göre dağıtılmış beklenen fiyat; saat saat tahmin değildir.",shBottom:"Saatlik şekil geçen ayı yenemedi (test: 14,43 $/MWh'e karşı 14,21 $/MWh). Kesik çizgi = Pazar / resmi veya dini tatil.",shHol:"Pazar / tatil (kesik çizgi)",shSeries:"Beklenen",r7:"İlk 7 gün",rMonth:"Tüm ay",slLbl:"Gün aralığı",slDay:"{a}–{b} {m}",slSum:"· {d} gün, {n} saat · basit ortalama {v} {u}",slNone:"· seçime uyan gün yok",slDtL:"Gün tipi:",slXl:"Excel tüm ayı içerir, seçim uygulanmaz.",tabD:"Günlük",tabH:"Saatlik",thd:["Tarih","Gün","Gün tipi","Beklenen $/MWh","Beklenen TL/MWh"],thh:["Tarih","Saat","Gün","Gün tipi","Beklenen $/MWh","Beklenen TL/MWh"],wd:["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"],dtn:["iş günü","Cumartesi tipi","Pazar ve tatil tipi"],shapeLbl:"Aylık beklenenin gün ve saatlere dağıtımı; ayrı bir saatlik model değildir. Gelecek ay için geçen ayın gün tipi × saat şekli, sonraki aylar için son 36 ayın aynı takvim ayı şekli kullanılır; günlerin ortalaması aylık beklenene eşittir. Test (2025-11..2026-10, bir ay önceden): saatlik sapma 14,43 $/MWh, geçen ayın aynı gün tipi × saat ortalaması 14,21 $/MWh, yani saatlikte avantaj yok; günlük 11,05 $/MWh, karşılaştırma 11,18 $/MWh. Bant saatlere uygulanmaz. Geçmişte bu takvim ayında ortalama {z} saat 1,5 TL/MWh ve altında, {c} saat ayın en yüksek fiyatında (çoğu ay tavan) oldu; ortalama şekil bu saatleri düzleştirir.",shapeNone:"Bu çalıştırma için saatlik şekil verisi yok.",asof:"Çalıştırma tarihi",runAt:"Çalıştırma: {c} verisiyle",
+  thr:["Ay","Vade (ay)","Motor beklentisi (dondurulmuş) $/MWh","Gerçekleşen $/MWh","Geçen ayın fiyatı $/MWh","Motor sapması $/MWh","Geçen ayın fiyatı sapması $/MWh","Bant içinde"],yes:"evet",no:"hayır",
+  rNone:"{c} çalıştırmasından sonra henüz tamamlanmış ay yok; ilk karşılaştırma bir sonraki ay kapanınca görünür. Geçmiş bir çalıştırmayı görmek için soldan Çalıştırma tarihi seç.",
+  btMo:"ay",rNote:"{c} çalıştırması (motorun dondurulmuş değerleri; senaryo girdileri buraya yansımaz) · {n} tamamlanmış ay · motorun ortalama mutlak sapması {mae} $/MWh, geçen ayın fiyatınınki ({last} $/MWh sabit) {nmae} $/MWh · bant kapsaması %{cov} (hedef ~%50). Kısmi aylar hesaba girmez. Çeyrek (Q) ve yıl (Cal) satırları saat ağırlıklı ortalamadır; son sütun banttaki ay sayısıdır.",
+  rAll:"Tüm geriye dönük test ({from} sonrası, her ay yalnız o ayın verisiyle): {rows}. Motor ortalamada geçen ayın fiyatından daha az saptı, ama fark hiçbir vadede istatistiksel olarak anlamlı değil (en düşük tek yönlü p = {p}).",
+  rRow:"{h} ay vadede {m} $/MWh'e karşı {n} $/MWh, bant kapsaması %{c}",
+  actAfter:"Gerçekleşen (çalıştırmadan sonra)",naiveL:"Geçen ayın fiyatı",wet:"Sulu (−%15)",normal:"Normal",dry:"Kurak (+%15)",off:"Kapalı",on:"Açık",
+  sub:"Türkiye Piyasa Takas Fiyatı (PTF) görünümü · {end} ve öncesindeki veri kullanılmıştır, sonrası kullanılmamıştır · girdileri değiştir, eğri yeniden hesaplanır",
+  ver:"Motor {e} · veri kesimi {c} · tarife serisi {t} · çalıştırma dosyası outlook/snapshots/v2t/{c}.json. Geçmiş çalıştırmalar sonradan güncellenmez; motor değişirse hepsi aynı komutla yeniden üretilir ve sürüm numarası değişir.",
+  mon:["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"],
+  th:["Ay","Vade (ay)","Kur USD/TRY","Düşük $/MWh","Beklenen $/MWh","Yüksek $/MWh","Beklenen TL/MWh","Motor $/MWh","Fark $/MWh"], thy:["Blok","Saat","Düşük $/MWh","Beklenen $/MWh","Yüksek $/MWh","Beklenen TL/MWh","Motor $/MWh","Fark $/MWh"], ths:["Ay","Beklenti $/MWh","Gerçekleşen $/MWh","Sapma $/MWh","Fiyatı ne oynattı"],scAvg:"Ortalama ({n} ay)",scAbs:"mutlak ort. {a} $/MWh · ±{t} $/MWh içinde: {k}/{n} ay",near:"Beklentiye yakın (±{t} $/MWh içinde).",nowhy:"Neden notu henüz yazılmadı; ay kapandıktan sonra EPİAŞ verisi ve aylık bültenlerden eklenir.",srcW:"kaynak",
+  calm:"DURGUN",stormy:"HAREKETLİ",k1d:"bant {lo}–{hi} $/MWh · son gerçekleşen {last} $/MWh",k2d:"motor: {e} $/MWh",k3d:"motor: {e} $/MWh",k4d:"1 aylık bant genişliği son 36 ayın medyanına göre",k4calm:"Sakin: son tahmin hataları küçük, bant dar.",k4stormy:"Hareketli: son tahmin hataları büyük, bant geniş; bandı esas al.",
+  chartread:"Nasıl okunur: beyaz çizgi gerçekleşen aylık ortalama fiyat, mavi çizgi beklenen fiyat, gölgeli alan olası aralık (geçmişte gerçekleşenlerin yaklaşık yarısı içinde kaldı), gri çizgi geçen ayın fiyatı. Son 12 ayda bir ay önceden tahmin ortalama {mae} $/MWh saptı; geçen ayın fiyatı {nmae} $/MWh.",chartnote:"Beyaz = gerçekleşen · koyu = Beklenen · kesikli = Düşük/Yüksek bant · gri = geçen ayın fiyatı · eğri 24 ayla sınırlı (daha uzun vade test edilmedi; 2031'e kadar senaryolar üstteki anahtarda)",
+  tablenote:"Motor $ = tarifeli motorun bu çalıştırmadaki değeri; Fark = sizin girdilerinizle oluşan beklenen − motor. Bant: geçmişte gerçekleşenlerin yaklaşık yarısı içinde kaldı.",
+  disc:"Bu sayfa bireysel çalışmamın ürünüdür; gösterilen değerler nihai değer iddiası taşımaz. Yalnız bilgi amaçlıdır; yatırım, alım-satım veya hedge tavsiyesi değildir. Tüm girdiler kamuya açıktır (EPİAŞ, BOTAŞ, TCMB). Geriye dönük testte motor geçen ayın fiyatından ortalamada daha az saptı, ama fark istatistiksel olarak kanıtlanmış değildir; ayrıntı Geriye dönük test sekmesinde. Baseload AI · power-analytics",
+  cnews:"Haber katmanı açık: Beklenen'e seçili olayların olasılık ağırlıklı etkisi eklendi.",
+  scoreN:"Son 12 ay: her ay, bir önceki ayın çalıştırmasıyla bir ay önceden tahmin ($/MWh). Net sapma {b} $/MWh. Nedenler TSKB/Marbaş aylık enerji bültenleri ve EPİAŞ verisinden yorumdur; model öngörüsünün parçası değildir.",adv:"Gelişmiş ayarlar",
+  subs:{cur:"gösterim",asof:"model verisinin kesim ayı",tariff:"TL/1000 Sm³",fx0:"USD/TRY",fxg:"%/ay",kLR:"son 24 ay ortalaması",rk:"aylık, 0–1",hyd:"Mar–Haz fiyat çarpanı",newsOn:"seçili olaylar eğriye eklenir"},
+  tips:{asof:"Modelin hangi ayın verisiyle çalıştığı. Her ay için yalnız o ay bilinen veriyle yapılmış dondurulmuş bir çalıştırma var; geçmiş aylar bugünkü bilgiyle yeniden çalıştırılmaz. Seçilen aydan sonraki gerçekleşenler grafikte ve Geriye dönük test sekmesinde görünür.",tariff:"BOTAŞ'ın elektrik santrallerine sattığı gazın fiyatı. Gaz santralleri çoğu saatte fiyatı belirlediği için tarife artarsa PTF de artar. Motor, tarifenin TL olarak sabit kaldığını varsayar.",fx0:"Çalıştırma ayının dolar kuru. TL gaz tarifesini dolara çevirmek için kullanılır.",fxg:"Kurun her ay yüzde kaç artacağı. Varsayılan, çalıştırma ayından önceki 12 ayın ortalama hızıdır.",kLR:"PTF ÷ gaz maliyeti (G), mevsim etkisinden arındırılmış. Elektriğin gaz maliyetine göre ne kadar pahalı satıldığını gösterir; model bu orana geri döner. Varsayılan son 24 ayın ortalaması.",rk:"Oranın uzun dönem değerine dönme hızı. 1'e yakın = yavaş döner, bugünkü oran uzun süre kalır; düşük = hızlı döner. Varsayılan son 24 ayın verisinden tahmin edilir.",hyd:"Mart–Haziran fiyatlarını çarpar. Sulu yıl = bol hidro, düşük fiyat; kurak yıl = az hidro, yüksek fiyat. Motor varsayılanı Normal'dir.",newsOn:"Açıkken aşağıdaki seçili olayların olasılıkla ağırlıklı fiyat etkisi Beklenen eğriye eklenir."}},
+ en:{tabK:"FX",tabB:"Parameters",kH:["Year","Hours (h)","Average FX USD/TRY","December FX USD/TRY","Yearly change %","Content"],kEng:"engine ({n} months)",kTail:"scenario, not tested ({n} months)",kMix:"engine {n} months + scenario {k} months",kNote:"FX path: run-month FX {fx} USD/TRY rising {g}% a month (inputs on the left). Extended to the end of 2030; beyond the engine's 24 months it is an untested scenario. FX sets the gas cost (TL tariff / FX) and the TL price.",bH:["Item","Unit","{a} actual","{b} actual","Change %","{y0}","{y1}","{y2}","{y3}","In engine"],bR:{dem:["Demand","TWh","no — demand is not a separate input; the actual is total licensed generation (demand proxy)."],ror:["RoR","TWh","no — run-of-river is not a separate input."],dam:["Dammed","TWh","hydrology scenario multiplier {h} (March–June); the dam effect on price also sits in the PTF/gas ratio path."],wind:["Wind","TWh","no — not a separate input."],sol:["Solar","TWh","no — not a separate input; licensed solar only."],tar:["BOTAŞ power-plant gas tariff","TL/1000 Sm³","yes — held flat in TL."],cap:["Price cap","TL/MWh","yes — selected cap scenario."],fx:["FX","USD/TRY","yes — run-month FX rising {g}% a month."]},bNote:"Actual columns are from public EPİAŞ, BOTAŞ and EPDK data (12-month total or average). Year columns are filled only for items the engine uses; beyond 24 months it is an untested scenario (tariff flat in TL). Source: outlook-drivers.json.",raH:["Horizon","Comparisons","Engine mean abs. miss $/MWh","Last month's price mean abs. miss $/MWh","Engine closer (share of months)","Band coverage"],raT:"ALL RUNS — {r} frozen runs, each made at month end with only the data known then, {n} realised month-horizon pairs",raR:["Run","Completed months","Engine mean abs. miss $/MWh","Last month's price miss $/MWh","Band coverage"],raNone:"No past run has a completed month yet.",inputs:"Inputs",tariff:"BOTAŞ power-plant gas tariff",fx0:"FX (run month)",fxg:"Monthly FX drift",kLR:"PTF/G long-run ratio",rk:"Ratio reversion speed φ",hyd:"Hydrology scenario",newsOn:"News layer",run:"Calculate",reset:"Reset to defaults",newsH:"News layer",newsOffS:"Off: {n} events are not added to the curve. Turn it On at the top right to add them.",newsOnS:"On: the selected events are added to the Expected curve.",chartNews:"News layer: On",newsNote:"Illustrative scenario weights set by the author, not forecasts and not investment advice. Probability (%) and price impact if it happens (%) can be edited for each event.",newsPast:"The news layer is available on the latest run only; news known later is never added to past runs.",k1:"Next month expected",k2:"12-month average",k3:"Cal-{y} expected",k4:"Regime",tabM:"Monthly",tabY:"Quarters and years",tabS:"Scorecard",tabR:"Backtest",xlsx:"Download Excel",ltLbl:"Long-term scenarios (to 2031)",ltOff:"Off",ltOn:"On · not tested",ltNote:"From {from} on these are scenarios, not forecasts: no back-test exists beyond 24 months, and there is no band. Not investment or trading advice; personal view, not my employer's.",ltA:"Scenario A · tariff flat in TL",ltB:"Scenario B · gas returns to its USD value",ltHead:"Long-term scenarios · not tested",ltDef:"Scenario A: the BOTAŞ tariff is never raised in TL while FX keeps rising {g}% a month, so the gas cost falls in USD. Scenario B: from {from} the tariff catches up with FX over {r} months, the gas cost returns to its run-month USD value ({g0} $/MWh) and then stays flat in USD. Both use the engine's PTF/G ratio path and seasonal shape. Not probabilities; the real path can fall between them or outside. The Scorecard and Backtest do not count these months.",ltThM:["Month","Horizon (months)","Hours (h)","FX USD/TRY","Scenario A $/MWh","Scenario B $/MWh","Tested"],ltThY:["Year","Hours (h)","Scenario A $/MWh","Scenario B $/MWh","Content"],ltMix:"{n} engine months + {k} scenario months",ltAll:"12 scenario months",ltCn:"coloured dashed = scenario (not tested)",tabX:"What moves it?",sxTitle:"What moves the Cal-{y} expected value most?",sxTop:"Each input is moved on its own to the low and high end of its historical range while the others stay at the values on screen. This is not a forecast or a probability, and it does not show inputs moving together.",sxBottom:"Zero line = Cal-{y} expected with the inputs on screen ({b} {u}). Bar = the difference with that input at the end of its range. Ranges come from history; they are not probabilities.",sxLow:"Low end of range",sxHigh:"High end of range",sxAxis:"Cal-{y} difference ({u})",
+ sxH:["Input","Value on screen","Range (low – high)","Where the range comes from","Cal-{y} at low end ({u})","Cal-{y} at high end ({u})","Cal-{y} swing ({u})","12-month avg low / high ({u})"],
+ sxIn:{kLR:["PTF/G long-run ratio","ratio (no unit)","10th–90th percentile over the engine's 50 monthly runs"],tariff:["BOTAŞ power-plant gas tariff","TL/1000 Sm³","2023 cuts (−17%) and 2023–2026 April hikes (+20%)"],fxg:["Monthly FX drift","%/month","10th–90th percentile over the engine's 50 monthly runs"],rk:["Ratio reversion speed","monthly, 0–1","10th–90th percentile over the engine's 50 monthly runs"],hyd:["Hydrology (Mar–Jun)","multiplier","The page's wet / dry scenario (±15%)"]},
+ sxOut:"The value on screen is outside this range; it may be the biggest lever today.",cur:"Currency",fxNote:"TL and € values use the engine's single FX path: USD/TRY {fx} ({c}) then {g}% a month; EUR/USD {e} held flat. The band is price uncertainty only; FX uncertainty is not included.",usdOnly:"This section is always in $/MWh (the engine's unit); the currency choice does not apply here.",shTitleD:"Daily expected · distribution, not a model",shTitleH:"Hourly expected · distribution, not a model",shTop:"Expected price spread by the chosen month's day-type and hour shape; not an hour-by-hour forecast.",shBottom:"The hourly shape did not beat last month (test: 14.43 vs 14.21 $/MWh). Dashed line = Sunday or a public/religious holiday.",shHol:"Sunday / holiday (dashed)",shSeries:"Expected",r7:"First 7 days",rMonth:"Whole month",slLbl:"Day range",slDay:"{a}–{b} {m}",slSum:"· {d} days, {n} hours · simple average {v} {u}",slNone:"· no days match the selection",slDtL:"Day type:",slXl:"Excel holds the whole month; the selection is not applied.",tabD:"Daily",tabH:"Hourly",thd:["Date","Day","Day type","Expected $/MWh","Expected TL/MWh"],thh:["Date","Hour","Day","Day type","Expected $/MWh","Expected TL/MWh"],wd:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],dtn:["working day","Saturday-type","Sunday/holiday-type"],shapeLbl:"The monthly expected value spread over days and hours; not a separate hourly model. The next month uses last month's day-type x hour shape, later months the same calendar month's shape over the last 36 months; the days average to the monthly expected value. Test (2025-11..2026-10, one month ahead): hourly miss 14.43 $/MWh vs 14.21 $/MWh for last month's day-type x hour average, so no hourly edge; daily 11.05 vs 11.18 $/MWh. The band is not applied to hours. In this calendar month an average of {z} hours were at or below 1.5 TL/MWh and {c} hours at the month's highest price (usually the cap); the average shape smooths these hours out.",shapeNone:"No hourly shape data for this run.",asof:"Run date",runAt:"Run: with {c} data",
+  thr:["Month","Horizon (months)","Engine expected (frozen) $/MWh","Actual $/MWh","Last month's price $/MWh","Engine miss $/MWh","Last month's price miss $/MWh","Inside band"],yes:"yes",no:"no",
+  rNone:"No completed month yet since the {c} run; the first comparison appears when next month closes. Pick a past Run date on the left to see an earlier run.",
+  btMo:"mo",rNote:"{c} run (the engine's frozen values; scenario inputs do not apply here) · {n} completed months · engine mean absolute miss {mae} $/MWh, last month's price ({last} $/MWh held flat) {nmae} $/MWh · band coverage {cov}% (target ~50%). Partial months are excluded. Quarter (Q) and year (Cal) rows are hour-weighted averages; the last column counts months inside the band.",
+  rAll:"Full backtest (after {from}, each month with that month's data only): {rows}. On average the engine missed by less than last month's price, but the difference is not statistically significant at any horizon (lowest one-sided p = {p}).",
+  rRow:"{h}-month horizon {m} vs {n} $/MWh, band coverage {c}%",
+  actAfter:"Actual (after run)",naiveL:"Last month's price",wet:"Wet (−15%)",normal:"Normal",dry:"Dry (+15%)",off:"Off",on:"On",
+  sub:"Turkey Market Clearing Price (PTF) outlook · uses data up to and including {end}, nothing after it · change an input, the curve recalculates",
+  ver:"Engine {e} · data cut-off {c} · tariff series {t} · run file outlook/snapshots/v2t/{c}.json. Past runs are never updated afterwards; if the engine changes, all runs are rebuilt with one command and the version number changes.",
+  mon:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+  th:["Month","Horizon (months)","FX USD/TRY","Low $/MWh","Expected $/MWh","High $/MWh","Expected TL/MWh","Engine $/MWh","Diff $/MWh"], thy:["Block","Hours","Low $/MWh","Expected $/MWh","High $/MWh","Expected TL/MWh","Engine $/MWh","Diff $/MWh"], ths:["Month","Expected $/MWh","Actual $/MWh","Miss $/MWh","What moved the price"],scAvg:"Average ({n} months)",scAbs:"mean absolute {a} $/MWh · within ±{t} $/MWh: {k}/{n} months",near:"Close to expected (within ±{t} $/MWh).",nowhy:"Driver note not written yet; added after month-end from EPİAŞ data and monthly bulletins.",srcW:"source",
+  calm:"CALM",stormy:"STORMY",k1d:"band {lo}–{hi} $/MWh · last actual {last} $/MWh",k2d:"engine: {e} $/MWh",k3d:"engine: {e} $/MWh",k4d:"1-month band width vs its 36-month median",k4calm:"Calm: recent forecast misses are small, the band is narrow.",k4stormy:"Volatile: recent forecast misses are large, the band is wide; trust the band more than the line.",
+  chartread:"How to read: the white line is the actual monthly average price, the blue line the expected price, the shaded area the likely range (about half of past outcomes fell inside), the grey line last month's price. Over the last 12 months the one-month-ahead call missed by {mae} $/MWh on average; last month's price by {nmae} $/MWh.",chartnote:"White = actual · dark = Expected · dashed = Low/High band · grey = last month's price · curve limited to 24 months (longer horizons not tested; scenarios to 2031 via the switch above)",
+  tablenote:"Engine $ = the tariff engine's value in this run; Diff = expected with your inputs − engine. Band: about half of past outcomes fell inside.",
+  disc:"This page is a product of my individual work; the values shown are not presented as definitive. For information only; not investment, trading or hedging advice. All inputs are public (EPİAŞ, BOTAŞ, TCMB). In the backtest the engine missed by less than last month's price on average, but the difference is not statistically proven; details in the Backtest tab. Baseload AI · power-analytics",
+  cnews:"News layer on: the probability-weighted effect of the selected events is added to Expected.",
+  scoreN:"Last 12 months: each month called one month ahead by the previous month's run ($/MWh). Net miss {b} $/MWh. Drivers are our reading of TSKB/Marbaş monthly energy bulletins and EPİAŞ data; they are not part of the model forecast.",adv:"Advanced settings",
+  subs:{cur:"display",asof:"month of the model data cut-off",tariff:"TL/1000 Sm³",fx0:"USD/TRY",fxg:"%/month",kLR:"last 24 months average",rk:"monthly, 0–1",hyd:"Mar–Jun price multiplier",newsOn:"selected events added to the curve"},
+  tips:{asof:"Which month's data the model runs on. Every month has one frozen run made only with data known that month; past months are never re-run with today's information. Actuals after the chosen month appear on the chart and in the Backtest tab.",tariff:"BOTAŞ's gas price for power plants. Gas plants set the price in most hours, so a higher tariff means a higher day-ahead price. The engine assumes the tariff stays flat in TL.",fx0:"USD/TRY in the run month. Converts the TL gas tariff into dollars.",fxg:"How much USD/TRY rises each month (%). The default is the average pace of the 12 months before the run.",kLR:"Power price ÷ gas cost (G), with the seasonal effect removed: how expensive power sells relative to gas. The model returns to this ratio. Default: the last 24 months' average.",rk:"How fast the ratio returns to its long-run value. Close to 1 = slow, today's ratio lingers; lower = fast. Default estimated from the last 24 months.",hyd:"Multiplies March–June prices. Wet year = plenty of hydro, lower prices; dry year = less hydro, higher prices. Engine default is Normal.",newsOn:"When On, the probability-weighted price effect of the events selected below is added to Expected."}}
+};
+function siteLang(){try{return localStorage.getItem('pa-lang')==='tr'?'tr':'en'}catch(e){return 'en'}}
+let L=siteLang(), tab='M', chart=null;
+window.addEventListener('storage',e=>{if(e.key==='pa-lang'){L=siteLang();applyLang();run();}});
+const $=id=>document.getElementById(id);
+const S=()=>P.state;
+const isLatest=()=>P&&P.cut===LATEST;
+function defaults(){ $('tariff').value=P.tariff; $('fx0').value=P.last_fx.toFixed(2); $('fxg').value=((Math.exp(S().fx_drift_log)-1)*100).toFixed(2); $('kLR').value=Math.exp(S().mu).toFixed(4); $('rk').value=S().phi.toFixed(4); $('hyd').value="1"; $('capSc').value="none"; $('newsOn').value="0"; NEWS.forEach((e,k)=>{ $('n'+k).checked=true; $('np'+k).value=Math.round(e.p*100); $('ni'+k).value=Math.round(e.imp*100); }); }
+function compute(inp){
+  const s=S(); const mu=Math.log(Math.max(inp.kLR,1e-6)); const phi=Math.min(0.99,Math.max(0,inp.rk)); const out=[];
+  const newsOn=inp.newsOn&&isLatest(); const sel=inp.news;
+  P.months.forEach(mo=>{ const h=mo.j, m=mo.m;
+    const R=mu+Math.pow(phi,h)*(s.R_last-mu);
+    const fx=inp.fx0*Math.pow(1+inp.fxg,h);
+    const G=inp.tariff/P.conv.mwh_per_ksm3/P.conv.eff/fx;
+    const hyd=(m>=3&&m<=6)?inp.hyd:1;
+    let nf=1; if(newsOn){ let sum=0; NEWS.forEach((e,k)=>{ const u=sel[k]; if(u&&u.on&&e.a<=h&&h<=e.b&&u.imp>-1) sum+=u.p*Math.log(1+u.imp); }); nf=Math.exp(sum); }
+    const w=Math.exp(R+s.seasonal[m-1])*G*hyd*nf;
+    let lo=w*Math.exp(-mo.half), wc=w, hi=w*Math.exp(mo.half); const capTL=capAt(inp.cap,mo.y,mo.m); const lim=capTL?CAPU()*capTL/fx:null;
+    if(lim!=null){ lo=Math.min(lo,lim); wc=Math.min(wc,lim); hi=Math.min(hi,lim); }
+    out.push({h,y:mo.y,m,hours:mo.hours,lo,w:wc,hi,fx,eng:mo.exp,engLo:mo.lo,engHi:mo.hi,capTL,lim});
+  }); return out; }
+function readInputs(){ return {tariff:+$('tariff').value,fx0:+$('fx0').value,fxg:+$('fxg').value/100,kLR:+$('kLR').value,rk:+$('rk').value,hyd:+$('hyd').value,cap:$('capSc').value,newsOn:$('newsOn').value==="1",news:NEWS.map((e,k)=>({on:$('n'+k).checked,p:(+$('np'+k).value||0)/100,imp:(+$('ni'+k).value||0)/100}))}; }
+const f1=x=>L==='tr'?x.toFixed(1).replace('.',','):x.toFixed(1); const f0=x=>Math.round(x).toLocaleString(L==='tr'?'tr-TR':'en-GB'); const f2=x=>L==='tr'?x.toFixed(2).replace('.',','):x.toFixed(2); const f3=x=>L==='tr'?x.toFixed(3).replace('.',','):x.toFixed(3);
+const lab=(y,m)=>I[L].mon[m-1]+'-'+String(y).slice(2);
+const key=(y,m)=>y+'-'+String(m).padStart(2,'0');
+function btSub(nm,g,full,cls){ const t=I[L]; const H=g.reduce((s,r)=>s+r.hours,0); const e=g.reduce((s,r)=>s+r.eng*r.hours,0)/H, a=g.reduce((s,r)=>s+RM[key(r.y,r.m)]*r.hours,0)/H; const d=a-e, dn=a-P.last_usd; const ib=g.filter(r=>{const x=RM[key(r.y,r.m)];return x>=r.engLo&&x<=r.engHi;}).length;
+  return `<tr class="${cls}"><td>${nm}${g.length<full?' ('+g.length+'/'+full+' '+t.btMo+')':''}</td><td>${H} h</td><td class="w">${f1(e)}</td><td>${f1(a)}</td><td>${f1(P.last_usd)}</td><td style="color:${Math.abs(d)<=Math.abs(dn)?'var(--good)':'var(--bad)'}">${(d>=0?'+':'−')+f1(Math.abs(d))}</td><td>${(dn>=0?'+':'−')+f1(Math.abs(dn))}</td><td>${ib}/${g.length}</td></tr>`; }
+function blk(rows,k){ const H=rows.reduce((s,r)=>s+r.hours,0); return rows.reduce((s,r)=>s+r[k]*r.hours,0)/H; }
+function realMap(){ const RM={}; (REAL?REAL.months:[]).forEach(x=>{ if(x.complete&&x.ptf_usd_mwh!=null) RM[x.month]=x.ptf_usd_mwh; }); return RM; }
+function fullYear(R){ for(const r of R){ if(r.m===1&&R.filter(x=>x.y===r.y).length===12) return r.y; } return null; }
+function blocks(R){ const b=[]; const qs=R.filter(r=>(r.m-1)%3===0&&R.filter(x=>x.y===r.y&&Math.ceil(x.m/3)===Math.ceil(r.m/3)).length===3).slice(0,4);
+  qs.forEach(r=>{ const q=Math.ceil(r.m/3); b.push(['Q'+q+'-'+String(r.y).slice(2),R.filter(x=>x.y===r.y&&Math.ceil(x.m/3)===q)]); });
+  [...new Set(R.map(r=>r.y))].forEach(y=>{ const rows=R.filter(r=>r.y===y); if(rows.length===12) b.push(['Cal-'+String(y).slice(2),rows]); }); return b; }
+function backtestAll(){ const t=I[L]; if(!IDX||!IDX.backtest) return ''; const H=IDX.backtest.horizons; const ks=Object.keys(H).sort((a,b)=>a-b);
+  const rows=ks.map(h=>t.rRow.replace('{h}',h).replace('{m}',f1(H[h].mae_model)).replace('{n}',f1(H[h].mae_naive)).replace('{c}',Math.round(H[h].band_coverage_pct))).join('; ');
+  const p=Math.min(...ks.map(h=>H[h].p_one_sided)); return t.rAll.replace('{from}',IDX.backtest.test_from).replace('{rows}',rows).replace('{p}',f3(p)); }
+const RAM={2017:"06-25",2018:"06-15",2019:"06-04",2020:"05-24",2021:"05-13",2022:"05-02",2023:"04-21",2024:"04-10",2025:"03-30",2026:"03-20",2027:"03-09",2028:"02-26"}, KUR={2017:"09-01",2018:"08-21",2019:"08-11",2020:"07-31",2021:"07-20",2022:"07-09",2023:"06-28",2024:"06-16",2025:"06-06",2026:"05-27",2027:"05-16",2028:"05-05"};
+const HOL=new Set(), EVE=new Set(), HN={}; const addN=(d,n)=>{ HN[d]=HN[d]?[HN[d][0]+' + '+n[0],HN[d][1]+' + '+n[1]]:n; }; const iso=d=>d.toISOString().slice(0,10);
+const FIXN={"01-01":["Yılbaşı","New Year's Day"],"04-23":["Ulusal Egemenlik ve Çocuk Bayramı","National Sovereignty and Children's Day"],"05-01":["Emek ve Dayanışma Günü","Labour and Solidarity Day"],"05-19":["Atatürk'ü Anma, Gençlik ve Spor Bayramı","Commemoration of Atatürk, Youth and Sports Day"],"07-15":["Demokrasi ve Millî Birlik Günü","Democracy and National Unity Day"],"08-30":["Zafer Bayramı","Victory Day"],"10-29":["Cumhuriyet Bayramı","Republic Day"]};
+for(let y=2017;y<=2028;y++){ const est=y===2028?[" (tahmini tarih)"," (estimated date)"]:["",""];
+  Object.keys(FIXN).forEach(md=>{ HOL.add(y+'-'+md); addN(y+'-'+md,FIXN[md]); }); EVE.add(y+'-10-28'); HN[y+'-10-28']=["Cumhuriyet Bayramı arifesi (yarım gün)","Republic Day eve (half day)"];
+  [[RAM,3,["Ramazan Bayramı","Eid al-Fitr"]],[KUR,4,["Kurban Bayramı","Eid al-Adha"]]].forEach(([tb,n,nm])=>{ const d0=new Date(y+'-'+tb[y]+'T00:00:00Z'); const e=iso(new Date(+d0-864e5)); EVE.add(e); addN(e,[nm[0]+" arifesi (yarım gün)"+est[0],nm[1]+" eve (half day)"+est[1]]);
+    for(let k=0;k<n;k++){ const d=iso(new Date(+d0+k*864e5)); HOL.add(d); addN(d,[nm[0]+" "+(k+1)+". gün"+est[0],nm[1]+" day "+(k+1)+est[1]]); } }); }
+HOL.forEach(d=>EVE.delete(d));
+function dayName(y,m,d){ const k=key(y,m)+'-'+String(d).padStart(2,'0'); const li=L==='tr'?0:1; const wd=I[L].wd[new Date(k+'T00:00:00Z').getUTCDay()]; return HN[k]&&(HOL.has(k)||EVE.has(k))?wd+' · '+HN[k][li]:wd; }
+function dayType(y,m,d){ const k=key(y,m)+'-'+String(d).padStart(2,'0'); const wd=new Date(k+'T00:00:00Z').getUTCDay(); if(HOL.has(k)||wd===0) return 2; if(EVE.has(k)||wd===6) return 1; return 0; }
+let CUR='usd';
+const U=()=>({usd:'$/MWh',try:'TL/MWh',eur:'€/MWh'})[CUR];
+const uu=x=>String(x).replace(/\$\/MWh/g,U());
+const EURUSD=()=>(P.fx&&P.fx.eurusd_run)||1;
+function conv(v,r){ if(v==null) return v; return CUR==='try'?v*r.fx:CUR==='eur'?v/EURUSD():v; }
+function toUnit(R){ return R.map(r=>Object.assign({},r,{wUsd:r.w,lo:conv(r.lo,r),w:conv(r.w,r),hi:conv(r.hi,r),eng:conv(r.eng,r)})); }
+function realMapU(){ const RM={}; const f=CUR==='try'?'ptf_tl_mwh':CUR==='eur'?'ptf_eur_mwh':'ptf_usd_mwh'; (REAL?REAL.months:[]).forEach(x=>{ if(x.complete&&x[f]!=null) RM[x.month]=x[f]; }); return RM; }
+function fxNote(){ if(CUR==='usd') return ''; const t=I[L]; return t.fxNote.replace('{fx}',f2(P.last_fx)).replace('{c}',P.cut).replace('{g}',f2((Math.exp(P.state.fx_drift_log)-1)*100)).replace('{e}',f3(EURUSD())); }
+function spread(r){ if(!P.shape) return null; const nd=new Date(Date.UTC(r.y,r.m,0)).getUTCDate(); const cells=[];
+  for(let d=1;d<=nd;d++){ const dt=dayType(r.y,r.m,d); for(let h=0;h<24;h++) cells.push([d,h,dt,r.h===1?P.shape.last[dt][h]:P.shape.profile.mult[r.m-1][dt][h]]); }
+  const norm=cells.reduce((s,c)=>s+c[3],0)/cells.length; const base=r.wUsd!=null?r.wUsd:r.w; return cells.map(([d,h,dt,w])=>{ const usd=base*w/norm; return {d,h,dt,usd,tl:usd*r.fx,val:conv(usd,r)}; }); }
+function shapeNote(r){ const t=I[L]; const pr=P.shape&&P.shape.profile; if(!pr) return t.shapeNone; const z=pr.zero_hours[r.m-1], c=pr.top_hours[r.m-1]; return t.shapeLbl.replace('{z}',z==null?'—':f1(z)).replace('{c}',c==null?'—':f1(c)); }
+const SL={D:null,H:null};
+function slState(r0){ const nd=new Date(Date.UTC(r0.y,r0.m,0)).getUTCDate(); const k=key(r0.y,r0.m); let s=SL[tab];
+  if(!s) s=SL[tab]={a:1,b:tab==='H'?7:nd,dt:[true,true,true],k};
+  if(s.k!==k){ s.k=k; s.a=1; s.b=tab==='H'?Math.min(7,nd):nd; } s.nd=nd; return s; }
+function slFilter(r0,cells){ const s=slState(r0); return cells.filter(c=>c.d>=s.a&&c.d<=s.b&&s.dt[c.dt]); }
+function slSync(r0,cells){ const t=I[L], s=slState(r0), A=$('slA'), B=$('slB');
+  [A,B].forEach(x=>{ x.max=s.nd; }); A.value=s.a; B.value=s.b; const pc=v=>(v-1)/Math.max(1,s.nd-1)*100; $('slFill').style.left=pc(s.a)+'%'; $('slFill').style.width=(pc(s.b)-pc(s.a))+'%';
+  $('slLbl').textContent=t.slLbl; $('slTxt').textContent=t.slDay.replace('{a}',String(s.a).padStart(2,'0')).replace('{b}',String(s.b).padStart(2,'0')).replace('{m}',t.mon[r0.m-1]);
+  $('slSum').textContent=cells.length?t.slSum.replace('{d}',new Set(cells.map(c=>c.d)).size).replace('{n}',cells.length).replace('{v}',f1(cells.reduce((q,c)=>q+c.val,0)/cells.length)).replace('{u}',U()):t.slNone;
+  $('slDtL').textContent=t.slDtL; $('xlsx').title=t.slXl; $('slXl').textContent=t.slXl; const ch=$('slChips').querySelectorAll('[data-dt]'); for(let i=0;i<3;i++){ ch[i].textContent=t.dtn[i]; ch[i].setAttribute('aria-pressed',s.dt[i]); }
+  $('sl7').textContent=t.r7; $('slAll').textContent=t.rMonth; $('sl7').setAttribute('aria-pressed',s.a===1&&s.b===Math.min(7,s.nd)); $('slAll').setAttribute('aria-pressed',s.a===1&&s.b===s.nd); }
+let shapeChart=null;
+function drawShape(r0,cells){ const t=I[L]; const box=$('shapeBox'); const on=(tab==='D'||tab==='H')&&cells; box.style.display=on?'':'none'; if(!on){ if(shapeChart){shapeChart.destroy();shapeChart=null;} return; }
+  slSync(r0,cells);
+  $('shapeTitle').textContent=(tab==='D'?t.shTitleD:t.shTitleH)+' · '+lab(r0.y,r0.m); $('shapeTop').textContent=t.shTop; $('shapeBottom').textContent=t.shBottom;
+  let pts;
+  if(tab==='D'){ const by={}; cells.forEach(c=>{ by[c.d]=by[c.d]||{dt:c.dt,u:0}; by[c.d].u+=c.val/24; }); pts=Object.keys(by).map(d=>({lab:String(d).padStart(2,'0')+' '+t.mon[r0.m-1],v:by[d].u,dt:by[d].dt,nm:dayName(r0.y,r0.m,+d)})); }
+  else { pts=cells.map(c=>({lab:String(c.d).padStart(2,'0')+' '+String(c.h).padStart(2,'0')+':00',v:c.val,dt:c.dt,nm:dayName(r0.y,r0.m,c.d)})); }
+  const cs=getComputedStyle(document.documentElement); const navy=cs.getPropertyValue('--navy').trim(), fg=cs.getPropertyValue('--fg').trim(), muted=cs.getPropertyValue('--muted').trim(), line=cs.getPropertyValue('--line').trim();
+  const hol=i=>pts[i]&&pts[i].dt===2;
+  try{ if(shapeChart) shapeChart.destroy();
+  shapeChart=new Chart($('shapeChart'),{type:'line',data:{labels:pts.map(p=>p.lab),datasets:[
+    {label:t.shSeries+' ('+U()+')',data:pts.map(p=>p.v),borderColor:navy,borderWidth:tab==='H'?1.5:2.2,pointRadius:tab==='D'?2:0,tension:0,segment:{borderDash:c=>(hol(c.p0DataIndex)||hol(c.p1DataIndex))?[5,4]:undefined}},
+    {label:t.shHol,data:pts.map(()=>null),borderColor:navy,borderDash:[5,4],borderWidth:1.5,pointRadius:0}]},
+    options:{responsive:true,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:fg,boxWidth:18}},tooltip:{filter:c=>c.datasetIndex===0,callbacks:{label:c=>t.shSeries+': '+f1(c.parsed.y)+' '+U()+' · '+(pts[c.dataIndex]?pts[c.dataIndex].nm:'')}}},
+      scales:{x:{ticks:{color:muted,maxRotation:0,autoSkip:true,maxTicksLimit:tab==='H'?8:10},grid:{color:line}},y:{title:{display:true,text:U(),color:muted},ticks:{color:muted},grid:{color:line}}}}});
+  }catch(e){ $('shapeBottom').textContent='chart unavailable'; } $('shapeBottom').textContent=t.shBottom+(CUR!=='usd'?' '+fxNote():''); }
+const SXR={kLR:[0.89,1.08],tariff:['r',0.83,1.20],fxg:[0.0135,0.0421],rk:[0.38,0.78],hyd:[0.85,1.15]};
+function sensRows(){ const inp=readInputs(); const calOf=R=>{ const U2=toUnit(R); const fy=fullYear(U2); return [fy,fy?blk(U2.filter(r=>r.y===fy),'w'):null,blk(U2.slice(0,12),'w')]; };
+  const [fy,b,b12]=calOf(compute(inp)); const rows=Object.keys(SXR).map(k=>{ const g=SXR[k]; const lo=g[0]==='r'?inp[k]*g[1]:g[0], hi=g[0]==='r'?inp[k]*g[2]:g[1];
+    const a=calOf(compute(Object.assign({},inp,{[k]:lo}))), c=calOf(compute(Object.assign({},inp,{[k]:hi}))); return {k,cur:inp[k],lo,hi,cLo:a[1],cHi:c[1],aLo:a[2],aHi:c[2],sw:Math.abs(c[1]-a[1]),out:inp[k]<Math.min(lo,hi)-1e-9||inp[k]>Math.max(lo,hi)+1e-9}; });
+  rows.sort((x,y)=>y.sw-x.sw); return {fy,b,b12,rows}; }
+const sxFmt=(k,v)=>k==='tariff'?f0(v):k==='fxg'?f2(v*100):k==='hyd'?f2(v):f2(v);
+let sensChart=null;
+function drawSens(on){ const box=$('sensBox'); box.style.display=on?'':'none'; if(!on){ if(sensChart){sensChart.destroy();sensChart=null;} return null; }
+  const t=I[L], S=sensRows(), yy=String(S.fy).slice(2), u=U(); $('sensTitle').textContent=t.sxTitle.replace('{y}',yy); $('sensTop').textContent=t.sxTop;
+  $('sensBottom').textContent=t.sxBottom.replace('{y}',yy).replace('{b}',f1(S.b)).replace('{u}',u)+(CUR!=='usd'?' '+fxNote():'');
+  const cs=getComputedStyle(document.documentElement); const navy=cs.getPropertyValue('--navy').trim(), acc=cs.getPropertyValue('--accent').trim(), fg=cs.getPropertyValue('--fg').trim(), muted=cs.getPropertyValue('--muted').trim(), line=cs.getPropertyValue('--line').trim();
+  try{ if(sensChart) sensChart.destroy(); sensChart=new Chart($('sensChart'),{type:'bar',data:{labels:S.rows.map(r=>t.sxIn[r.k][0]+(r.out?' *':'')),datasets:[
+    {label:t.sxLow,data:S.rows.map(r=>r.cLo-S.b),backgroundColor:navy},{label:t.sxHigh,data:S.rows.map(r=>r.cHi-S.b),backgroundColor:acc}]},
+    options:{indexAxis:'y',responsive:true,animation:false,plugins:{legend:{labels:{color:fg,boxWidth:14}},tooltip:{callbacks:{label:c=>{ const r=S.rows[c.dataIndex]; const v=c.datasetIndex===0?r.lo:r.hi; return c.dataset.label+' ('+sxFmt(r.k,v)+' '+t.sxIn[r.k][1]+'): '+(c.parsed.x>=0?'+':'−')+f1(Math.abs(c.parsed.x))+' '+u; }}}},
+      scales:{x:{title:{display:true,text:t.sxAxis.replace('{y}',yy).replace('{u}',u),color:muted},ticks:{color:muted},grid:{color:line}},y:{ticks:{color:fg},grid:{color:line},stacked:true}}}});
+  }catch(e){ $('sensBottom').textContent='chart unavailable'; } return S; }
+let LT=false;
+function computeTail(inp){ if(!P.scenario||!P.scenario.months.length) return []; const s=S(); const mu=Math.log(Math.max(inp.kLR,1e-6)); const phi=Math.min(0.99,Math.max(0,inp.rk));
+  const Hz=P.months.length, c=P.conv.mwh_per_ksm3*P.conv.eff; const g0=inp.tariff/c/inp.fx0, gH=inp.tariff/c/(inp.fx0*Math.pow(1+inp.fxg,Hz)), rm=P.scenario.restore_months||12;
+  return P.scenario.months.map(mo=>{ const h=mo.j, m=mo.m; const R=mu+Math.pow(phi,h)*(s.R_last-mu); const fx=inp.fx0*Math.pow(1+inp.fxg,h); const hyd=(m>=3&&m<=6)?inp.hyd:1;
+    let nf=1; if(inp.newsOn&&isLatest()){ let sum=0; NEWS.forEach((e,k)=>{ const u=inp.news[k]; if(u&&u.on&&e.a<=h&&h<=e.b&&u.imp>-1) sum+=u.p*Math.log(1+u.imp); }); nf=Math.exp(sum); }
+    const base=Math.exp(R+s.seasonal[m-1])*hyd*nf; const ga=inp.tariff/c/fx, gb=gH*Math.pow(g0/gH,Math.min(1,(h-Hz)/rm)); const a=base*ga, b=base*gb;
+    return {h,y:mo.y,m,hours:mo.hours,fx,aUsd:a,bUsd:b,a:conv(a,{fx}),b:conv(b,{fx}),gb}; }); }
+function tailYears(R,T){ const ys=[...new Set(T.map(x=>x.y))]; return ys.map(y=>{ const mr=R.filter(r=>r.y===y), tr=T.filter(x=>x.y===y); if(mr.length+tr.length!==12) return null;
+  const H=mr.concat(tr).reduce((s,r)=>s+r.hours,0); const mw=mr.reduce((s,r)=>s+r.w*r.hours,0); return {y,H,n:mr.length,k:tr.length,a:(mw+tr.reduce((s,x)=>s+x.a*x.hours,0))/H,b:(mw+tr.reduce((s,x)=>s+x.b*x.hours,0))/H}; }).filter(Boolean); }
+function ltDefTxt(T,inp){ const t=I[L]; return t.ltDef.replace(/\{from\}/g,T.length?key(T[0].y,T[0].m):'').replace('{g}',f2(inp.fxg*100)).replace('{r}',(P.scenario&&P.scenario.restore_months)||12).replace('{g0}',f1(inp.tariff/(P.conv.mwh_per_ksm3*P.conv.eff)/inp.fx0)); }
+function params(inp){ const s=S(); const mu=Math.log(Math.max(inp.kLR,1e-6)); const phi=Math.min(0.99,Math.max(0,inp.rk)); const c=P.conv.mwh_per_ksm3*P.conv.eff;
+  const ms=P.months.concat((P.scenario&&P.scenario.months)||[]).filter(mo=>mo.y<=2030); const Y={};
+  ms.forEach(mo=>{ const h=mo.j, fx=inp.fx0*Math.pow(1+inp.fxg,h), R=mu+Math.pow(phi,h)*(s.R_last-mu), cap=capAt(inp.cap,mo.y,mo.m); const z=Y[mo.y]=Y[mo.y]||{n:0,H:0,fx:0,gas:0,k:0,cap:0,capH:0};
+    z.n++; z.H+=mo.hours; z.fx+=fx*mo.hours; z.gas+=inp.tariff/c/fx*mo.hours; z.k+=Math.exp(R)*mo.hours; if(cap){ z.cap+=cap*mo.hours; z.capH+=mo.hours; } });
+  const ys=Object.keys(Y).map(Number).filter(y=>Y[y].n===12).sort().slice(0,4); return {ys,Y,inp}; }
+function btAllRuns(){ const t=I[L]; if(!LAB||!SNAPS.length) return ''; const RM=realMap(); const BK=[[1,1,'1'],[2,3,'2–3'],[4,6,'4–6'],[7,12,'7–12'],[13,24,'13–24']]; const acc=BK.map(()=>({n:0,e:0,nv:0,w:0,cv:0})); const runs=[]; let N=0, NR=0;
+  SNAPS.forEach(c=>{ const sp=LAB.snapshots[c]; if(!sp||!sp.months) return; let n=0,e=0,nv=0,cv=0;
+    sp.months.forEach(mo=>{ const a=RM[key(mo.y,mo.m)]; if(a==null||mo.exp==null) return; const d=Math.abs(a-mo.exp), dn=Math.abs(a-sp.last_usd); n++; e+=d; nv+=dn; const ib=a>=mo.lo&&a<=mo.hi; if(ib) cv++;
+      const b=BK.findIndex(([x,y])=>mo.j>=x&&mo.j<=y); if(b>=0){ const z=acc[b]; z.n++; z.e+=d; z.nv+=dn; if(d<=dn) z.w++; if(ib) z.cv++; } });
+    if(n){ runs.push([c,n,e/n,nv/n,cv/n]); N+=n; NR++; } });
+  if(!N) return '<tbody><tr class="year"><td colspan="13" style="text-align:left;font-family:var(--font)"><b>'+t.raNone+'</b></td></tr></tbody>';
+  let h='<tbody><tr class="year"><td colspan="13" style="text-align:left;font-family:var(--font);color:var(--accent)"><b>'+t.raT.replace('{r}',NR).replace('{n}',N)+'</b></td></tr><tr>'+t.raH.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+  BK.forEach(([x,y,l],i)=>{ const z=acc[i]; if(!z.n) return; h+=`<tr><td>${l} ${L==='tr'?'ay':'mo'}</td><td>${z.n}</td><td class="w" style="color:${z.e<=z.nv?'var(--good)':'var(--bad)'}">${f1(z.e/z.n)}</td><td>${f1(z.nv/z.n)}</td><td>%${Math.round(100*z.w/z.n)}</td><td>%${Math.round(100*z.cv/z.n)}</td></tr>`; });
+  h+='<tr>'+t.raR.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+  runs.slice().reverse().forEach(([c,n,e,nv,cv])=>{ h+=`<tr><td>${c}</td><td>${n}</td><td class="w" style="color:${e<=nv?'var(--good)':'var(--bad)'}">${f1(e)}</td><td>${f1(nv)}</td><td>%${Math.round(100*cv)}</td></tr>`; });
+  return h+'</tbody>'; }
+function render(R0){ const R=toUnit(R0); const t=I[L]; const first=R[0]; const R12=R.slice(0,12); const avg12=blk(R12,'w'), e12=blk(R12,'eng');
+  const fy=fullYear(R); const yr=fy?R.filter(r=>r.y===fy):[];
+  const lastU=conv(P.last_usd,{fx:P.last_fx}); $('k1v').textContent=f1(first.w)+' '+U(); $('k1d').textContent=uu(t.k1d).replace('{lo}',f1(first.lo)).replace('{hi}',f1(first.hi)).replace('{last}',f1(lastU));
+  $('k2v').textContent=f1(avg12)+' '+U(); $('k2d').textContent=uu(t.k2d).replace('{e}',f1(e12));
+  $('k3l').textContent=t.k3.replace('{y}',fy?String(fy).slice(2):'—'); $('k3v').textContent=fy?f1(blk(yr,'w'))+' '+U():'—'; $('k3d').textContent=fy?uu(t.k3d).replace('{e}',f1(blk(yr,'eng'))):'';
+  $('k4v').innerHTML='<span class="pill '+P.regime+'">'+(P.regime==='calm'?t.calm:t.stormy)+'</span>'; $('k4d').textContent=P.regime==='calm'?t.k4calm:t.k4stormy;
+  const sc=P.score; const mae=sc.reduce((s,x)=>s+Math.abs(x.act-x.said),0)/sc.length, nmae=sc.reduce((s,x)=>s+Math.abs(x.act-x.naive),0)/sc.length;
+  const latest=isLatest(); $('newsPanel').style.opacity=latest?1:0.55; $('newsOn').disabled=!latest; const nOn=latest&&$('newsOn').value==="1"; $('newsList').classList.toggle('off',!nOn);
+  $('newsState').textContent=!latest?t.newsPast:(nOn?t.newsOnS:t.newsOffS.replace('{n}',NEWS.length));
+  $('chartread').textContent=t.runAt.replace('{c}',P.cut)+' · '+(nOn?t.chartNews+' · ':'')+t.chartread.replace('{mae}',f1(mae)).replace('{nmae}',f1(nmae));
+  const n=sc.length, N=R.length; const pad=()=>Array(n-1).fill(null);
+  const labels=sc.map(s=>{const [y,m]=s.k.split('-');return lab(+y,+m);}).concat(R.map(r=>lab(r.y,r.m)));
+  const RMU=realMapU(); const act=sc.map(s=>RMU[s.k]!=null?RMU[s.k]:null).concat(Array(N).fill(null)); const join=act[n-1];
+  const exp=pad().concat([join],R.map(r=>r.w)), lo=pad().concat([join],R.map(r=>r.lo)), hi=pad().concat([join],R.map(r=>r.hi)), nv=pad().concat([join],R.map(()=>lastU));
+  const cs=getComputedStyle(document.documentElement); const navy=cs.getPropertyValue('--navy').trim(), fg=cs.getPropertyValue('--fg').trim(), muted=cs.getPropertyValue('--muted').trim(), band=cs.getPropertyValue('--band').trim(), line=cs.getPropertyValue('--line').trim();
+  const ds=[{label:L==='tr'?'Gerçekleşen':'Actual',data:act,borderColor:fg,borderWidth:2.5,pointRadius:2,tension:0},
+            {label:L==='tr'?'Beklenen':'Expected',data:exp,borderColor:navy,borderWidth:2.5,pointRadius:0,tension:0},
+            {label:L==='tr'?'Yüksek':'High',data:hi,borderColor:navy,borderDash:[4,4],borderWidth:1.2,pointRadius:0,fill:'+1',backgroundColor:band,tension:0},
+            {label:L==='tr'?'Düşük':'Low',data:lo,borderColor:navy,borderDash:[4,4],borderWidth:1.2,pointRadius:0,tension:0},
+            {label:t.naiveL,data:nv,borderColor:muted,borderWidth:1.5,pointRadius:0,tension:0}];
+  const T=LT?computeTail(readInputs()):[]; const RM=realMap(); const aft=pad().concat([null],R.map(r=>RMU[key(r.y,r.m)]!=null?RMU[key(r.y,r.m)]:null)); if(aft.some(v=>v!=null)) ds.splice(1,0,{label:t.actAfter,data:aft,borderColor:fg,borderDash:[2,3],borderWidth:2.5,pointRadius:3,tension:0});
+  let yax={}; if(T.length){ const vals=ds.flatMap(d=>d.data).filter(v=>v!=null&&isFinite(v)); yax={min:Math.max(0,Math.floor(Math.min(...vals)*0.9)),max:Math.ceil(Math.max(...vals)*1.05)};
+    const nT=T.length, ext=a=>a.concat(Array(nT).fill(null)); ds.forEach(d=>{ d.data=ext(d.data); }); T.forEach(x=>labels.push(lab(x.y,x.m)));
+    const acc=cs.getPropertyValue('--accent').trim(), good=cs.getPropertyValue('--good').trim(); const j0=Array(n+N-1).fill(null).concat([R[N-1].w]);
+    ds.push({label:t.ltA,data:j0.concat(T.map(x=>x.a)),borderColor:acc,borderDash:[6,4],borderWidth:2,pointRadius:0,tension:0},{label:t.ltB,data:j0.concat(T.map(x=>x.b)),borderColor:good,borderDash:[6,4],borderWidth:2,pointRadius:0,tension:0}); }
+  try{ if(chart) chart.destroy();
+  chart=new Chart($('chart'),{type:'line',data:{labels,datasets:ds},options:{responsive:true,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:fg,boxWidth:14}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.parsed.y==null?'':f1(c.parsed.y))+' '+U()}}},scales:{x:{ticks:{color:muted,maxRotation:0,autoSkip:true},grid:{color:line}},y:Object.assign({title:{display:true,text:U(),color:muted},ticks:{color:muted},grid:{color:line}},yax)}}});
+  }catch(e){ $('chartnote').textContent='chart unavailable'; }
+  $('chartnote').textContent=t.chartnote+(T.length?' · '+t.ltCn:'')+(nOn?' · '+t.cnews:'')+(CUR!=='usd'?' · '+fxNote():'');
+  $('lt').parentElement.style.display=(P.scenario&&P.scenario.months&&P.scenario.months.length)?'':'none';
+  $('ltLbl').textContent=t.ltLbl; const lo_=$('lt').options; lo_[0].textContent=t.ltOff; lo_[1].textContent=t.ltOn; $('ltNote').style.display=T.length?'':'none'; if(T.length) $('ltNote').textContent=t.ltNote.replace('{from}',key(T[0].y,T[0].m));
+  const ltTbl=()=>{ if(!T.length) return ''; let h='<tbody><tr class="year"><td colspan="9" style="text-align:left;font-family:var(--font);color:var(--accent)"><b>'+t.ltHead+'</b></td></tr>';
+    if(tab==='M'){ h+='<tr>'+t.ltThM.map(x=>'<th>'+uu(x)+'</th>').join('')+'</tr>'; T.forEach(x=>{ h+=`<tr class="${x.m===12?'year':''}"><td>${lab(x.y,x.m)}</td><td>${x.h}</td><td>${x.hours}</td><td>${f2(x.fx)}</td><td>${f1(x.a)}</td><td>${f1(x.b)}</td><td>${t.no}</td></tr>`; }); }
+    else { h+='<tr>'+t.ltThY.map(x=>'<th>'+uu(x)+'</th>').join('')+'</tr>'; tailYears(R,T).forEach(z=>{ h+=`<tr class="year"><td>Cal-${String(z.y).slice(2)}</td><td>${z.H}</td><td>${f1(z.a)}</td><td>${f1(z.b)}</td><td style="text-align:left;font-family:var(--font)">${z.n?t.ltMix.replace('{n}',z.n).replace('{k}',z.k):t.ltAll}</td></tr>`; }); }
+    return h+'</tbody>'; };
+  let html='';
+  if(tab==='M'){ html='<thead><tr>'+t.th.map(h=>'<th>'+(/TL\/MWh/.test(h)?h:uu(h))+'</th>').join('')+'</tr></thead><tbody>'; R.forEach(r=>{ const d=r.w-r.eng; html+=`<tr class="${r.m===12?'year':''}"><td>${lab(r.y,r.m)}</td><td>${r.h}</td><td>${f2(r.fx)}</td><td>${f1(r.lo)}</td><td class="w">${f1(r.w)}</td><td>${f1(r.hi)}</td><td>${f0(r.wUsd*r.fx)}</td><td>${f1(r.eng)}</td><td style="color:${d>0.05?'var(--good)':d<-0.05?'var(--bad)':'inherit'}">${(d>=0?'+':'−')+f1(Math.abs(d))}</td></tr>`; }); html+='</tbody>'+ltTbl(); $('tablenote').textContent=t.tablenote+(T.length?' '+t.ltHead+': '+ltDefTxt(T,readInputs()):''); }
+  else if(tab==='Y'){ html='<thead><tr>'+t.thy.map(h=>'<th>'+(/TL\/MWh/.test(h)?h:uu(h))+'</th>').join('')+'</tr></thead><tbody>';
+    blocks(R).forEach(([nm,rows])=>{ const H=rows.reduce((s,r)=>s+r.hours,0); const tl=rows.reduce((s,r)=>s+r.wUsd*r.fx*r.hours,0)/H; const w=blk(rows,'w'), e=blk(rows,'eng'); html+=`<tr class="${nm.startsWith('Cal')?'year':''}"><td>${nm}</td><td>${H}</td><td>${f1(blk(rows,'lo'))}</td><td class="w">${f1(w)}</td><td>${f1(blk(rows,'hi'))}</td><td>${f0(tl)}</td><td>${f1(e)}</td><td>${(w-e>=0?'+':'−')+f1(Math.abs(w-e))}</td></tr>`; }); html+='</tbody>'+ltTbl(); $('tablenote').textContent=t.tablenote+(T.length?' '+t.ltHead+': '+ltDefTxt(T,readInputs()):''); }
+  else if(tab==='D'||tab==='H'){ const sel=$('mSel'); const ix=Math.min(R.length-1,Math.max(0,+sel.value||0)); const r0=R[ix]; const all_=spread(r0); const cells=all_?slFilter(r0,all_):null; drawShape(r0,cells);
+    if(!cells){ html=''; $('tablenote').textContent=t.shapeNone; }
+    else if(tab==='D'){ html='<thead><tr>'+t.thd.map(h=>'<th>'+(/TL\/MWh/.test(h)?h:uu(h))+'</th>').join('')+'</tr></thead><tbody>'; const by={}; cells.forEach(c=>{ by[c.d]=by[c.d]||{dt:c.dt,u:0,l:0}; by[c.d].u+=c.val/24; by[c.d].l+=c.tl/24; });
+      Object.keys(by).forEach(d=>{ const b=by[d]; html+=`<tr class="${b.dt===2?'year':''}"><td>${key(r0.y,r0.m)}-${String(d).padStart(2,'0')}</td><td style="text-align:left;font-family:var(--font)">${dayName(r0.y,r0.m,+d)}</td><td>${t.dtn[b.dt]}</td><td class="w">${f1(b.u)}</td><td>${f0(b.l)}</td></tr>`; }); html+='</tbody>'; $('tablenote').textContent=shapeNote(r0)+(CUR!=='usd'?' '+fxNote():''); }
+    else { html='<thead><tr>'+t.thh.map(h=>'<th>'+(/TL\/MWh/.test(h)?h:uu(h))+'</th>').join('')+'</tr></thead><tbody>'; cells.forEach(c=>{ html+=`<tr><td>${key(r0.y,r0.m)}-${String(c.d).padStart(2,'0')}</td><td>${String(c.h).padStart(2,'0')}:00</td><td style="text-align:left;font-family:var(--font)">${dayName(r0.y,r0.m,c.d)}</td><td>${t.dtn[c.dt]}</td><td class="w">${f1(c.val)}</td><td>${f0(c.tl)}</td></tr>`; }); html+='</tbody>'; $('tablenote').textContent=shapeNote(r0)+(CUR!=='usd'?' '+fxNote():''); } }
+  else if(tab==='X'){ const S=drawSens(true); const yy=String(S.fy).slice(2), u=U(); html='<thead><tr>'+t.sxH.map(h=>'<th>'+h.replace('{y}',yy).replace('{u}',u)+'</th>').join('')+'</tr></thead><tbody>';
+    S.rows.forEach(r=>{ const m=t.sxIn[r.k]; html+=`<tr><td style="text-align:left;font-family:var(--font)">${m[0]}</td><td>${sxFmt(r.k,r.cur)} ${m[1]}</td><td>${sxFmt(r.k,r.lo)} – ${sxFmt(r.k,r.hi)} ${m[1]}</td><td class="why">${m[2]}${r.out?' · <b>'+t.sxOut+'</b>':''}</td><td>${f1(r.cLo)}</td><td>${f1(r.cHi)}</td><td class="w">${f1(r.sw)}</td><td>${f1(r.aLo)} / ${f1(r.aHi)}</td></tr>`; });
+    html+='</tbody>'; $('tablenote').textContent=t.sxTop; }
+  else if(tab==='R'){ const rows=R0.filter(r=>RM[key(r.y,r.m)]!=null); html='<thead><tr>'+t.thr.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'; let ae=0,ne=0,cv=0;
+    rows.forEach((r,i)=>{ const a=RM[key(r.y,r.m)]; const d=a-r.eng, dn=a-P.last_usd; ae+=Math.abs(d); ne+=Math.abs(dn); const inb=a>=r.engLo&&a<=r.engHi; if(inb) cv++;
+      html+=`<tr><td>${lab(r.y,r.m)}</td><td>${r.h}</td><td class="w">${f1(r.eng)}</td><td>${f1(a)}</td><td>${f1(P.last_usd)}</td><td style="color:${Math.abs(d)<=Math.abs(dn)?'var(--good)':'var(--bad)'}">${(d>=0?'+':'−')+f1(Math.abs(d))}</td><td>${(dn>=0?'+':'−')+f1(Math.abs(dn))}</td><td>${inb?t.yes:t.no}</td></tr>`;
+      const nx=rows[i+1], qE=!nx||nx.y!==r.y||Math.ceil(nx.m/3)!==Math.ceil(r.m/3), yE=!nx||nx.y!==r.y;
+      if(qE){ const q=Math.ceil(r.m/3); html+=btSub('Q'+q+'-'+String(r.y).slice(2),rows.filter(x=>x.y===r.y&&Math.ceil(x.m/3)===q),3,'qtr'); }
+      if(yE) html+=btSub('Cal-'+String(r.y).slice(2),rows.filter(x=>x.y===r.y),12,'year'); });
+    html+='</tbody>'; const head=rows.length? t.rNote.replace('{c}',P.cut).replace('{n}',rows.length).replace('{mae}',f1(ae/rows.length)).replace('{last}',f1(P.last_usd)).replace('{nmae}',f1(ne/rows.length)).replace('{cov}',Math.round(100*cv/rows.length)) : t.rNone.replace('{c}',P.cut);
+    html+=btAllRuns(); $('tablenote').textContent=(CUR!=='usd'?t.usdOnly+' ':'')+head+' '+backtestAll(); }
+  else if(tab==='K'){ const T=computeTail(readInputs()); const all=R0.map(r=>({y:r.y,m:r.m,hours:r.hours,fx:r.fx,tail:0})).concat(T.map(x=>({y:x.y,m:x.m,hours:x.hours,fx:x.fx,tail:1}))).filter(r=>r.y<=2030);
+    html='<thead><tr>'+t.kH.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'; let prev=null;
+    [...new Set(all.map(r=>r.y))].forEach(y=>{ const g=all.filter(r=>r.y===y); const H=g.reduce((s,r)=>s+r.hours,0); const a=g.reduce((s,r)=>s+r.fx*r.hours,0)/H; const dec=g.find(r=>r.m===12); const n=g.filter(r=>!r.tail).length, k=g.length-n;
+      const c=k===0?t.kEng.replace('{n}',n):n===0?t.kTail.replace('{n}',k):t.kMix.replace('{n}',n).replace('{k}',k);
+      html+=`<tr class="year"><td>${g.length<12?y+' ('+g.length+')':y}</td><td>${H}</td><td class="w">${f2(a)}</td><td>${dec?f2(dec.fx):'—'}</td><td>${prev?((a/prev-1)*100>=0?'+':'−')+f1(Math.abs((a/prev-1)*100)):'—'}</td><td style="text-align:left;font-family:var(--font)">${c}</td></tr>`; prev=a; });
+    html+='</tbody>'; const i=readInputs(); $('tablenote').textContent=t.kNote.replace('{fx}',f2(i.fx0)).replace('{g}',f2(i.fxg*100)); }
+  else if(tab==='B'){ const Q=params(readInputs()), ys=Q.ys, Y=Q.Y, i=Q.inp, D=DRV; const per=x=>x?x.from+'–'+x.to:'—';
+    const hd=t.bH.map((h,k)=>h.replace('{a}',per(D&&D.now)).replace('{b}',per(D&&D.prev)).replace('{y'+(k-5)+'}',ys[k-5]!=null?'Cal-'+String(ys[k-5]).slice(2):'—'));
+    const fwd=(k,y)=>{ const z=Y[y]; if(!z) return '—'; if(k==='fx') return f2(z.fx/z.H); if(k==='tar') return f0(i.tariff); if(k==='cap') return z.capH?f0(z.cap/z.capH):'—'; return '—'; };
+    const act=(k,x)=>{ if(!x||x[k]==null) return '—'; return k==='fx'?f2(x[k]):(k==='tar'||k==='cap')?f0(x[k]):f1(x[k]); };
+    html='<thead><tr>'+hd.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>';
+    ['dem','ror','dam','wind','sol','tar','cap','fx'].forEach(k=>{ const m=t.bR[k]; const a=D&&D.now?D.now[k]:null, b=D&&D.prev?D.prev[k]:null; const ch=(a!=null&&b)?(a/b-1)*100:null; const used=['tar','cap','fx'].includes(k);
+      html+=`<tr><td style="text-align:left;font-family:var(--font)">${m[0]}</td><td>${m[1]}</td><td class="w">${act(k,D&&D.now)}</td><td>${act(k,D&&D.prev)}</td><td style="color:${ch==null?'inherit':ch>0?'var(--good)':'var(--bad)'}">${ch==null?'—':(ch>=0?'+':'−')+f1(Math.abs(ch))}</td>`+ys.map(y=>`<td>${used?fwd(k,y):'—'}</td>`).join('')+`<td class="why">${m[2].replace('{h}',f2(i.hyd)).replace('{g}',f2(i.fxg*100))}</td></tr>`; });
+    html+='</tbody>'; $('tablenote').textContent=t.bNote; }
+  else { html='<thead><tr>'+t.ths.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'; let b=0; sc.forEach(s=>{ const [y,m]=s.k.split('-'); const d=s.act-s.said; b+=d; html+=`<tr><td>${lab(+y,+m)}</td><td>${f1(s.said)}</td><td>${f1(s.act)}</td><td style="color:${d>=0?'var(--good)':'var(--bad)'}">${(d>=0?'+':'−')+f1(Math.abs(d))}</td><td class="why">${whyCell(s.k,d)}</td></tr>`; });
+    if(sc.length){ const nn=sc.length, as=sc.reduce((q,x)=>q+x.said,0)/nn, aa=sc.reduce((q,x)=>q+x.act,0)/nn, ab=sc.reduce((q,x)=>q+Math.abs(x.act-x.said),0)/nn, bn=b/nn;
+      html+=`<tr class="year"><td style="text-align:left;font-family:var(--font)"><b>${t.scAvg.replace('{n}',nn)}</b></td><td><b>${f1(as)}</b></td><td><b>${f1(aa)}</b></td><td style="color:${bn>=0?'var(--good)':'var(--bad)'}"><b>${(bn>=0?'+':'−')+f1(Math.abs(bn))}</b></td><td class="why">${t.scAbs.replace('{a}',f1(ab)).replace('{t}',f1(NOTES?NOTES.near_threshold_usd_mwh:3.2)).replace('{k}',sc.filter(x=>Math.abs(x.act-x.said)<=(NOTES?NOTES.near_threshold_usd_mwh:3.2)).length).replace('{n}',nn)}</td></tr>`; }
+    html+='</tbody>'; $('tablenote').textContent=(CUR!=='usd'?t.usdOnly+' ':'')+t.scoreN.replace('{b}',(b/sc.length>=0?'+':'−')+f1(Math.abs(b/sc.length))); }
+  if(tab!=='D'&&tab!=='H') drawShape(null,null); if(tab!=='X') drawSens(false);
+  $('table').innerHTML=html; $('table').parentElement.classList.toggle('tall',tab==='H'); const ms=$('mSel'); ms.style.display=(tab==='D'||tab==='H')?'':'none'; if(ms.dataset.k!==P.cut+L){ const v=ms.value; ms.innerHTML=R.map((x,i)=>`<option value="${i}">${lab(x.y,x.m)}</option>`).join(''); ms.value=(v&&+v<R.length)?v:'0'; ms.dataset.k=P.cut+L; } }
+function applyLang(){ if(!P) return; const t=I[L]; document.querySelectorAll('[data-i]').forEach(el=>{ const k=el.dataset.i; if(t[k]!=null){ if(el.tagName==='LABEL'&&el.querySelector('small')){ el.childNodes[0].textContent=t[k]+' '; if(t.tips[k]){ el.dataset.tip=t.tips[k]; el.tabIndex=0; } if(t.subs[k]) el.querySelector('small').textContent=t.subs[k]; } else el.textContent=t[k]; } });
+  const ce=new Date(Date.UTC(+P.cut.slice(0,4),+P.cut.slice(5,7),0)); $('subtitle').textContent=t.sub.replace('{end}',ce.toLocaleDateString(L==='tr'?'tr-TR':'en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})); $('disc').textContent=t.disc; document.querySelector('h1').textContent=L==='tr'?'Tahmin ve Gerçekleşen':'Forecast vs actual'; $('ver').textContent=t.ver.replace('{e}',P.engine_version).replace(/\{c\}/g,P.data_cutoff).replace('{t}',P.tariff_series_version); $('langTR').setAttribute('aria-pressed',L==='tr'); $('langEN').setAttribute('aria-pressed',L==='en');
+  document.querySelectorAll('#newsList label span.t').forEach((s,k)=>{ s.textContent=L==='tr'?NEWS[k].tr:NEWS_EN[NEWS[k].id]; }); }
+let NOTES=null; try{fetch('scorecard-notes.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{NOTES=j; if(tab==='S') run();}).catch(()=>{});}catch(e){}
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function whyCell(k,d){ const t=I[L]; const th=NOTES?NOTES.near_threshold_usd_mwh:3.2; const n=NOTES&&NOTES.notes[k]; if(n){ return esc(n[L])+' '+n.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener" title="${esc(s[0])}">${t.srcW}</a>`).join(' · '); } return Math.abs(d)<=th? t.near.replace('{t}',f1(th)) : t.nowhy; }
+function run(){ if(!P) return; const inp=readInputs(); render(compute(inp)); try{ renderCapFx(inp); }catch(e){ console.log('capfx',e); } }
+function buildNews(){ $('newsList').innerHTML=''; NEWS.forEach((e,k)=>{ const l=document.createElement('div'); l.className='nrow'; l.innerHTML=`<label><input type="checkbox" id="n${k}" checked><span class="t"></span></label><span class="m"><input type="number" id="np${k}" value="${Math.round(e.p*100)}" min="0" max="100" step="5" aria-label="probability %"><em>%</em><input type="number" id="ni${k}" value="${Math.round(e.imp*100)}" min="-50" max="50" step="1" aria-label="impact %"><em>%</em></span>`; $('newsList').appendChild(l); }); }
+function getJSON(u){ return fetch(u,{cache:'no-cache'}).then(r=>{ if(!r.ok) throw new Error(u); return r.json(); }); }
+/* Owner-only: the Lab's data ships inside the encrypted custom bundle (custom.bundle.json); the code unlocks it in the browser. */
+/* phone: taller charts so lines and labels can be read */
+if(innerWidth<600)document.querySelectorAll('canvas').forEach(c=>c.setAttribute('height',c.id==='sensChart'?'420':'270'));
+let LAB=null;
+const b64u8=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function labData(){
+  let code=null;try{code=localStorage.getItem("pa-pro")}catch(e){}
+  if(!code)throw new Error("nocode");
+  const te=new TextEncoder(),sub=crypto.subtle;
+  const r=await fetch("custom.bundle.json",{cache:"no-store"});if(!r.ok)throw new Error("nobundle");const B=await r.json();
+  const base=await sub.importKey("raw",te.encode(code),"PBKDF2",false,["deriveKey"]);
+  const wk=await sub.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64u8(B.kdf.salt),iterations:B.kdf.iter},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  for(const k of B.keys){let raw;try{raw=await sub.decrypt({name:"AES-GCM",iv:b64u8(k.iv)},wk,b64u8(k.ct))}catch(e){continue}
+    const ck=await sub.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+    const d=JSON.parse(new TextDecoder().decode(await sub.decrypt({name:"AES-GCM",iv:b64u8(B.iv)},ck,b64u8(B.ct))));
+    if(d.outlook_lab)return d.outlook_lab}
+  throw new Error("badcode");
+}
+function loadSnap(c){ const j=LAB&&LAB.snapshots[c]; if(!j) return Promise.reject(new Error(c)); P=j; defaults(); applyLang(); run(); return Promise.resolve(); }
+$('newsList').addEventListener('change',run);
+['tariff','fx0','fxg','kLR','rk','hyd','capSc','newsOn'].forEach(id=>$(id).addEventListener('change',run));
+$('asof').addEventListener('change',()=>loadSnap($('asof').value).catch(()=>{}));
+$('run').onclick=run; $('reset').onclick=()=>{defaults();run();};
+$('langTR').onclick=()=>{L='tr';applyLang();run();}; $('langEN').onclick=()=>{L='en';applyLang();run();};
+labData().then(lab=>{ LAB=lab; const idx=lab.index, rl=lab.realized, nw=lab.news||{events:[]}; IDX=idx; REAL=rl; NEWS=nw.events||[]; buildNews(); SNAPS=idx.months.slice().sort(); LATEST=SNAPS[SNAPS.length-1]; $('asof').innerHTML=SNAPS.slice().reverse().map(c=>`<option value="${c}">${c}</option>`).join(''); return loadSnap(LATEST); }).catch(()=>{ document.body.innerHTML='<div style="max-width:520px;margin:18vh auto;padding:0 16px;text-align:center;font-family:system-ui,sans-serif;color:#E6EDF5"><h2 style="margin:0 0 8px">Not available</h2><p style="color:#8A9BB0">This page is not open.</p></div>'; });
+const XL={
+ tr:{file:"price-outlook-lab",sh:["Kapak","Tanımlar ve Varsayımlar","Aylık","Çeyrek ve yıl","Geriye dönük test","Karne","Kaynaklar","Günlük","Saatlik"],
+  title:"Tahmin ve Gerçekleşen · Türkiye PTF aylık görünümü",
+  cover:[["Motor sürümü","{e}"],["Veri kesimi (çalıştırma ayı)","{c}"],["Tarife serisi sürümü","{t}"],["İndirme zamanı (Europe/Istanbul, UTC+3)","{now}"],["Girdiler","{inp}"],["Ufuk","24 ay (test edilen en uzun vade); 2031 sonuna kadar iki test edilmemiş senaryo ayrı sayfada"],["Birim","Seçilen para birimi aşağıda; Geriye dönük test ve Karne her zaman $/MWh"]],
+  inpDef:"motor varsayılanları",inpUser:"kullanıcı senaryosu (Tanımlar ve Varsayımlar sayfasında)",
+  warn:"Uyarı",
+  defsH:["Terim","Tanım / değer","Birim"],
+  defs:[["Beklenen","Ayın ortalama Gün Öncesi Piyasası fiyatı (PTF) için motorun merkez değeri","$/MWh"],["Düşük / Yüksek","Bant: geçmişte gerçekleşenlerin yaklaşık yarısı bu aralıkta kaldı (son hataların ağırlıklı medyanı, yarı ömür 3 ay)","$/MWh"],["Motor","Varsayılan girdilerle motor değeri","$/MWh"],["Fark","Beklenen − Motor","$/MWh"],["Gaz maliyeti G","BOTAŞ santral tarifesi ÷ 10,64 MWh/1000 Sm³ ÷ 0,52 verim ÷ kur","$/MWh"],["Tarife varsayımı","BOTAŞ santral tarifesi TL olarak sabit kalır; kur aylık sabit hızla artar",""],["Saatlik / günlük","Aylık beklenenin dağıtımı, ayrı model değil. Gelecek ay: geçen ayın gün tipi × saat şekli; sonraki aylar: son 36 ayın aynı takvim ayı şekli. Test 2025-11..2026-10: saatlik 14,43 $/MWh (geçen ayın şekli 14,21 $/MWh, avantaj yok), günlük 11,05 $/MWh (karşılaştırma 11,18 $/MWh). Bant saatlere uygulanmaz.",""]],
+  inH:["Girdi","Değer","Birim"],
+  inRows:[["BOTAŞ santral gaz tarifesi","tariff","TL/1000 Sm³"],["Kur (çalıştırma ayı)","fx0","USD/TRY"],["Aylık kur artışı","fxg","%/ay"],["PTF/G uzun dönem oranı","kLR","oran"],["Oranın geri dönüş hızı φ","rk","aylık, 0–1"],["Hidroloji çarpanı (Mar–Haz)","hyd","çarpan"],["Tavan senaryosu (aylık ort. ≤ %87,4 × tavan ÷ kur)","cap","TL/MWh"],["Haber katmanı","newsOn","açık/kapalı"]],
+  monH:["Ay","Vade (ay)","Saat (h)","Kur USD/TRY","Düşük $/MWh","Beklenen $/MWh","Yüksek $/MWh","Beklenen TL/MWh","Motor $/MWh","Fark $/MWh"],
+  blkH:["Blok","Saat (h)","Düşük $/MWh","Beklenen $/MWh","Yüksek $/MWh","Beklenen TL/MWh","Motor $/MWh","Fark $/MWh"],
+  btH:["Ay","Vade (ay)","Motor beklentisi (dondurulmuş) $/MWh","Gerçekleşen $/MWh","Geçen ayın fiyatı $/MWh","Motor sapması $/MWh","Geçen ayın fiyatı sapması $/MWh","Bant içinde"],
+  btNone:"Bu çalıştırmadan sonra henüz tamamlanmış ay yok.",
+  sumT:"Tüm geriye dönük test, {from} sonrası, her ay yalnız o ayın verisiyle",
+  sumH:["Vade (ay)","Ay sayısı","Motor ortalama mutlak sapma $/MWh","Geçen ayın fiyatı ortalama mutlak sapma $/MWh","Tek yönlü p (Diebold–Mariano)","Motorun daha yakın olduğu ay","Bant kapsaması %"],
+  sumN:"Motor ortalamada geçen ayın fiyatından daha az saptı; fark hiçbir vadede istatistiksel olarak anlamlı değil.",
+  scH:["Ay","Beklenti $/MWh","Gerçekleşen $/MWh","Sapma $/MWh","Fiyatı ne oynattı"],
+  srcH:["Kaynak","Kullanım","Bağlantı"],
+  src:[["EPİAŞ Şeffaflık Platformu","Saatlik ve aylık PTF (TL/MWh, $/MWh); kur, PTF'nin TL ve $ değerlerinden türetilir","https://seffaflik.epias.com.tr"],["BOTAŞ toptan satış tarifeleri","Elektrik üretimi amaçlı gaz tarifesi, 2021-08..2026-11, ay ay kaynaklı","https://github.com/alibingul-dev/power-analytics/blob/main/engine/history/botas_power_tariff.json"],["Motor kodu","engine/v2t.py, engine/snapshots.py (tüm çalıştırmalar tek komutla üretilir)","https://github.com/alibingul-dev/power-analytics/tree/main/engine"]],
+  yes:"evet",no:"hayır",on:"açık",off:"kapalı"},
+ en:{file:"price-outlook-lab",sh:["Cover","Definitions and assumptions","Monthly","Quarters and years","Backtest","Scorecard","Sources","Daily","Hourly"],
+  title:"Forecast vs actual · Turkey day-ahead monthly outlook",
+  cover:[["Engine version","{e}"],["Data cut-off (run month)","{c}"],["Tariff series version","{t}"],["Downloaded (Europe/Istanbul, UTC+3)","{now}"],["Inputs","{inp}"],["Horizon","24 months (longest tested); two untested scenarios to the end of 2031 on a separate sheet"],["Unit","Chosen currency below; Backtest and Scorecard are always $/MWh"]],
+  inpDef:"engine defaults",inpUser:"user scenario (see Definitions and assumptions)",
+  warn:"Notice",
+  defsH:["Term","Definition / value","Unit"],
+  defs:[["Expected","The engine's central value for the month's average day-ahead price (PTF)","$/MWh"],["Low / High","Band: about half of past outcomes fell inside (decay-weighted median of recent misses, half-life 3 months)","$/MWh"],["Engine","Engine value with default inputs","$/MWh"],["Diff","Expected − Engine","$/MWh"],["Gas cost G","BOTAŞ power tariff ÷ 10.64 MWh/1000 Sm³ ÷ 0.52 efficiency ÷ FX","$/MWh"],["Tariff assumption","The BOTAŞ power tariff stays flat in TL; FX rises at a constant monthly pace",""],["Hourly / daily","The monthly expected value spread over days and hours, not a separate model. Next month: last month's day-type x hour shape; later months: the same calendar month's shape over the last 36 months. Test 2025-11..2026-10: hourly 14.43 $/MWh (last month's shape 14.21 $/MWh, no edge), daily 11.05 $/MWh (comparison 11.18 $/MWh). The band is not applied to hours.",""]],
+  inH:["Input","Value","Unit"],
+  inRows:[["BOTAŞ power-plant gas tariff","tariff","TL/1000 Sm³"],["FX (run month)","fx0","USD/TRY"],["Monthly FX drift","fxg","%/month"],["PTF/G long-run ratio","kLR","ratio"],["Ratio reversion speed φ","rk","monthly, 0–1"],["Hydrology multiplier (Mar–Jun)","hyd","multiplier"],["Price cap scenario (monthly avg ≤ 87.4% × cap ÷ FX)","cap","TL/MWh"],["News layer","newsOn","on/off"]],
+  monH:["Month","Horizon (months)","Hours (h)","FX USD/TRY","Low $/MWh","Expected $/MWh","High $/MWh","Expected TL/MWh","Engine $/MWh","Diff $/MWh"],
+  blkH:["Block","Hours (h)","Low $/MWh","Expected $/MWh","High $/MWh","Expected TL/MWh","Engine $/MWh","Diff $/MWh"],
+  btH:["Month","Horizon (months)","Engine expected (frozen) $/MWh","Actual $/MWh","Last month's price $/MWh","Engine miss $/MWh","Last month's price miss $/MWh","Inside band"],
+  btNone:"No completed month yet since this run.",
+  sumT:"Full backtest, after {from}, each month with that month's data only",
+  sumH:["Horizon (months)","Months","Engine mean absolute miss $/MWh","Last month's price mean absolute miss $/MWh","One-sided p (Diebold–Mariano)","Months engine closer","Band coverage %"],
+  sumN:"On average the engine missed by less than last month's price; the difference is not statistically significant at any horizon.",
+  scH:["Month","Expected $/MWh","Actual $/MWh","Miss $/MWh","What moved the price"],
+  srcH:["Source","Used for","Link"],
+  src:[["EPİAŞ Transparency Platform","Hourly and monthly PTF (TL/MWh, $/MWh); FX derived from PTF in TL and $","https://seffaflik.epias.com.tr"],["BOTAŞ wholesale tariffs","Power-generation gas tariff, 2021-08..2026-11, sourced month by month","https://github.com/alibingul-dev/power-analytics/blob/main/engine/history/botas_power_tariff.json"],["Engine code","engine/v2t.py, engine/snapshots.py (all runs built by one command)","https://github.com/alibingul-dev/power-analytics/tree/main/engine"]],
+  yes:"yes",no:"no",on:"on",off:"off"}};
+const r2=x=>Math.round(x*100)/100;
+function isDefault(inp){ const s=S(); return Math.abs(inp.tariff-P.tariff)<1e-6&&Math.abs(inp.fx0-P.last_fx)<0.006&&Math.abs(inp.fxg-(Math.exp(s.fx_drift_log)-1))<6e-5&&Math.abs(inp.kLR-Math.exp(s.mu))<6e-4&&Math.abs(inp.rk-s.phi)<6e-4&&inp.hyd===1&&inp.cap==='none'&&!(inp.newsOn&&isLatest()); }
+function buildWorkbook(){
+  const x=XL[L], t=I[L], inp=readInputs(), R0=compute(inp), R=toUnit(R0), RM=realMap(); const ux=h=>/TL\/MWh/.test(h)?h:uu(h); const wb=XLSX.utils.book_new();
+  const add=(rows,name,w)=>{ const ws=XLSX.utils.aoa_to_sheet(rows); if(w) ws['!cols']=w.map(c=>({wch:c})); XLSX.utils.book_append_sheet(wb,ws,name); };
+  const now=new Date().toLocaleString(L==='tr'?'tr-TR':'en-GB',{timeZone:'Europe/Istanbul'});
+  const sub=v=>v.replace('{e}',P.engine_version).replace('{c}',P.data_cutoff).replace('{t}',P.tariff_series_version).replace('{now}',now).replace('{inp}',isDefault(inp)?x.inpDef:x.inpUser);
+  add([[x.title],[]].concat(x.cover.map(([a,b])=>[a,sub(b)])).concat([[t.cur,U()]]).concat(CUR!=='usd'?[[x.warn,fxNote()]]:[]).concat([[],[x.warn,t.disc],[x.warn,backtestAll()]]),x.sh[0],[38,110]);
+  const iv={tariff:inp.tariff,fx0:inp.fx0,fxg:Math.round(inp.fxg*10000)/100,kLR:inp.kLR,rk:inp.rk,hyd:inp.hyd,cap:inp.cap==='none'?(L==='tr'?'yok (motor)':'none (engine)'):inp.cap==='4500'?(L==='tr'?'4.500 sabit':'4,500 held'):(L==='tr'?'5.500, Nis-27\'den':'5,500 from Apr-27'),newsOn:(inp.newsOn&&isLatest())?x.on:x.off};
+  add([x.defsH].concat(x.defs).concat([[],x.inH]).concat(x.inRows.map(([a,k,u])=>[a,iv[k],u])),x.sh[1],[34,100,16]);
+  add([x.monH.map(ux)].concat(R.map(r=>[key(r.y,r.m),r.h,r.hours,r2(r.fx),r2(r.lo),r2(r.w),r2(r.hi),Math.round(r.wUsd*r.fx),r2(r.eng),r2(r.w-r.eng)])),x.sh[2],[10,10,10,12,12,14,12,15,12,11]);
+  add([x.blkH.map(ux)].concat(blocks(R).map(([nm,rows])=>{ const H=rows.reduce((s,r)=>s+r.hours,0); return [nm,H,r2(blk(rows,'lo')),r2(blk(rows,'w')),r2(blk(rows,'hi')),Math.round(rows.reduce((s,r)=>s+r.wUsd*r.fx*r.hours,0)/H),r2(blk(rows,'eng')),r2(blk(rows,'w')-blk(rows,'eng'))]; })),x.sh[3],[10,10,12,14,12,15,12,11]);
+  const bt=R0.filter(r=>RM[key(r.y,r.m)]!=null).map(r=>{ const a=RM[key(r.y,r.m)]; return [key(r.y,r.m),r.h,r2(r.eng),a,P.last_usd,r2(a-r.eng),r2(a-P.last_usd),(a>=r.engLo&&a<=r.engHi)?x.yes:x.no]; });
+  const H=IDX&&IDX.backtest?IDX.backtest.horizons:{};
+  const sum=Object.keys(H).sort((a,b)=>a-b).map(h=>[+h,H[h].n,H[h].mae_model,H[h].mae_naive,H[h].p_one_sided,H[h].model_closer,H[h].band_coverage_pct]);
+  add([[sub('{c}')],x.btH].concat(bt.length?bt:[[x.btNone]]).concat([[],[x.sumT.replace('{from}',IDX&&IDX.backtest?IDX.backtest.test_from:'')],x.sumH]).concat(sum).concat([[x.sumN]]),x.sh[4],[12,10,14,14,18,16,22,10]);
+  const sc_=P.score, nn_=sc_.length||1, txt_=h=>String(h).replace(/<[^>]+>/g,'');
+  add([x.scH].concat(sc_.map(s=>[s.k,s.said,s.act,r2(s.act-s.said),txt_(whyCell(s.k,s.act-s.said))])).concat(sc_.length?[[t.scAvg.replace('{n}',sc_.length),r2(sc_.reduce((q,s)=>q+s.said,0)/nn_),r2(sc_.reduce((q,s)=>q+s.act,0)/nn_),r2(sc_.reduce((q,s)=>q+s.act-s.said,0)/nn_),t.scAbs.replace('{a}',f1(sc_.reduce((q,s)=>q+Math.abs(s.act-s.said),0)/nn_)).replace('{t}',f1(NOTES?NOTES.near_threshold_usd_mwh:3.2)).replace('{k}',sc_.filter(s=>Math.abs(s.act-s.said)<=(NOTES?NOTES.near_threshold_usd_mwh:3.2)).length).replace('{n}',sc_.length)]]:[]),x.sh[5],[16,14,14,12,90]);
+  add([x.srcH].concat(x.src),x.sh[6],[30,70,80]);
+  if(P.shape){ const head=[t.shapeLbl.split('. ')[0]+'.']; const dR=[head,t.thd.map(ux)], hR=[head,t.thh.map(ux)];
+    R.forEach(r=>{ const c=spread(r); const by={}; c.forEach(e=>{ const k=key(r.y,r.m)+'-'+String(e.d).padStart(2,'0'); by[k]=by[k]||{dt:e.dt,u:0,l:0,nm:dayName(r.y,r.m,e.d)}; by[k].u+=e.val/24; by[k].l+=e.tl/24; hR.push([k,e.h,dayName(r.y,r.m,e.d),t.dtn[e.dt],r2(e.val),Math.round(e.tl)]); }); Object.keys(by).forEach(k=>dR.push([k,by[k].nm,t.dtn[by[k].dt],r2(by[k].u),Math.round(by[k].l)])); });
+    add(dR,x.sh[7],[12,44,24,16,16]); add(hR,x.sh[8],[12,8,44,24,16,16]); }
+  const T=computeTail(inp); if(T.length){ const nm=(L==='tr'?'Senaryo ':'Scenarios ')+T[0].y+'-'+T[T.length-1].y;
+    const rows=[[t.ltHead],[t.ltNote.replace('{from}',key(T[0].y,T[0].m))],[ltDefTxt(T,inp)],[],t.ltThM.map(ux)].concat(T.map(z=>[key(z.y,z.m),z.h,z.hours,r2(z.fx),r2(z.a),r2(z.b),x.no]));
+    rows.push([],t.ltThY.map(ux)); tailYears(R,T).forEach(z=>rows.push(['Cal-'+String(z.y).slice(2),z.H,r2(z.a),r2(z.b),z.n?t.ltMix.replace('{n}',z.n).replace('{k}',z.k):t.ltAll]));
+    add(rows,nm,[12,12,10,12,18,18,12]); }
+  return wb; }
+function exportXlsx(){ if(!P||typeof XLSX==='undefined') return; XLSX.writeFile(buildWorkbook(), XL[L].file+'-'+P.data_cutoff+(isDefault(readInputs())?'':'-scenario')+'.xlsx'); }
+$('lt').addEventListener('change',()=>{ LT=$('lt').value==='1'; if(LT){ try{ if(window.goatcounter&&window.goatcounter.count) window.goatcounter.count({path:'outlook-lab/long-term-on',title:'Price Outlook Lab long-term scenarios on',event:true}); }catch(e){} } run(); });
+$('xlsx').onclick=exportXlsx; $('mSel').addEventListener('change',run); $('cur').addEventListener('change',()=>{ CUR=$('cur').value; run(); }); 
+const slCur=()=>SL[tab]; const slMove=w=>{ const s=slCur(); if(!s) return; let a=+$('slA').value, b=+$('slB').value; if(a>b){ if(w==='A') a=b; else b=a; } s.a=a; s.b=b; run(); };
+$('slA').addEventListener('input',()=>slMove('A')); $('slB').addEventListener('input',()=>slMove('B'));
+[...$('slChips').querySelectorAll('[data-dt]')].forEach(b=>b.addEventListener('click',()=>{ const s=slCur(); if(!s) return; const i=+b.dataset.dt; s.dt[i]=!s.dt[i]; if(!s.dt.some(Boolean)) s.dt[i]=true; run(); }));
+$('sl7').addEventListener('click',()=>{ const s=slCur(); if(!s) return; s.a=1; s.b=Math.min(7,s.nd); run(); }); $('slAll').addEventListener('click',()=>{ const s=slCur(); if(!s) return; s.a=1; s.b=s.nd; run(); });
+[['tabM','M'],['tabY','Y'],['tabS','S'],['tabD','D'],['tabH','H'],['tabX','X'],['tabR','R'],['tabK','K'],['tabB','B']].forEach(([id,v])=>$(id).onclick=()=>{tab=v;document.querySelectorAll('.tabs button:not(.xl)').forEach(b=>b.setAttribute('aria-selected',b.id===id));run();});
+</script>
+
+<script>
+/* Tavan ve kur takibi — Ali, 27 Kas 2026: "cap bilgisinin ve kur beklentisinin ayrı takip edilebileceği bir kısım". Veri: cap-fx.json (kamuya açık: EPDK kararı, TCMB anketi). */
+let CFX=null, CFXC={cap:null,fx:null};
+function CAPU(){ return CFX?CFX.cap.util_max:0.874; }
+function capAt(sc,y,m){ if(!sc||sc==='none') return null; const k=key(y,m);
+  if(sc==='5500') return k>='2027-04'?5500:4500; return 4500; }
+const CFT={
+ tr:{h:"Tavan ve kur takibi",capH:"Tavan (GÖP/DGP azami fiyat)",fxH:"Kur beklentisi (USD/TRY)",capL:"Tavan senaryosu",capSub:"PTF azami fiyat, TL/MWh",
+  o:["Yok (motor)","4.500 sabit","5.500 Nis-27"],
+  k1:"Bugünkü tavan",k1d:"{d}'den beri",k2:"Bugün $ karşılığı",k2d:"çalıştırma kuru {fx} USD/TRY",k3:"Nis-27 $ karşılığı",k3d:"4.500 → {a} · 5.500 → {b} $/MWh",k4:"Seçili senaryo",
+  tH:["Ay","Kur USD/TRY","4.500 TL/MWh → $/MWh","5.500 Nis-27 → $/MWh","Aylık ort. sınırı $/MWh","Tavansız Yüksek $/MWh","Bağlayıcı"],
+  hH:["Artış ayı","Tavan TL/MWh","Kur USD/TRY","$ karşılığı $/MWh"],yes:"evet",no:"hayır",
+  capN:"Aylık ortalama PTF tavanın en fazla %{u}'i olabilir ({un}). Sınır = %{u} × tavan TL/MWh ÷ kur. 'Bağlayıcı' = tavansız Yüksek bant bu sınırı aşıyor; seçili senaryoda Düşük/Beklenen/Yüksek bu sınırla kırpılır. 2031 uzun vade senaryoları kırpılmaz. Kaynak: {src}.",
+  cLbl:["4.500 TL/MWh sınırı","5.500 TL/MWh (Nis-27) sınırı","Tavansız Yüksek","Beklenen (seçili senaryo)"],cY:"$/MWh",
+  f1:"Son kur",f1d:"{d} · {s}",f2:"TCMB yıl sonu",f2d:"{m} anketi",f3:"TCMB 12 ay sonrası",f3d:"{t} için",f4:"Anketin ima ettiği hız",f4d:"modelde: {g} %/ay",
+  apply:"Anket kur yolunu uygula ({g} %/ay)",
+  fH:["Anket ayı","Yıl sonu USD/TRY","12 ay sonrası USD/TRY","Hedef ay","Model yolu o ayda USD/TRY","Fark USD/TRY"],
+  fxN:"Model yolu = çalıştırma kuru × (1 + aylık kur artışı)^ay. TL/MWh değerleri bu yolla çevrilir; kur değişince $ eğri değişmez, TL eğri ve tavanın $ karşılığı değişir. {n} Kaynak: {src}.",
+  fLbl:["Model kur yolu","TCMB yıl sonu beklentisi","TCMB 12 ay sonrası beklentisi","Son kur"],fY:"USD/TRY",none:"motor (tavan kırpması yok)"},
+ en:{h:"Price cap and FX tracker",capH:"Price cap (day-ahead / balancing maximum)",fxH:"FX expectation (USD/TRY)",capL:"Price cap scenario",capSub:"PTF maximum, TL/MWh",
+  o:["None (engine)","4,500 held","5,500 Apr-27"],
+  k1:"Cap today",k1d:"since {d}",k2:"Today in $",k2d:"run-month FX {fx} USD/TRY",k3:"Apr-27 in $",k3d:"4,500 → {a} · 5,500 → {b} $/MWh",k4:"Chosen scenario",
+  tH:["Month","FX USD/TRY","4,500 TL/MWh → $/MWh","5,500 Apr-27 → $/MWh","Monthly-average limit $/MWh","Uncapped High $/MWh","Binding"],
+  hH:["Raise month","Cap TL/MWh","FX USD/TRY","$ value $/MWh"],yes:"yes",no:"no",
+  capN:"A monthly average PTF has reached at most {u}% of the cap ({un}). Limit = {u}% × cap TL/MWh ÷ FX. 'Binding' = the uncapped High band is above the limit; under the chosen scenario Low/Expected/High are clipped to it. The 2031 long-term scenarios are not clipped. Source: {src}.",
+  cLbl:["4,500 TL/MWh limit","5,500 TL/MWh (Apr-27) limit","Uncapped High","Expected (chosen scenario)"],cY:"$/MWh",
+  f1:"Latest FX",f1d:"{d} · {s}",f2:"CBRT year-end",f2d:"{m} survey",f3:"CBRT 12 months ahead",f3d:"for {t}",f4:"Survey-implied drift",f4d:"engine: {g} %/month",
+  apply:"Apply survey FX path ({g} %/month)",
+  fH:["Survey month","Year-end USD/TRY","12 months ahead USD/TRY","Target month","Engine path then USD/TRY","Gap USD/TRY"],
+  fxN:"Engine path = run-month FX × (1 + monthly drift)^months. TL/MWh values use this path; changing FX leaves the $ curve unchanged but moves the TL curve and the cap's $ value. {n} Source: {src}.",
+  fLbl:["Engine FX path","CBRT year-end expectation","CBRT 12-month expectation","Latest FX"],fY:"USD/TRY",none:"engine (no cap clip)"}};
+const tx=(o,f)=>(L==='en'&&o[f+'_en'])?o[f+'_en']:o[f];
+const addM=(k,n)=>{ let y=+k.slice(0,4), m=+k.slice(5,7)+n; while(m>12){m-=12;y++;} while(m<1){m+=12;y--;} return key(y,m); };
+const dTR=d=>d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4);
+function kp(l,v,d){ return `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`; }
+function runKey(){ const m0=P.months[0]; return addM(key(m0.y,m0.m),-1); }
+function fxPath(inp,k){ const rk=runKey(); const a=(+k.slice(0,4))*12+(+k.slice(5,7)), b=(+rk.slice(0,4))*12+(+rk.slice(5,7)); return inp.fx0*Math.pow(1+inp.fxg,a-b); }
+function mkChart(id,old,cfg){ if(old) old.destroy(); return new Chart(document.getElementById(id),cfg); }
+function renderCapFx(inp){
+  if(!CFX||!P) return; const t=CFT[L], C=CFX.cap, F=CFX.fx, u=CAPU();
+  const sel=$('capSc'); [...sel.options].forEach((o,i)=>o.textContent=t.o[i]);
+  const cl=$('capL'); if(cl){ cl.childNodes[0].textContent=t.capL+' '; const sm=cl.querySelector('small'); if(sm) sm.textContent=t.capSub; }
+  $('cfxH').textContent=t.h; $('capH').textContent=t.capH; $('fxH').textContent=t.fxH;
+  /* --- tavan --- */
+  const R0=compute(Object.assign({},inp,{cap:'none'})), RS=compute(inp).slice(0,18), RN=R0.slice(0,18);
+  const apr=RN.find(r=>r.y===2027&&r.m===4); const fxA=apr?apr.fx:fxPath(inp,'2027-04');
+  const scTxt=inp.cap==='none'?t.none:t.o[inp.cap==='4500'?1:2]+' TL/MWh';
+  $('capK').innerHTML=kp(t.k1,f0(C.current_tl_mwh)+' <small>TL/MWh</small>',t.k1d.replace('{d}',dTR(C.since)))
+   +kp(t.k2,f1(C.current_tl_mwh/inp.fx0)+' <small>$/MWh</small>',t.k2d.replace('{fx}',f2(inp.fx0)))
+   +kp(t.k3,f1(4500/fxA)+' <small>$/MWh</small>',t.k3d.replace('{a}',f1(4500/fxA)).replace('{b}',f1(5500/fxA)))
+   +kp(t.k4,scTxt,'');
+  let h='<thead><tr>'+t.tH.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>';
+  RN.forEach((r,i)=>{ const k=key(r.y,r.m), cA=4500/r.fx, cB=capAt('5500',r.y,r.m)/r.fx; const capS=capAt(inp.cap==='none'?'4500':inp.cap,r.y,r.m); const lim=u*capS/r.fx; const b=r.hi>lim;
+    h+=`<tr><td>${k}</td><td>${f2(r.fx)}</td><td>${f1(cA)}</td><td>${f1(cB)}</td><td>${f1(lim)}</td><td>${f1(r.hi)}</td><td class="${b?'yes':'no'}">${b?t.yes:t.no}</td></tr>`; });
+  $('capT').innerHTML=h+'</tbody>';
+  $('capHist').innerHTML='<thead><tr>'+t.hH.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>'+C.history.map(x=>`<tr><td>${x.month}</td><td>${f0(x.tl_mwh)}</td><td>${f2(x.fx)}</td><td>${f1(x.tl_mwh/x.fx)}</td></tr>`).join('')+'</tbody>';
+  $('capN').innerHTML=t.capN.replace(/\{u\}/g,Math.round(u*1000)/10).replace('{un}',tx(C,'util_note')).replace('{src}',`<a href="${C.source_url}" target="_blank" rel="noopener">${tx(C,'decision')}</a>`)+' '+tx(C,'history_note');
+  const lab=RN.map(r=>key(r.y,r.m));
+  CFXC.cap=mkChart('capC',CFXC.cap,{type:'line',data:{labels:lab,datasets:[
+    {label:t.cLbl[0],data:RN.map(r=>u*4500/r.fx),borderColor:'#F43F5E',borderDash:[6,4],pointRadius:0,borderWidth:2},
+    {label:t.cLbl[1],data:RN.map(r=>u*capAt('5500',r.y,r.m)/r.fx),borderColor:'#FBBF24',borderDash:[6,4],pointRadius:0,borderWidth:2},
+    {label:t.cLbl[2],data:RN.map(r=>r.hi),borderColor:'#8A9BB0',pointRadius:0,borderWidth:1.5},
+    {label:t.cLbl[3],data:RS.map(r=>r.w),borderColor:'#38BDF8',pointRadius:0,borderWidth:2.5}]},
+   options:{responsive:true,maintainAspectRatio:true,aspectRatio:innerWidth<600?1.15:1.5,animation:false,interaction:{mode:'index',intersect:false},plugins:{tooltip:{enabled:true,filter:i=>i.parsed.y!=null,callbacks:{label:c=>c.dataset.label+': '+(L==='tr'?c.parsed.y.toFixed(1).replace('.',','):c.parsed.y.toFixed(1))+' '+'$/MWh'}},legend:{labels:{color:'#E6EDF5',boxWidth:14}}},scales:{x:{ticks:{color:'#8A9BB0'},grid:{color:'#26364B'}},y:{title:{display:true,text:t.cY,color:'#8A9BB0'},ticks:{color:'#8A9BB0'},grid:{color:'#26364B'}}}}});
+  /* --- kur --- */
+  const S_=F.survey, last=S_[S_.length-1], tgt=addM(last.month,12), rk=runKey();
+  const hh=((+tgt.slice(0,4))*12+(+tgt.slice(5,7)))-((+rk.slice(0,4))*12+(+rk.slice(5,7)));
+  const gS=Math.pow(last.m12/inp.fx0,1/hh)-1;
+  $('fxK').innerHTML=kp(t.f1,f2(F.spot.value)+' <small>USD/TRY</small>',t.f1d.replace('{d}',dTR(F.spot.date)).replace('{s}',tx(F.spot,'src')))
+   +kp(t.f2,f2(last.ye)+' <small>USD/TRY</small>',t.f2d.replace('{m}',last.month))
+   +kp(t.f3,f2(last.m12)+' <small>USD/TRY</small>',t.f3d.replace('{t}',tgt))
+   +kp(t.f4,f2(gS*100)+' <small>%/ay</small>'.replace('ay',L==='tr'?'ay':'month'),t.f4d.replace('{g}',f2(inp.fxg*100)));
+  const bt=$('fxApply'); bt.textContent=t.apply.replace('{g}',f2(gS*100)); bt.onclick=()=>{ $('fxg').value=(gS*100).toFixed(2); run(); };
+  let g='<thead><tr>'+t.fH.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>';
+  S_.slice().reverse().forEach(x=>{ const tg=addM(x.month,12), mp=fxPath(inp,tg); g+=`<tr><td>${x.month}</td><td>${f2(x.ye)}</td><td>${f2(x.m12)}</td><td>${tg}</td><td>${f2(mp)}</td><td>${(mp-x.m12>=0?'+':'')+f2(mp-x.m12)}</td></tr>`; });
+  $('fxT').innerHTML=g+'</tbody>';
+  $('fxN').innerHTML=t.fxN.replace('{n}',tx(F,'survey_note')).replace('{src}',`<a href="${F.survey_url}" target="_blank" rel="noopener">${tx(F,'survey_src')}</a>`);
+  const fl=[]; for(let i=0;i<=hh;i++) fl.push(addM(rk,i));
+  const yeK=last.month.slice(0,4)+'-12';
+  CFXC.fx=mkChart('fxC',CFXC.fx,{type:'line',data:{labels:fl,datasets:[
+    {label:t.fLbl[0],data:fl.map(k=>fxPath(inp,k)),borderColor:'#38BDF8',pointRadius:0,borderWidth:2.5},
+    {label:t.fLbl[1],data:fl.map(k=>k===yeK?last.ye:null),borderColor:'#34D399',backgroundColor:'#34D399',pointRadius:6,showLine:false},
+    {label:t.fLbl[2],data:fl.map(k=>k===tgt?last.m12:null),borderColor:'#FBBF24',backgroundColor:'#FBBF24',pointRadius:6,showLine:false},
+    {label:t.fLbl[3],data:fl.map(k=>k===F.spot.date.slice(0,7)?F.spot.value:null),borderColor:'#E6EDF5',backgroundColor:'#E6EDF5',pointRadius:5,pointStyle:'rectRot',showLine:false}]},
+   options:{responsive:true,maintainAspectRatio:true,aspectRatio:innerWidth<600?1.15:1.5,animation:false,spanGaps:false,interaction:{mode:'index',intersect:false},plugins:{tooltip:{enabled:true,filter:i=>i.parsed.y!=null,callbacks:{label:c=>c.dataset.label+': '+(L==='tr'?c.parsed.y.toFixed(2).replace('.',','):c.parsed.y.toFixed(2))+' '+'USD/TRY'}},legend:{labels:{color:'#E6EDF5',boxWidth:14}}},scales:{x:{ticks:{color:'#8A9BB0'},grid:{color:'#26364B'}},y:{title:{display:true,text:t.fY,color:'#8A9BB0'},ticks:{color:'#8A9BB0'},grid:{color:'#26364B'}}}}});
+}
+let DRV=null; fetch('outlook-drivers.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ DRV=j; if(P&&tab==='B') run(); }).catch(()=>{});
+fetch('cap-fx.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j){ CFX=j; if(P) run(); } }).catch(()=>{});
+
+</script>
+</body>
+</html>
