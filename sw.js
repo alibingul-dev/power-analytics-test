@@ -1,13 +1,15 @@
-// Power Analytics service worker.
+// Power Analytics (test site, /power-analytics-test/) service worker.
+// Data JSON is fetched cross-origin from the live site and is never cached here.
 // Network-first for everything: daily JSON must never be served stale while online.
 // Cache is only the offline fallback. Videos (media/*.mp4) are never cached.
-const CACHE = "pa-v4";
+const CACHE = "pa-test-v1";
 const SHELL = [
   "./",
   "index.html",
   "manifest.webmanifest",
   "icons/icon-192.png",
-  "icons/icon-512.png"
+  "icons/icon-512.png",
+  "icons/apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (e) => {

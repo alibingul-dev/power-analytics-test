@@ -8,6 +8,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%237aa7ff'/%3E%3Cstop offset='1' stop-color='%234fd1c5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%230b1220'/%3E%3Cg fill='url(%23g)'%3E%3Crect x='82' y='300' width='54' height='102' rx='14' opacity='.5'/%3E%3Crect x='156' y='240' width='54' height='162' rx='14' opacity='.65'/%3E%3Crect x='230' y='184' width='54' height='218' rx='14' opacity='.82'/%3E%3Crect x='304' y='140' width='54' height='262' rx='14'/%3E%3Crect x='378' y='222' width='54' height='180' rx='14' opacity='.65'/%3E%3C/g%3E%3C/svg%3E">
 <title>Power Analytics · Daily power market readings</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Power Analytics">
 <meta property="og:title" content="Power Analytics · Daily power market readings">
 <meta property="og:description" content="Power Analytics — daily, checkable readings of power markets from open data: tomorrow's outlook, yesterday's scorecard and energy news.">
 <meta property="og:type" content="website">
@@ -50,9 +54,18 @@ a{color:var(--teal);text-decoration:none}button{font:inherit;color:inherit}
 .media{margin-top:16px;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 0 32px rgba(79,209,197,.12);background:#0b1220}
 .media video{display:block;width:100%;height:auto}
 .body{margin-top:20px;font-size:14px;line-height:1.6;color:#d3dae8}.body p{margin:0 0 14px;white-space:pre-line}
-details{margin-top:4px;border-radius:16px;background:var(--panel);border:1px solid var(--line2);padding:14px 16px}
-summary{cursor:pointer;list-style:none;font-size:13px;font-weight:600;display:flex;justify-content:space-between}summary::-webkit-details-marker{display:none}
-details div{margin-top:10px;font-size:12px;line-height:1.6;color:var(--mute);white-space:pre-line}
+.meth{margin-top:4px;border-radius:16px;background:var(--panel);border:1px solid var(--line2);padding:14px 16px}
+.meth .mh{font-size:13px;font-weight:600}
+.meth .mb{margin-top:10px;font-size:12px;line-height:1.6;color:var(--mute);white-space:pre-line}
+.tier{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font:600 10px ui-monospace,monospace;letter-spacing:.6px;white-space:nowrap}
+.tier.paid{color:var(--teal);border-color:rgba(79,209,197,.5);background:rgba(79,209,197,.1)}
+.sb-tier{display:none}
+.lock{display:flex;gap:12px;align-items:flex-start;line-height:1.5}.lock svg{flex:none;color:var(--amber);margin-top:2px}.lock a{display:inline-block;margin-top:6px;font-weight:600}
+.btn{height:46px;padding:0 16px;border-radius:14px;border:1px solid rgba(79,209,197,.5);background:rgba(79,209,197,.14);color:var(--teal);font-weight:600;font-size:13px;cursor:pointer}
+.btn.ghost{border-color:var(--line);background:transparent;color:var(--mute)}
+.modal{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,15,.65)}
+.modal .box{width:min(380px,100%);border-radius:20px;background:var(--panel);border:1px solid var(--line);padding:18px;font-size:14px;line-height:1.55}
+.modal .box p{margin:0 0 10px;color:#d3dae8}
 .lbtn{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:14px;border:1px solid var(--line);color:var(--text);font-size:13px;font-weight:600}
 .note{font-size:11px;color:var(--mute);margin-top:14px}
 nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(452px,calc(100% - 28px));height:64px;border-radius:22px;background:rgba(13,21,38,.88);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:grid;grid-template-columns:repeat(4,1fr);z-index:10}
@@ -81,12 +94,15 @@ nav.tabs a[aria-current=page]{color:var(--teal);font-weight:600}
 .tree .grp{font:500 11px ui-monospace,monospace;letter-spacing:1.4px;text-transform:uppercase;color:var(--teal);margin:6px 8px 4px}
 .tree a{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;color:var(--mute);font-size:14px}
 .tree a:hover{background:var(--panel);color:var(--text)}.tree a.on{color:var(--text);background:linear-gradient(90deg,rgba(79,209,197,.14),transparent);box-shadow:inset 2px 0 0 var(--teal)}
-.tree .soon{font-size:12px;color:var(--mute);opacity:.6;padding:4px 12px}
+.tree .soon{display:flex;align-items:center;min-height:36px;padding:0 12px;font-size:14px;color:var(--mute);opacity:.45;cursor:default;user-select:none}
+.tree .soon span{font-size:11px;margin-left:6px}
+.tree a.inst{margin-top:14px;border-top:1px solid var(--line2);border-radius:0 0 10px 10px;color:var(--teal)}
 nav.tabs .tree{display:none}
 .inline-post .body{font-size:14px}
 @media(min-width:900px){
   .menu-btn{display:none}
-  .chipwrap,.tg-a .seg{display:none}
+  .tb-tier{display:none}
+  nav.tabs .sb-tier{display:inline-flex;position:absolute;top:30px;right:16px}
   .tg-a{padding-top:0}
   nav.tabs .tree{display:block;margin-top:10px;border-top:1px solid var(--line2);padding-top:6px;overflow-y:auto}
   nav.tabs .tree a{flex-direction:row;height:auto;font-size:13px}
@@ -119,7 +135,7 @@ nav.tabs .tree{display:none}
   "use strict";
   var BASE = "https://alibingul-dev.github.io/power-analytics/";
   var $app = document.getElementById("app"), $tabs = document.getElementById("tabs");
-  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   var S = { lang: ls("bae-lang") || "en", market: ls("bae-market") || "tr", seg: "d1", dayIdx: 0, frame: "near", tag: "All",
             pins: (ls("bae-pins") || "tr").split(",").filter(Boolean), feed: null, book: null, err: null };
   var MARKETS = { tr: { code: "TR", en: "Türkiye", tr: "Türkiye", region: "Europe", src: "EPİAŞ" },
@@ -131,22 +147,114 @@ nav.tabs .tree{display:none}
       mk_sub: "Pick the market Today shows. Pinned ones stay on top.", search: "Search a country or market", pinned: "Pinned", more: "New markets are added one at a time as their open data is connected.",
       el: "Electricity", gas: "Gas", carbon: "Carbon", soon: "soon", live: "Live", news_sub: "one sentence each", near: "Near", mid: "Mid", long: "Long",
       near_s: "to 3 months", mid_s: "3 months–2 years", long_s: "2 years +", all: "All", nonews: "No news with this tag in this time frame.", overlaps: "Overlaps",
-      up: "↑ price pressure", down: "↓ price pressure", flat: "→ neutral", lang: "Language", acc_code: "Access code", acc_soon: "Paid tiers open with a code. Coming to the app.",
+      up: "↑ price pressure", down: "↓ price pressure", flat: "→ neutral", lang: "Language", acc_code: "Access code", 
       about: "Built on open data from EPİAŞ, Elexon, NESO and Open-Meteo.", loading: "Loading today's readings…", fail: "Could not load the readings. Check your connection and pull to refresh.",
-      tomorrow: "Tomorrow", latest: "No new post this day. Latest one, published", allnews: "All news →", test: "Live · daily readings" },
+      tomorrow: "Tomorrow", latest: "No new post this day. Latest one, published", allnews: "All news →", upd: "Last updated", tz: "Istanbul time",
+      dm1tag: "D-1", d1tag: "D+1", daily: "Daily", weekly: "Weekly", monthly: "Monthly", install: "Install as app",
+      inst_ios: "On iPhone or iPad: open this page in Safari, tap Share, then Add to Home Screen.", inst_and: "On Android: open the Chrome menu (⋮), then Install app or Add to Home screen.",
+      inst_desk: "On desktop Chrome or Edge: click the install icon at the right end of the address bar.", inst_done: "Already installed: you are using the app.", close: "Close",
+      locked: "Archive older than 7 days is for paid members", lockednews: "The full news archive is for paid members", goacc: "Go to Account →",
+      free: "Free", tier: "Your tier", code_ph: "PA-XXXX-XXXX-XXXX", unlock: "Unlock", checking: "Checking…", signout: "Sign out",
+      bad: "This code was not recognised. Check each character; if it is right, the code may have expired or been cancelled.", down: "Could not load the code data. Try again shortly.",
+      prodonly: "This code opens a product on the main site, not a tier here.", nocrypto: "This browser cannot check codes here (needs a secure https page).",
+      acc_on: "Paid access is on in this browser.", mcp: "MCP access", prev: "Previous day", next: "Next day", openm: "Open menu", closem: "Close menu", menu: "Menu", main: "Main",
+      pin: "Pin", region_eu: "Europe", posts: "posts" },
     tr: { today: "Bugün", markets: "Piyasalar", news: "Haberler", account: "Hesap", y: "G-1 · Dün", tm: "G+1 · Yarın", pub: "Yayın günü",
       read: "Oku →", none: "Bu gün için bu post yok.", back: "Geri", method: "Yöntem", li: "Postu LinkedIn'de aç", disc: "Yayımlanmış verinin betimleyici analizidir. Yatırım tavsiyesi değildir.",
       mk_sub: "Bugün ekranının göstereceği piyasayı seç. Sabitlenenler üstte kalır.", search: "Ülke veya piyasa ara", pinned: "Sabitlenen", more: "Yeni piyasalar açık verileri bağlandıkça tek tek eklenir.",
       el: "Elektrik", gas: "Gaz", carbon: "Karbon", soon: "yakında", live: "Canlı", news_sub: "her biri tek cümle", near: "Yakın", mid: "Orta", long: "Uzun",
       near_s: "3 aya kadar", mid_s: "3 ay–2 yıl", long_s: "2 yıl +", all: "Tümü", nonews: "Bu zaman diliminde bu etiketle haber yok.", overlaps: "Kapsadığı dönem",
-      up: "↑ fiyat baskısı", down: "↓ fiyat baskısı", flat: "→ nötr", lang: "Dil", acc_code: "Erişim kodu", acc_soon: "Ücretli katmanlar kodla açılır. Uygulamaya geliyor.",
+      up: "↑ fiyat baskısı", down: "↓ fiyat baskısı", flat: "→ nötr", lang: "Dil", acc_code: "Erişim kodu", 
       about: "EPİAŞ, Elexon, NESO ve Open-Meteo açık verisiyle yapıldı.", loading: "Bugünün okumaları yükleniyor…", fail: "Okumalar yüklenemedi. Bağlantını kontrol et ve yenile.",
-      tomorrow: "Yarın", latest: "Bu gün yeni post yok. En son yayımlanan:", allnews: "Tüm haberler →", test: "Canlı · günlük okumalar" } };
+      tomorrow: "Yarın", latest: "Bu gün yeni post yok. En son yayımlanan:", allnews: "Tüm haberler →", upd: "Son güncelleme", tz: "İstanbul saati",
+      dm1tag: "G-1", d1tag: "G+1", daily: "Günlük", weekly: "Haftalık", monthly: "Aylık", install: "Uygulama olarak yükle",
+      inst_ios: "iPhone veya iPad'de: sayfayı Safari'de aç, Paylaş'a dokun, sonra Ana Ekrana Ekle'yi seç.", inst_and: "Android'de: Chrome menüsünü (⋮) aç, sonra Uygulamayı yükle ya da Ana ekrana ekle'yi seç.",
+      inst_desk: "Masaüstü Chrome veya Edge'de: adres çubuğunun sağ ucundaki yükle simgesine tıkla.", inst_done: "Zaten yüklü: uygulamayı kullanıyorsun.", close: "Kapat",
+      locked: "7 günden eski arşiv ücretli üyelere açık", lockednews: "Tüm haber arşivi ücretli üyelere açık", goacc: "Hesaba git →",
+      free: "Ücretsiz", tier: "Katmanın", code_ph: "PA-XXXX-XXXX-XXXX", unlock: "Aç", checking: "Kontrol ediliyor…", signout: "Çıkış yap",
+      bad: "Bu kod tanınmadı. Karakterleri kontrol et; doğruysa kodun süresi dolmuş ya da iptal edilmiş olabilir.", down: "Kod verisi yüklenemedi. Biraz sonra tekrar dene.",
+      prodonly: "Bu kod burada bir katman değil, ana sitede bir ürün açıyor.", nocrypto: "Bu tarayıcı kodu burada kontrol edemiyor (güvenli https sayfası gerekir).",
+      acc_on: "Bu tarayıcıda ücretli erişim açık.", mcp: "MCP erişimi", prev: "Önceki gün", next: "Sonraki gün", openm: "Menüyü aç", closem: "Menüyü kapat", menu: "Menü", main: "Ana menü",
+      pin: "Sabitle", region_eu: "Avrupa", posts: "post" } };
   function t(k) { return L[S.lang][k] || L.en[k] || k; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   var MON = { en: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], tr: ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"] };
   function fmtDay(d, wd) { return new Intl.DateTimeFormat(S.lang === "tr" ? "tr-TR" : "en-GB", { weekday: wd ? "short" : undefined, day: "numeric", month: "short", year: wd ? "numeric" : undefined, timeZone: "UTC" }).format(new Date(d + "T00:00:00Z")); }
+  // ---- access tier ----
+  // HONEST NOTE: this is a client-side gate, not security. The code box reuses the live site's code mechanism exactly
+  // (legacy-index.html codeLookup / proOpen / adminCheck: PBKDF2-SHA256 with the bundle's salt + iterations derives an
+  // AES-GCM key that must unwrap a key inside x/index.json, the tier bundles and admin.bundle.json, all loaded from the
+  // live site), so only a real code can set a tier through the box. But what the tier gates here (the 7-day window and
+  // the news archive) is public data: feed.json and news-book.json stay public, and anyone can edit localStorage.
+  // Storage is the legacy one (same origin as the live site, so the sign-in is shared): pa-pro = code, pa-tier, pa-admin.
+  var TIERS = ["custom", "ultra", "max", "pro"]; // same order as legacy PRO_TIERS
+  S.code = ls("pa-pro"); S.tier = S.code ? (ls("pa-tier") || "pro") : "free"; S.admin = !!S.code && ls("pa-admin") === "1"; S.amsg = "";
+  function paid() { return S.tier !== "free"; }
+  function tierName() { if (S.admin) return "Admin"; if (!paid()) return t("free"); return S.tier.charAt(0).toUpperCase() + S.tier.slice(1); }
+  function badge(cls) { return '<span class="tier' + (paid() ? " paid" : "") + (cls ? " " + cls : "") + '" title="' + t("tier") + '">' + esc(tierName()) + "</span>"; }
+  function b64u8(x) { return Uint8Array.from(atob(x), function (c) { return c.charCodeAt(0); }); }
+  async function wrapKey(code, kdf) { var sub = crypto.subtle, base = await sub.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+    return sub.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64u8(kdf.salt), iterations: kdf.iter }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]); }
+  async function opens(wk, keys) { for (var k of keys || []) { try { await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64u8(k.iv) }, wk, b64u8(k.ct)); return true; } catch (e) {} } return false; }
+  // x/index.json: does the code open any tier key ("tk") or only a product? null = no index, "down" = network
+  async function codeLookup(code) {
+    var I; try { var r = await fetch(BASE + "x/index.json", { cache: "no-store" }); if (r.status === 404) return null; if (!r.ok) return "down"; I = await r.json(); } catch (e) { return "down"; }
+    if (!Array.isArray(I.tk)) return null;
+    var wk = await wrapKey(code, I.kdf), tier = await opens(wk, I.tk), p = null;
+    if (!tier) for (var it of I.items || []) if (/^p[0-9a-f]{8}$/.test(it.p) && await opens(wk, it.keys)) { p = it.p; break; }
+    return { tier: tier, p: p };
+  }
+  // tier bundles: the tier is the bundle whose wrapped key the code opens (decrypted like legacy proOpen). null = no tier, "down" = network
+  async function proOpen(code) {
+    var wk = null, salt = null, got = 0;
+    for (var tn of TIERS) {
+      var B; try { var r = await fetch(BASE + tn + ".bundle.json", { cache: "no-store" }); if (!r.ok) continue; B = await r.json(); got++; } catch (e) { continue; }
+      if (!wk || salt !== B.kdf.salt) { salt = B.kdf.salt; wk = await wrapKey(code, B.kdf); }
+      for (var k of B.keys) { var raw; try { raw = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64u8(k.iv) }, wk, b64u8(k.ct)); } catch (e) { continue; }
+        var ck = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+        var d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64u8(B.iv) }, ck, b64u8(B.ct))));
+        return d.tier || tn; }
+    }
+    return got ? null : "down";
+  }
+  // admin.bundle.json is sealed only for the owner's admin code. true / false / "down"
+  async function adminCheck(code) {
+    var B; try { var r = await fetch(BASE + "admin.bundle.json", { cache: "no-store" }); if (r.status === 404) return false; if (!r.ok) return "down"; B = await r.json(); } catch (e) { return "down"; }
+    return opens(await wrapKey(code, B.kdf), B.keys);
+  }
+  async function submitCode(v) {
+    var c = (v || "").toUpperCase().replace(/[\u2010-\u2015\u2212_\s]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+    function done(m) { S.amsg = m; render(); }
+    if (!/^PA(-[A-Z0-9]{4}){2,8}$/.test(c)) return done(t("bad"));
+    if (!window.crypto || !crypto.subtle) return done(t("nocrypto"));
+    done(t("checking"));
+    try {
+      var L = await codeLookup(c); if (L === "down") return done(t("down"));
+      if (L && !L.tier) return done(L.p ? t("prodonly") : t("bad"));
+      var tier = await proOpen(c); if (tier === "down") return done(t("down")); if (!tier) return done(t("bad"));
+      var adm = await adminCheck(c);
+      ls("pa-pro", c); ls("pa-tier", tier); ls("pa-admin", adm === true ? "1" : null);
+      S.code = c; S.tier = tier; S.admin = adm === true; done("");
+    } catch (e) { done(t("down")); }
+  }
+  function signOut() { ["pa-pro", "pa-tier", "pa-prop", "pa-admin"].forEach(function (k) { ls(k, null); }); S.code = null; S.tier = "free"; S.admin = false; S.amsg = ""; render(); }
+  // re-verify the admin hint in the background (tiny file), as legacy adminCheck does
+  if (S.code && window.crypto && crypto.subtle) adminCheck(S.code).then(function (r) { if (r === "down") return; if (r !== S.admin) { S.admin = r; ls("pa-admin", r ? "1" : null); render(); } });
+  // ---- free window: last 7 publication days (anchored on the newest publication day in feed.json) ----
+  function cutoff() { var n = ""; (S.feed || []).forEach(function (i) { if (i.day > n) n = i.day; }); if (!n) return "";
+    var d = new Date(n + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - 6); return d.toISOString().slice(0, 10); }
+  function allowed(day) { return paid() || !day || day >= cutoff(); }
+  function locked(k) { return '<div class="empty lock">' + ic("lock", 18) + "<div>" + t(k || "locked") + '<br><a href="#/account">' + t("goacc") + "</a></div></div>"; }
+  function lastUpd() { var m = S.updated || ""; (S.feed || []).forEach(function (i) { if (i.at && new Date(i.at) > new Date(m || 0)) m = i.at; }); if (!m) return "–";
+    return new Intl.DateTimeFormat(S.lang === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Europe/Istanbul" }).format(new Date(m)) + " (" + t("tz") + ", UTC+3)"; }
+  // news posts carry both languages in one text: EN sentence, blank line, TR sentence, blank line, hashtags
+  function content(p) {
+    if (p.kind !== "news") return parse(txt(p));
+    var b = (p.text || "").split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x && x.charAt(0) !== "#"; });
+    return { hook: (S.lang === "tr" && b[1]) || b[0] || "", body: "", meth: "" };
+  }
   var I = {
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>', install: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
     today: '<path d="M4 11l8-7 8 7v9H4z"/>', markets: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
     news: '<path d="M5 5h14v14H5zM8 9h8M8 13h8M8 17h5"/>', account: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
     left: '<path d="M15 6l-6 6 6 6"/>', right: '<path d="M9 6l6 6-6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', ext: '<path d="M7 17L17 7M9 7h8v8"/>',
@@ -157,7 +265,7 @@ nav.tabs .tree{display:none}
   // ---- data ----
   function getJSON(u) { return fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   Promise.all([getJSON(BASE + "feed.json"), getJSON(BASE + "news-book.json").catch(function () { return null; })])
-    .then(function (r) { S.feed = r[0].items || []; S.book = r[1]; render(); })
+    .then(function (r) { S.feed = r[0].items || []; S.updated = r[0].updated || null; S.book = r[1]; render(); })
     .catch(function (e) { S.err = e; render(); });
   function items() { return (S.feed || []).filter(function (i) { return i.country === S.market; }); }
   function days() { var o = {}; items().forEach(function (i) { o[i.day] = 1; }); return Object.keys(o).sort().reverse(); }
@@ -183,17 +291,16 @@ nav.tabs .tree{display:none}
     var keys = Object.keys(MARKETS).sort(function (a, b) { return (S.pins.indexOf(a) < 0) - (S.pins.indexOf(b) < 0); });
     var cur = location.hash.replace(/^#\/?/, "");
     var h = '<div class="tree">';
-    keys.forEach(function (k) { var m = MARKETS[k], sel = k === S.market && (cur === "" );
+    keys.forEach(function (k) { var m = MARKETS[k], sel = k === S.market && cur === "";
       h += '<div class="mk-h">' + esc(m[S.lang]) + "</div>";
-      [["d1", t("tm")], ["dm1", t("y")], ["news", t("news")]].forEach(function (s) { if (!KIND[k][s[0]]) return;
-        h += '<a href="#/go/' + k + "/" + s[0] + '"' + (sel && S.seg === s[0] ? ' class="on"' : "") + ">" + s[1] + "</a>"; });
-      if (k === "gb") h += '<a href="https://baseload-ai-company.github.io/wind-forecast-log-public/" target="_blank" rel="noopener">Wind Lab ↗</a>';
+      h += '<a href="#/go/' + k + '/d1"' + (sel ? ' class="on" aria-current="true"' : "") + ">" + t("daily") + "</a>";
+      ["weekly", "monthly"].forEach(function (x) { h += '<div class="soon" aria-disabled="true">' + t(x) + "<span>· " + t("soon") + "</span></div>"; });
     });
-    h += '<div class="grp" style="margin-top:16px">' + t("gas") + '</div><div class="soon">' + t("soon") + '</div><div class="grp">' + t("carbon") + '</div><div class="soon">' + t("soon") + "</div>";
+    h += '<a href="#" class="inst" data-install>' + ic("install", 16, 'style="margin-right:10px"') + t("install") + "</a>";
     return h + "</div>";
   }
   var $drawer = document.createElement("div"); $drawer.className = "drawer"; document.body.appendChild($drawer);
-  function openDrawer() { $drawer.innerHTML = '<div class="scrim" id="scrim"></div><div class="panel" role="dialog" aria-label="Menu"><div class="row between" style="margin-bottom:8px"><div class="row gap8">' + LOGO + '<div class="brand">Power <span>Analytics</span></div></div><button class="ibtn" id="dclose" aria-label="Close menu" style="border:0">' + ic("left", 18) + "</button></div>" + tree() + "</div>";
+  function openDrawer() { $drawer.innerHTML = '<div class="scrim" id="scrim"></div><div class="panel" role="dialog" aria-label="' + t("menu") + '"><div class="row between" style="margin-bottom:8px"><div class="row gap8">' + LOGO + '<div class="brand">Power <span>Analytics</span></div>' + badge() + '</div><button class="ibtn" id="dclose" aria-label="' + t("closem") + '" style="border:0">' + ic("left", 18) + "</button></div>" + tree() + "</div>";
     $drawer.classList.add("open"); document.getElementById("scrim").onclick = closeDrawer; document.getElementById("dclose").onclick = closeDrawer;
     $drawer.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", closeDrawer); }); }
   function closeDrawer() { $drawer.classList.remove("open"); }
@@ -202,32 +309,35 @@ nav.tabs .tree{display:none}
   // ---- views ----
   function tabs(cur) {
     $tabs.innerHTML = [["today", "#/"], ["markets", "#/markets"], ["news", "#/news"], ["account", "#/account"]].map(function (x) {
-      return '<a href="' + x[1] + '"' + (x[0] === cur ? ' aria-current="page"' : "") + ">" + ic(x[0]) + t(x[0]) + "</a>"; }).join("") + tree();
+      return '<a href="' + x[1] + '"' + (x[0] === cur ? ' aria-current="page"' : "") + ">" + ic(x[0]) + t(x[0]) + "</a>"; }).join("") + badge("sb-tier") + tree();
+    $tabs.setAttribute("aria-label", t("main"));
   }
   function vToday() {
-    var M = MARKETS[S.market], ds = days(), day = ds[S.dayIdx];
+    var ds = days(), maxIdx = ds.length - 1;
+    if (!paid()) { var n = ds.filter(function (d) { return allowed(d); }).length; maxIdx = Math.min(maxIdx, n); } // free: one step past the window shows the lock
+    S.dayIdx = Math.max(0, Math.min(S.dayIdx, Math.max(0, maxIdx))); var day = ds[S.dayIdx];
     var h = '<div class="fx" aria-hidden="true"><div class="orb" style="width:260px;height:260px;left:-80px;top:-40px;background:rgba(79,209,197,.26)"></div><div class="orb" style="width:220px;height:220px;right:-90px;top:140px;background:rgba(122,167,255,.2);animation-delay:-5s"></div></div>';
-    h += '<div class="pad top row between" style="position:relative"><div class="row gap8"><button class="menu-btn" id="menu" aria-label="Open menu">' + ic("menu", 20) + "</button>" + LOGO + '<div class="brand">Power <span>Analytics</span></div></div><button class="pill" id="lang" aria-label="' + t("lang") + '">' + (S.lang === "en" ? 'EN · <b style="color:#e6ebf5">TR</b>' : '<b style="color:#e6ebf5">EN</b> · TR') + "</button></div>";
-    h += '<div class="pad chipwrap" style="position:relative;margin-top:18px"><a class="chip" href="#/markets"><span class="code">' + M.code + "</span>" + esc(M[S.lang]) + " · " + t("el") + ic("down", 14, 'style="color:#8d9ab5"') + "</a></div>";
-    h += '<div class="pad row gap8" style="position:relative;margin-top:16px"><span class="live"></span><span class="eyebrow">' + t("test") + "</span></div>";
+    h += '<div class="pad top row between" style="position:relative"><div class="row gap8"><button class="menu-btn" id="menu" aria-label="' + t("openm") + '">' + ic("menu", 20) + "</button>" + LOGO + '<div class="brand">Power <span>Analytics</span></div></div><div class="row gap8">' + badge("tb-tier") + '<button class="pill" id="lang" aria-label="' + t("lang") + '">' + (S.lang === "en" ? 'EN · <b style="color:#e6ebf5">TR</b>' : '<b style="color:#e6ebf5">EN</b> · TR') + "</button></div></div>";
+    h += '<div class="pad row gap8" style="position:relative;margin-top:16px"><span class="live"></span><span class="eyebrow" id="upd">' + t("upd") + " " + esc(lastUpd()) + "</span></div>";
     if (!S.feed) { h += '<div class="pad" style="margin-top:24px;color:#8d9ab5;font-size:14px">' + (S.err ? t("fail") : t("loading")) + "</div>"; return h; }
     h += '<div class="pad"><div class="today-grid"><div class="tg-a">';
-    h += '<div class="row between" style="margin-top:18px"><button class="ibtn" id="prev" aria-label="Previous day"' + (S.dayIdx >= ds.length - 1 ? " disabled" : "") + ">" + ic("left", 16) + "</button>" +
-      '<div style="text-align:center"><div style="font:600 15px var(--disp)">' + (day ? esc(fmtDay(day, true)) : "–") + '</div><div class="k">' + t("pub") + '</div></div><button class="ibtn" id="next" aria-label="Next day"' + (S.dayIdx <= 0 ? " disabled" : "") + ">" + ic("right", 16) + "</button></div>";
-    var segs = [["dm1", t("y")], ["d1", t("tm")]]; if (KIND[S.market].news) segs.push(["news", t("news")]);
+    h += '<div class="row between" style="margin-top:18px"><button class="ibtn" id="prev" aria-label="' + t("prev") + '"' + (S.dayIdx >= maxIdx ? " disabled" : "") + ">" + ic("left", 16) + "</button>" +
+      '<div style="text-align:center"><div style="font:600 15px var(--disp)">' + (day ? esc(fmtDay(day, true)) : "–") + '</div><div class="k">' + t("pub") + '</div></div><button class="ibtn" id="next" aria-label="' + t("next") + '"' + (S.dayIdx <= 0 ? " disabled" : "") + ">" + ic("right", 16) + "</button></div>";
+    var segs = [["dm1", t("y")]]; if (KIND[S.market].news) segs.push(["news", t("news")]); segs.push(["d1", t("tm")]); // order: D-1, News, D+1
     h += '<div style="margin-top:12px"><div class="seg" role="tablist" style="grid-template-columns:repeat(' + segs.length + ',minmax(0,1fr))">' + segs.map(function (s) {
       return '<button role="tab" data-seg="' + s[0] + '" aria-selected="' + (S.seg === s[0]) + '">' + s[1] + "</button>"; }).join("") + "</div></div>";
     var p = postOf(day, S.seg);
     h += '</div><div class="tg-b" style="margin-top:18px">';
-    if (!p) h += '<div class="empty">' + t("none") + "</div>";
-    else { var q = parse(txt(p)), tag = S.seg === "dm1" ? "D-1" : S.seg === "d1" ? "D+1" : t("news");
+    if (!allowed(day) || (p && !allowed(p.day))) h += locked();
+    else if (!p) h += '<div class="empty">' + t("none") + "</div>";
+    else { var q = content(p), tag = S.seg === "dm1" ? t("dm1tag") : S.seg === "d1" ? t("d1tag") : t("news");
       var mv = med(p);
       if (p.day !== day) h += '<div class="k" style="margin:0 0 8px;color:#f6ad55">' + t("latest") + " " + esc(fmtDay(p.day)) + "</div>";
       h += '<a class="pcard hero" href="#/post/' + encodeURIComponent(p.key) + '"><div class="sweep" aria-hidden="true"></div><div class="row between k"><span>' + esc(fmtDay(p.analysis_date)) + '</span><span style="color:' + (S.seg === "dm1" ? "#7aa7ff" : "#4fd1c5") + '">' + tag + '</span></div><div class="t" style="font:600 18px/1.3 var(--disp)">' + esc(q.hook) + '</div>' +
         (mv && mv.src ? '<div class="media" style="margin-top:12px;border-radius:14px"><video src="' + BASE + mv.src + '" autoplay muted loop playsinline preload="metadata" aria-label="' + esc(q.hook) + '"></video></div>' : "") + "</a>";
       h += '</div><div class="tg-c">';
-      h += '<div class="inline-post"><div class="body">' + q.body.split(/\n\n+/).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div>" +
-        (q.meth ? "<details><summary>" + t("method") + ic("down", 16, 'style="color:#8d9ab5"') + "</summary><div>" + esc(q.meth) + "</div></details>" : "") +
+      h += '<div class="inline-post">' + (q.body ? '<div class="body">' + q.body.split(/\n\n+/).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div>" : "") +
+        (q.meth ? '<div class="meth"><div class="mh">' + t("method") + '</div><div class="mb">' + esc(q.meth) + "</div></div>" : "") +
         (p.post_id ? '<a class="lbtn" target="_blank" rel="noopener" href="https://www.linkedin.com/feed/update/' + esc(p.post_id) + '/">' + t("li") + ic("ext", 14) + "</a>" : "") +
         '<div class="note">' + t("disc") + "</div></div>";
       if (S.seg === "news") h += '<a class="pcard" href="#/news" style="margin-top:8px"><div class="cta" style="margin:0">' + t("allnews") + "</div></a>"; }
@@ -237,12 +347,13 @@ nav.tabs .tree{display:none}
     var p = (S.feed || []).filter(function (i) { return i.key === key; })[0];
     var h = '<div class="pad top row gap12"><a class="ibtn" href="#/" aria-label="' + t("back") + '">' + ic("left", 18) + "</a>";
     if (!p) return h + '<div class="k">' + (S.feed ? t("none") : t("loading")) + "</div></div>";
-    var q = parse(txt(p)), md = med(p), M = MARKETS[p.country] || MARKETS.tr;
+    if (!allowed(p.day)) return h + "</div>" + '<div class="pad" style="margin-top:18px">' + locked() + "</div>";
+    var q = content(p), md = med(p), M = MARKETS[p.country] || MARKETS.tr;
     h += '<div style="flex:1"><div class="k">' + esc(M[S.lang]) + " · " + esc(fmtDay(p.analysis_date, true)) + '</div><div style="font:600 17px var(--disp)">' + esc(title((txt(p).split("\n")[0] || "").split("·").slice(1, 2).join("").trim()) || t("news")) + "</div></div></div>";
     h += '<div class="pad"><h1 class="h1">' + esc(q.hook) + "</h1><div class=\"wide\" style=\"margin-top:16px\">";
     if (md && md.src) h += '<div class="media" style="margin-top:0"><video src="' + BASE + md.src + '" poster="' + (md.poster ? BASE + md.poster : "") + '" autoplay muted loop playsinline preload="metadata"></video></div>';
-    h += '<div><div class="body" style="margin-top:0">' + q.body.split(/\n\n+/).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div>";
-    if (q.meth) h += "<details><summary>" + t("method") + ic("down", 16, 'style="color:#8d9ab5"') + "</summary><div>" + esc(q.meth) + "</div></details>";
+    h += '<div>' + (q.body ? '<div class="body" style="margin-top:0">' + q.body.split(/\n\n+/).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div>" : "");
+    if (q.meth) h += '<div class="meth"><div class="mh">' + t("method") + '</div><div class="mb">' + esc(q.meth) + "</div></div>";
     if (p.post_id) h += '<a class="lbtn" target="_blank" rel="noopener" href="https://www.linkedin.com/feed/update/' + esc(p.post_id) + '/">' + t("li") + ic("ext", 14) + "</a>";
     return h + '<div class="note">' + t("disc") + "</div></div></div></div>";
   }
@@ -252,15 +363,16 @@ nav.tabs .tree{display:none}
     h += '<div class="tags" style="margin-top:14px"><button aria-pressed="true">' + t("el") + "</button><button disabled>" + t("gas") + " · " + t("soon") + "</button><button disabled>" + t("carbon") + " · " + t("soon") + "</button></div>";
     var q = (S.q || "").toLowerCase(), keys = Object.keys(MARKETS).filter(function (k) { var m = MARKETS[k]; return !q || (m.en + m.tr + m.code).toLowerCase().indexOf(q) >= 0; });
     function row(k) { var m = MARKETS[k], pin = S.pins.indexOf(k) >= 0, n = (S.feed || []).filter(function (i) { return i.country === k; }).length;
-      return '<div class="mrow" style="margin-bottom:8px' + (k === S.market ? ";border-color:rgba(79,209,197,.5)" : "") + '"><button class="sel" data-m="' + k + '"><span class="code" style="width:34px;height:34px;font-size:11px">' + m.code + '</span><span style="flex:1"><span style="display:block;font-size:14px;font-weight:600">' + esc(m[S.lang]) + '</span><span class="k" style="font-size:12px">' + esc(m.src) + " · " + n + ' posts</span></span><span class="live-b">' + t("live") + "</span></button>" +
-        '<button class="ibtn" style="border:0" data-pin="' + k + '" aria-pressed="' + pin + '" aria-label="Pin ' + esc(m.en) + '">' + ic("star", 18, 'style="color:' + (pin ? "#4fd1c5" : "#8d9ab5") + '" fill="' + (pin ? "#4fd1c5" : "none") + '"') + "</button></div>"; }
+      return '<div class="mrow" style="margin-bottom:8px' + (k === S.market ? ";border-color:rgba(79,209,197,.5)" : "") + '"><button class="sel" data-m="' + k + '"><span class="code" style="width:34px;height:34px;font-size:11px">' + m.code + '</span><span style="flex:1"><span style="display:block;font-size:14px;font-weight:600">' + esc(m[S.lang]) + '</span><span class="k" style="font-size:12px">' + esc(m.src) + " · " + n + " " + t("posts") + '</span></span><span class="live-b">' + t("live") + "</span></button>" +
+        '<button class="ibtn" style="border:0" data-pin="' + k + '" aria-pressed="' + pin + '" aria-label="' + t("pin") + " " + esc(m[S.lang]) + '">' + ic("star", 18, 'style="color:' + (pin ? "#4fd1c5" : "#8d9ab5") + '" fill="' + (pin ? "#4fd1c5" : "none") + '"') + "</button></div>"; }
     var pinned = keys.filter(function (k) { return S.pins.indexOf(k) >= 0; }), rest = keys.filter(function (k) { return S.pins.indexOf(k) < 0; });
     if (pinned.length) h += '<div class="sec" style="color:#4fd1c5">' + t("pinned") + "</div>" + pinned.map(row).join("");
-    if (rest.length) h += '<div class="sec">Europe</div>' + rest.map(row).join("");
+    if (rest.length) h += '<div class="sec">' + t("region_eu") + "</div>" + rest.map(row).join("");
     return h + '<div class="empty" style="margin-top:16px;font-size:12px">' + t("more") + "</div></div>";
   }
   function vNews() {
     var h = '<div class="pad top"><h1 style="margin:0;font:700 26px var(--disp);letter-spacing:-.4px">' + t("news") + '</h1><div class="k" style="font-size:13px;margin-top:4px">' + esc(MARKETS.tr[S.lang]) + " · " + t("news_sub") + "</div>";
+    if (!paid()) return h + '<div style="margin-top:20px">' + locked("lockednews") + "</div></div>";
     if (!S.book) return h + '<div class="k" style="margin-top:20px">' + (S.err ? t("fail") : t("loading")) + "</div></div>";
     var now = new Date(), ref = now.getUTCFullYear() * 12 + now.getUTCMonth();
     function mo(s) { var a = s.split("-"); return +a[0] * 12 + (+a[1] - 1); }
@@ -285,12 +397,16 @@ nav.tabs .tree{display:none}
     return h + "</div></div>";
   }
   function vAccount() {
-    return '<div class="pad top"><h1 style="margin:0;font:700 26px var(--disp);letter-spacing:-.4px">' + t("account") + "</h1>" +
+    var h = '<div class="pad top"><div class="row between"><h1 style="margin:0;font:700 26px var(--disp);letter-spacing:-.4px">' + t("account") + "</h1>" + badge("acc-tier") + "</div>" +
       '<div class="card" style="margin-top:18px;padding:16px"><div class="row between"><div style="font-weight:600">' + t("lang") + '</div><button class="pill" id="lang">' + (S.lang === "en" ? 'EN · <b style="color:#e6ebf5">TR</b>' : '<b style="color:#e6ebf5">EN</b> · TR') + "</button></div></div>" +
-      '<div class="card" style="margin-top:10px;padding:16px"><div style="font-weight:600">' + t("acc_code") + '</div><div class="k" style="font-size:13px;margin-top:4px">' + t("acc_soon") + "</div></div>" +
-      '<div class="note" style="margin-top:18px">' + t("about") + "</div></div>";
+      '<div class="card" style="margin-top:10px;padding:16px"><div class="row between"><div style="font-weight:600">' + t("tier") + "</div>" + badge() + "</div>";
+    if (paid()) h += '<div class="k" style="font-size:13px;margin-top:8px">' + t("acc_on") + '</div><button class="btn ghost" id="signout" style="margin-top:12px">' + t("signout") + "</button>";
+    else h += '<form id="codef" style="margin-top:12px" autocomplete="off"><label class="k" for="code" style="font-size:13px">' + t("acc_code") + '</label><div class="row gap8" style="margin-top:6px"><div class="input" style="flex:1;min-width:0"><input id="code" name="code" placeholder="' + t("code_ph") + '" autocapitalize="characters" spellcheck="false" style="font-family:ui-monospace,monospace;letter-spacing:1px;min-width:0"></div><button class="btn" type="submit">' + t("unlock") + "</button></div></form>";
+    if (S.amsg) h += '<div class="k" id="codemsg" role="status" style="font-size:13px;margin-top:10px;color:' + (S.amsg === t("checking") ? "#8d9ab5" : "#f6ad55") + '">' + esc(S.amsg) + "</div>";
+    h += "</div>";
+    if (paid()) h += '<div class="card" style="margin-top:10px;padding:16px"><div style="font-weight:600">' + t("mcp") + '</div><div id="mcp-panel"></div></div>';
+    return h + '<div class="note" style="margin-top:18px">' + t("about") + "</div></div>";
   }
-
   // ---- router ----
   function render() {
     var r = location.hash.replace(/^#\/?/, ""), html, tab = "today";
@@ -301,6 +417,7 @@ nav.tabs .tree{display:none}
     else if (r === "account") { html = vAccount(); tab = "account"; }
     else html = vToday();
     document.documentElement.lang = S.lang;
+    document.title = S.lang === "tr" ? "Power Analytics · Günlük elektrik piyasası okumaları" : "Power Analytics · Daily power market readings";
     $app.innerHTML = '<div class="view">' + html + "</div>"; tabs(tab);
     bind();
   }
@@ -310,6 +427,8 @@ nav.tabs .tree{display:none}
     on("lang", function () { S.lang = S.lang === "en" ? "tr" : "en"; ls("bae-lang", S.lang); render(); });
     on("prev", function () { S.dayIdx++; render(); });
     on("next", function () { S.dayIdx = Math.max(0, S.dayIdx - 1); render(); });
+    on("signout", signOut);
+    var cf = document.getElementById("codef"); if (cf) cf.onsubmit = function (e) { e.preventDefault(); submitCode(document.getElementById("code").value); };
     $app.querySelectorAll("[data-seg]").forEach(function (b) { b.onclick = function () { S.seg = b.dataset.seg; render(); }; });
     $app.querySelectorAll("[data-frame]").forEach(function (b) { b.onclick = function () { S.frame = b.dataset.frame; S.tag = "All"; render(); }; });
     $app.querySelectorAll("[data-tag]").forEach(function (b) { b.onclick = function () { S.tag = b.dataset.tag; render(); }; });
@@ -318,6 +437,20 @@ nav.tabs .tree{display:none}
     var mq = document.getElementById("mq"); if (mq) mq.oninput = function () { S.q = mq.value; var pos = mq.selectionStart; render(); var n = document.getElementById("mq"); n.focus(); n.setSelectionRange(pos, pos); };
   }
   window.addEventListener("hashchange", function () { window.scrollTo(0, 0); render(); });
+  // ---- install as app (PWA) ----
+  var deferredInstall = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredInstall = e; });
+  window.addEventListener("appinstalled", function () { deferredInstall = null; });
+  function installHelp() {
+    var ua = navigator.userAgent || "", standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+    var msg = standalone ? t("inst_done") : /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document) ? t("inst_ios") : /android/i.test(ua) ? t("inst_and") : t("inst_desk");
+    var m = document.createElement("div"); m.className = "modal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", t("install"));
+    m.innerHTML = '<div class="box"><div style="font-weight:600;margin-bottom:10px">' + t("install") + "</div><p>" + esc(msg) + '</p><button class="btn ghost" style="width:100%">' + t("close") + "</button></div>";
+    m.onclick = function (e) { if (e.target === m || e.target.tagName === "BUTTON") m.remove(); }; document.body.appendChild(m);
+  }
+  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-install]"); if (!a) return; e.preventDefault(); closeDrawer();
+    if (deferredInstall) { var d = deferredInstall; deferredInstall = null; d.prompt(); if (d.userChoice) d.userChoice.catch(function () {}); } else installHelp(); });
+  if ("serviceWorker" in navigator && window.isSecureContext) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {}); });
   render();
 })();
 </script>
