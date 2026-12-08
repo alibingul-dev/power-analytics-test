@@ -107,6 +107,7 @@ nav.tabs .tree{display:none}
   nav.tabs .tree{display:block;margin-top:10px;border-top:1px solid var(--line2);padding-top:6px;overflow-y:auto}
   nav.tabs .tree a{flex-direction:row;height:auto;font-size:13px}
 }
+#lang{white-space:nowrap}
 /* ---- desktop layout (>= 900px): side menu, full width, post = animation left / text right ---- */
 @media(min-width:900px){
   body{background:var(--bg)}
@@ -124,6 +125,16 @@ nav.tabs .tree{display:none}
   .ncards{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
   .mk{max-width:720px}
   .fx{height:640px}
+  /* home: day nav + tabs full width on top; card left and text right start and end on one line */
+  .today-grid{grid-template-rows:min-content auto;grid-template-areas:'a a' 'b c';align-items:stretch}
+  .tg-a{max-width:none}
+  .tg-b{position:static;margin-top:18px;display:flex;flex-direction:column}
+  .tg-b{align-self:start}
+  .tg-c{margin-top:18px;padding-top:0;display:flex;flex-direction:column}
+  .tg-c .inline-post{flex:1;display:flex;flex-direction:column}
+  .tg-c .inline-post .body{flex:1;border-radius:20px;border:1px solid var(--line2);background:var(--panel);padding:18px 20px;margin:0}
+  .tg-c .inline-post .body p:first-child{margin-top:0}
+  .tg-c .inline-post .body p:last-child{margin-bottom:0}
 }
 </style>
 </head>
