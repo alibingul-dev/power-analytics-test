@@ -108,6 +108,7 @@ nav.tabs .tree{display:none}
   nav.tabs .tree a{flex-direction:row;height:auto;font-size:13px}
 }
 #lang{white-space:nowrap}
+.news-body .nitem{padding:12px 0;border-top:1px solid var(--line2)}.news-body .nitem:first-of-type{border-top:0}.news-body .nitem p{margin:6px 0}
 /* ---- desktop layout (>= 900px): side menu, full width, post = animation left / text right ---- */
 @media(min-width:900px){
   body{background:var(--bg)}
@@ -264,6 +265,24 @@ nav.tabs .tree{display:none}
   function lastUpd() { var m = S.updated || ""; (S.feed || []).forEach(function (i) { if (i.at && new Date(i.at) > new Date(m || 0)) m = i.at; }); if (!m) return "–";
     return new Intl.DateTimeFormat(S.lang === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Europe/Istanbul" }).format(new Date(m)) + " (" + t("tz") + ", UTC+3)"; }
   // news posts carry both languages in one text: EN sentence, blank line, TR sentence, blank line, hashtags
+  // news post: render the structured news list (data.news) as the body; numbers keep their units
+  function newsHtml(p) {
+    var d = p && p.data; if (!d || !d.news || !d.news.length) return "";
+    var tr = S.lang === "tr", L = tr ? "tr" : "en", nf = function (v) { return Number(v).toLocaleString(tr ? "tr-TR" : "en-GB"); };
+    var h = '<div class="body news-body">';
+    if (d.ptf) h += '<p class="k" style="margin-top:0">' + esc((tr ? "PTF " : "MCP ") + d.ptf.day + " · " + (tr ? "ort. " : "avg ") + nf(d.ptf.avg) + " TL/MWh · " + (tr ? "en düşük " : "low ") + nf(d.ptf.min) + " TL/MWh · " + (tr ? "en yüksek " : "high ") + nf(d.ptf.max) + " TL/MWh") + "</p>";
+    d.news.forEach(function (n) {
+      var x = n[L] || n.en || {}, g = n.signal || {}, big = String(x.big || "").split("|");
+      h += '<div class="nitem"><div class="row between k"><span style="color:var(--teal)">' + esc(x.tag || "") + "</span>" + (big[0] ? '<span style="color:var(--text);font-weight:600">' + esc(big[0] + (big[1] ? " " + big[1] : "")) + "</span>" : "") + "</div>" +
+        "<p>" + esc(x.sentence || "") + "</p>" +
+        (x.impact ? '<p class="k">' + (tr ? "Etki: " : "Impact: ") + esc(x.impact) + "</p>" : "") +
+        (x.why ? '<p class="k">' + (tr ? "Neden: " : "Why: ") + esc(x.why) + "</p>" : "") +
+        '<p class="k">' + esc([(tr ? g.type_tr : g.type_en), (tr ? g.dir_tr : g.dir_en), (tr ? g.period_tr : g.period_en)].filter(function (v) { return v && v !== "-"; }).join(" · ")) +
+        (n.url ? ' · <a href="' + esc(n.url) + '" target="_blank" rel="noopener" style="color:var(--teal)">' + esc(n.src || (tr ? "kaynak" : "source")) + "</a>" : "") + "</p></div>";
+    });
+    if (d.sources_line) h += '<p class="k" style="margin-bottom:0">' + (tr ? "Kaynak: " : "Source: ") + esc(d.sources_line) + "</p>";
+    return h + "</div>";
+  }
   function content(p) {
     if (p.kind !== "news") return parse(txt(p));
     var b = (p.text || "").split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x && x.charAt(0) !== "#"; });
@@ -343,16 +362,16 @@ nav.tabs .tree{display:none}
     h += '<div style="margin-top:12px"><div class="seg" role="tablist" style="grid-template-columns:repeat(' + segs.length + ',minmax(0,1fr))">' + segs.map(function (s) {
       return '<button role="tab" data-seg="' + s[0] + '" aria-selected="' + (S.seg === s[0]) + '">' + s[1] + "</button>"; }).join("") + "</div></div>";
     var p = postOf(day, S.seg);
+    if (p && day && p.day !== day && allowed(day) && allowed(p.day)) h += '<div class="k" style="margin:12px 0 0;color:#f6ad55">' + t("latest") + " " + esc(fmtDay(p.day)) + "</div>";
     h += '</div><div class="tg-b" style="margin-top:18px">';
     if (!allowed(day) || (p && !allowed(p.day))) h += locked();
     else if (!p) h += '<div class="empty">' + t("none") + "</div>";
     else { var q = content(p), tag = S.seg === "dm1" ? t("dm1tag") : S.seg === "d1" ? t("d1tag") : t("news");
       var mv = med(p);
-      if (p.day !== day) h += '<div class="k" style="margin:0 0 8px;color:#f6ad55">' + t("latest") + " " + esc(fmtDay(p.day)) + "</div>";
       h += '<a class="pcard hero" href="#/post/' + encodeURIComponent(p.key) + '"><div class="sweep" aria-hidden="true"></div><div class="row between k"><span>' + esc(fmtDay(p.analysis_date)) + '</span><span style="color:' + (S.seg === "dm1" ? "#7aa7ff" : "#4fd1c5") + '">' + tag + '</span></div><div class="t" style="font:600 18px/1.3 var(--disp)">' + esc(q.hook) + '</div>' +
         (mv && mv.src ? '<div class="media" style="margin-top:12px;border-radius:14px"><video src="' + BASE + mv.src + '" autoplay muted loop playsinline preload="metadata" aria-label="' + esc(q.hook) + '"></video></div>' : "") + "</a>";
       h += '</div><div class="tg-c">';
-      h += '<div class="inline-post">' + (q.body ? '<div class="body">' + q.body.split(/\n\n+/).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div>" : "") +
+      h += '<div class="inline-post">' + (q.body ? '<div class="body">' + q.body.split(/\n\n+/).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div>" : newsHtml(p)) +
         (q.meth ? '<div class="meth"><div class="mh">' + t("method") + '</div><div class="mb">' + esc(q.meth) + "</div></div>" : "") +
         (p.post_id ? '<a class="lbtn" target="_blank" rel="noopener" href="https://www.linkedin.com/feed/update/' + esc(p.post_id) + '/">' + t("li") + ic("ext", 14) + "</a>" : "") +
         '<div class="note">' + t("disc") + "</div></div>";
@@ -368,7 +387,7 @@ nav.tabs .tree{display:none}
     h += '<div style="flex:1"><div class="k">' + esc(M[S.lang]) + " · " + esc(fmtDay(p.analysis_date, true)) + '</div><div style="font:600 17px var(--disp)">' + esc(title((txt(p).split("\n")[0] || "").split("·").slice(1, 2).join("").trim()) || t("news")) + "</div></div></div>";
     h += '<div class="pad"><h1 class="h1">' + esc(q.hook) + "</h1><div class=\"wide\" style=\"margin-top:16px\">";
     if (md && md.src) h += '<div class="media" style="margin-top:0"><video src="' + BASE + md.src + '" poster="' + (md.poster ? BASE + md.poster : "") + '" autoplay muted loop playsinline preload="metadata"></video></div>';
-    h += '<div>' + (q.body ? '<div class="body" style="margin-top:0">' + q.body.split(/\n\n+/).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div>" : "");
+    h += '<div>' + (q.body ? '<div class="body" style="margin-top:0">' + q.body.split(/\n\n+/).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div>" : newsHtml(p));
     if (q.meth) h += '<div class="meth"><div class="mh">' + t("method") + '</div><div class="mb">' + esc(q.meth) + "</div></div>";
     if (p.post_id) h += '<a class="lbtn" target="_blank" rel="noopener" href="https://www.linkedin.com/feed/update/' + esc(p.post_id) + '/">' + t("li") + ic("ext", 14) + "</a>";
     return h + '<div class="note">' + t("disc") + "</div></div></div></div>";
