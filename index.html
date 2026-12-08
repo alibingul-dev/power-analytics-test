@@ -108,6 +108,7 @@ nav.tabs .tree{display:none}
   nav.tabs .tree a{flex-direction:row;height:auto;font-size:13px}
 }
 #lang{white-space:nowrap}
+.upd-foot{text-align:right;font-size:11px;color:var(--mute);margin-top:18px}
 .news-body .nitem{padding:12px 0;border-top:1px solid var(--line2)}.news-body .nitem:first-of-type{border-top:0}.news-body .nitem p{margin:6px 0}
 /* ---- desktop layout (>= 900px): side menu, full width, post = animation left / text right ---- */
 @media(min-width:900px){
@@ -353,7 +354,6 @@ nav.tabs .tree{display:none}
     S.dayIdx = Math.max(0, Math.min(S.dayIdx, Math.max(0, maxIdx))); var day = ds[S.dayIdx];
     var h = '<div class="fx" aria-hidden="true"><div class="orb" style="width:260px;height:260px;left:-80px;top:-40px;background:rgba(79,209,197,.26)"></div><div class="orb" style="width:220px;height:220px;right:-90px;top:140px;background:rgba(122,167,255,.2);animation-delay:-5s"></div></div>';
     h += '<div class="pad top row between" style="position:relative"><div class="row gap8"><button class="menu-btn" id="menu" aria-label="' + t("openm") + '">' + ic("menu", 20) + "</button>" + LOGO + '<div class="brand">Power <span>Analytics</span></div></div><div class="row gap8">' + badge("tb-tier") + '<button class="pill" id="lang" aria-label="' + t("lang") + '">' + (S.lang === "en" ? 'EN · <b style="color:#e6ebf5">TR</b>' : '<b style="color:#e6ebf5">EN</b> · TR') + "</button></div></div>";
-    h += '<div class="pad row gap8" style="position:relative;margin-top:16px"><span class="live"></span><span class="eyebrow" id="upd">' + t("upd") + " " + esc(lastUpd()) + "</span></div>";
     if (!S.feed) { h += '<div class="pad" style="margin-top:24px;color:#8d9ab5;font-size:14px">' + (S.err ? t("fail") : t("loading")) + "</div>"; return h; }
     h += '<div class="pad"><div class="today-grid"><div class="tg-a">';
     h += '<div class="row between" style="margin-top:18px"><button class="ibtn" id="prev" aria-label="' + t("prev") + '"' + (S.dayIdx >= maxIdx ? " disabled" : "") + ">" + ic("left", 16) + "</button>" +
@@ -376,7 +376,7 @@ nav.tabs .tree{display:none}
         (p.post_id ? '<a class="lbtn" target="_blank" rel="noopener" href="https://www.linkedin.com/feed/update/' + esc(p.post_id) + '/">' + t("li") + ic("ext", 14) + "</a>" : "") +
         '<div class="note">' + t("disc") + "</div></div>";
       if (S.seg === "news" && paid()) h += '<a class="pcard" href="#/news" style="margin-top:8px"><div class="cta" style="margin:0">' + t("allnews") + "</div></a>"; }
-    return h + "</div></div></div>";
+    return h + '</div></div><div class="upd-foot" id="upd">' + t("upd") + " " + esc(lastUpd()) + "</div></div>";
   }
   function vPost(key) {
     var p = (S.feed || []).filter(function (i) { return i.key === key; })[0];
