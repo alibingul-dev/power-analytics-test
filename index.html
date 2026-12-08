@@ -324,7 +324,7 @@ nav.tabs .tree{display:none}
 
   // ---- views ----
   function tabs(cur) {
-    $tabs.innerHTML = [["today", "#/"], ["markets", "#/markets"], ["news", "#/news"], ["account", "#/account"]].map(function (x) {
+    $tabs.innerHTML = [["today", "#/"], ["markets", "#/markets"], ["news", "#/news"], ["account", "#/account"]].filter(function (x) { return x[0] !== "news" || paid(); }).map(function (x) {
       return '<a href="' + x[1] + '"' + (x[0] === cur ? ' aria-current="page"' : "") + ">" + ic(x[0]) + t(x[0]) + "</a>"; }).join("") + badge("sb-tier") + tree();
     $tabs.setAttribute("aria-label", t("main"));
   }
@@ -356,7 +356,7 @@ nav.tabs .tree{display:none}
         (q.meth ? '<div class="meth"><div class="mh">' + t("method") + '</div><div class="mb">' + esc(q.meth) + "</div></div>" : "") +
         (p.post_id ? '<a class="lbtn" target="_blank" rel="noopener" href="https://www.linkedin.com/feed/update/' + esc(p.post_id) + '/">' + t("li") + ic("ext", 14) + "</a>" : "") +
         '<div class="note">' + t("disc") + "</div></div>";
-      if (S.seg === "news") h += '<a class="pcard" href="#/news" style="margin-top:8px"><div class="cta" style="margin:0">' + t("allnews") + "</div></a>"; }
+      if (S.seg === "news" && paid()) h += '<a class="pcard" href="#/news" style="margin-top:8px"><div class="cta" style="margin:0">' + t("allnews") + "</div></a>"; }
     return h + "</div></div></div>";
   }
   function vPost(key) {
