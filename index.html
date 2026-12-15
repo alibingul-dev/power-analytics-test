@@ -152,7 +152,7 @@ nav.tabs .tree{display:none}
   /* text column ends where the clip ends; the post body scrolls inside its frame (Ali, 15 Dec 2026) */
   .tg-c{height:calc(100vh - 240px);min-height:420px;overflow:hidden}
   .tg-c .inline-post{min-height:0}
-  .tg-c .inline-post .body{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+  .tg-c .inline-post .body{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;font-size:14px}
   .tg-c .inline-post .body::-webkit-scrollbar{display:none}   /* scrolls without a visible bar (Ali, 15 Dec 2026) */
   .tg-c .inline-post .meth,.tg-c .inline-post .lbtn,.tg-c .note{flex:none}
 }
@@ -462,6 +462,15 @@ nav.tabs .tree{display:none}
     return h + '<div class="note" style="margin-top:18px">' + t("about") + "</div></div>";
   }
   // ---- router ----
+  /* post text shrinks to fit its frame instead of scrolling (Ali, 15 Dec 2026) */
+  function fitBody() {
+    var b = document.querySelector(".tg-c .inline-post .body");
+    if (!b || !window.matchMedia("(min-width:900px)").matches) { if (b) b.style.fontSize = ""; return; }
+    var fs = 14; b.style.fontSize = fs + "px";
+    while (b.scrollHeight > b.clientHeight + 1 && fs > 10) { fs -= 0.5; b.style.fontSize = fs + "px"; }
+  }
+  window.addEventListener("resize", function () { clearTimeout(fitBody.t); fitBody.t = setTimeout(fitBody, 120); });
+  new MutationObserver(function () { clearTimeout(fitBody.m); fitBody.m = setTimeout(fitBody, 30); }).observe(document.documentElement, { childList: true, subtree: true });
   function render() {
     var r = location.hash.replace(/^#\/?/, ""), html, tab = "today";
     if (r.indexOf("go/") === 0) { var g = r.split("/"); if (MARKETS[g[1]]) { S.market = g[1]; ls("bae-market", g[1]); S.seg = g[2] || "d1"; S.dayIdx = 0; } location.replace("#/"); return; }
