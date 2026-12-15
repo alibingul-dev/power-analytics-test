@@ -151,6 +151,8 @@ nav.tabs .tree{display:none}
 (function () {
   "use strict";
   var BASE = "https://alibingul-dev.github.io/power-analytics/";
+  /* pa-media (15 Dec 2026): clip mp4/jpg live at alibingul-dev.github.io/pa-media */
+  function MU(p) { return /^media\/[^\/?#]+\.(?:mp4|jpg)$/.test(p) ? "https://alibingul-dev.github.io/pa-media/" + p : BASE + p; }
   var $app = document.getElementById("app"), $tabs = document.getElementById("tabs");
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   var S = { lang: ls("bae-lang") || "en", market: ls("bae-market") || "tr", seg: "d1", dayIdx: 0, frame: "near", tag: "All",
@@ -369,7 +371,7 @@ nav.tabs .tree{display:none}
     else { var q = content(p), tag = S.seg === "dm1" ? t("dm1tag") : S.seg === "d1" ? t("d1tag") : t("news");
       var mv = med(p);
       h += '<a class="pcard hero" href="#/post/' + encodeURIComponent(p.key) + '"><div class="sweep" aria-hidden="true"></div><div class="row between k"><span>' + esc(fmtDay(p.analysis_date)) + '</span><span style="color:' + (S.seg === "dm1" ? "#7aa7ff" : "#4fd1c5") + '">' + tag + '</span></div><div class="t" style="font:600 18px/1.3 var(--disp)">' + esc(q.hook) + '</div>' +
-        (mv && mv.src ? '<div class="media" style="margin-top:12px;border-radius:14px"><video src="' + BASE + mv.src + '" autoplay muted loop playsinline preload="metadata" aria-label="' + esc(q.hook) + '"></video></div>' : "") + "</a>";
+        (mv && mv.src ? '<div class="media" style="margin-top:12px;border-radius:14px"><video src="' + MU(mv.src) + '" autoplay muted loop playsinline preload="metadata" aria-label="' + esc(q.hook) + '"></video></div>' : "") + "</a>";
       h += '</div><div class="tg-c">';
       h += '<div class="inline-post">' + (q.body ? '<div class="body">' + q.body.split(/\n\n+/).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div>" : newsHtml(p)) +
         (q.meth ? '<div class="meth"><div class="mh">' + t("method") + '</div><div class="mb">' + esc(q.meth) + "</div></div>" : "") +
@@ -386,7 +388,7 @@ nav.tabs .tree{display:none}
     var q = content(p), md = med(p), M = MARKETS[p.country] || MARKETS.tr;
     h += '<div style="flex:1"><div class="k">' + esc(M[S.lang]) + " · " + esc(fmtDay(p.analysis_date, true)) + '</div><div style="font:600 17px var(--disp)">' + esc(title((txt(p).split("\n")[0] || "").split("·").slice(1, 2).join("").trim()) || t("news")) + "</div></div></div>";
     h += '<div class="pad"><h1 class="h1">' + esc(q.hook) + "</h1><div class=\"wide\" style=\"margin-top:16px\">";
-    if (md && md.src) h += '<div class="media" style="margin-top:0"><video src="' + BASE + md.src + '" poster="' + (md.poster ? BASE + md.poster : "") + '" autoplay muted loop playsinline preload="metadata"></video></div>';
+    if (md && md.src) h += '<div class="media" style="margin-top:0"><video src="' + MU(md.src) + '" poster="' + (md.poster ? MU(md.poster) : "") + '" autoplay muted loop playsinline preload="metadata"></video></div>';
     h += '<div>' + (q.body ? '<div class="body" style="margin-top:0">' + q.body.split(/\n\n+/).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div>" : newsHtml(p));
     if (q.meth) h += '<div class="meth"><div class="mh">' + t("method") + '</div><div class="mb">' + esc(q.meth) + "</div></div>";
     if (p.post_id) h += '<a class="lbtn" target="_blank" rel="noopener" href="https://www.linkedin.com/feed/update/' + esc(p.post_id) + '/">' + t("li") + ic("ext", 14) + "</a>";
