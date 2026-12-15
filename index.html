@@ -364,7 +364,7 @@ nav.tabs .tree{display:none}
     if (!paid()) { var n = ds.filter(function (d) { return allowed(d); }).length; maxIdx = Math.min(maxIdx, n); } // free: one step past the window shows the lock
     S.dayIdx = Math.max(0, Math.min(S.dayIdx, Math.max(0, maxIdx))); var day = ds[S.dayIdx];
     var h = '<div class="fx" aria-hidden="true"><div class="orb" style="width:260px;height:260px;left:-80px;top:-40px;background:rgba(79,209,197,.26)"></div><div class="orb" style="width:220px;height:220px;right:-90px;top:140px;background:rgba(122,167,255,.2);animation-delay:-5s"></div></div>';
-    h += '<div class="pad top row between" style="position:relative"><div class="row gap8"><button class="menu-btn" id="menu" aria-label="' + t("openm") + '">' + ic("menu", 20) + "</button>" + LOGO + '<div class="brand">Power <span>Analytics</span></div></div><div class="row gap8">' + badge("tb-tier") + '<button class="pill" id="lang" aria-label="' + t("lang") + '">' + (S.lang === "en" ? 'EN · <b style="color:#e6ebf5">TR</b>' : '<b style="color:#e6ebf5">EN</b> · TR') + "</button></div></div>";
+    h += '<div class="pad top row between" style="position:relative"><div class="row gap8"><button class="menu-btn" id="menu" aria-label="' + t("openm") + '">' + ic("menu", 20) + "</button>" + LOGO + '<div class="brand">Power <span>Analytics</span></div></div><div class="row gap8">' + badge("tb-tier") + '<button class="pill" id="lang" aria-label="' + t("lang") + '">' + ('<span data-l="en"' + (S.lang === "en" ? ' style="color:#e6ebf5;font-weight:700"' : '') + '>EN</span> · <span data-l="tr"' + (S.lang === "tr" ? ' style="color:#e6ebf5;font-weight:700"' : '') + '>TR</span>') + "</button></div></div>";
     if (!S.feed) { h += '<div class="pad" style="margin-top:24px;color:#8d9ab5;font-size:14px">' + (S.err ? t("fail") : t("loading")) + "</div>"; return h; }
     h += '<div class="pad"><div class="today-grid"><div class="tg-a">';
     h += '<div class="row between" style="margin-top:18px"><button class="ibtn" id="prev" aria-label="' + t("prev") + '"' + (S.dayIdx >= maxIdx ? " disabled" : "") + ">" + ic("left", 16) + "</button>" +
@@ -446,7 +446,7 @@ nav.tabs .tree{display:none}
   }
   function vAccount() {
     var h = '<div class="pad top"><div class="row between"><h1 style="margin:0;font:700 26px var(--disp);letter-spacing:-.4px">' + t("account") + "</h1>" + badge("acc-tier") + "</div>" +
-      '<div class="card" style="margin-top:18px;padding:16px"><div class="row between"><div style="font-weight:600">' + t("lang") + '</div><button class="pill" id="lang">' + (S.lang === "en" ? 'EN · <b style="color:#e6ebf5">TR</b>' : '<b style="color:#e6ebf5">EN</b> · TR') + "</button></div></div>" +
+      '<div class="card" style="margin-top:18px;padding:16px"><div class="row between"><div style="font-weight:600">' + t("lang") + '</div><button class="pill" id="lang">' + ('<span data-l="en"' + (S.lang === "en" ? ' style="color:#e6ebf5;font-weight:700"' : '') + '>EN</span> · <span data-l="tr"' + (S.lang === "tr" ? ' style="color:#e6ebf5;font-weight:700"' : '') + '>TR</span>') + "</button></div></div>" +
       '<div class="card" style="margin-top:10px;padding:16px"><div class="row between"><div style="font-weight:600">' + t("tier") + "</div>" + badge() + "</div>";
     if (paid()) h += '<div class="k" style="font-size:13px;margin-top:8px">' + t("acc_on") + '</div><button class="btn ghost" id="signout" style="margin-top:12px">' + t("signout") + "</button>";
     else h += '<form id="codef" style="margin-top:12px" autocomplete="off"><label class="k" for="code" style="font-size:13px">' + t("acc_code") + '</label><div class="row gap8" style="margin-top:6px"><div class="input" style="flex:1;min-width:0"><input id="code" name="code" placeholder="' + t("code_ph") + '" autocapitalize="characters" spellcheck="false" style="font-family:ui-monospace,monospace;letter-spacing:1px;min-width:0"></div><button class="btn" type="submit">' + t("unlock") + "</button></div></form>";
@@ -472,7 +472,7 @@ nav.tabs .tree{display:none}
   function on(id, f) { var e = document.getElementById(id); if (e) e.onclick = f; }
   function bind() {
     on("menu", openDrawer);
-    on("lang", function () { S.lang = S.lang === "en" ? "tr" : "en"; ls("bae-lang", S.lang); render(); });
+    on("lang", function (ev) { var l = ev && ev.target && ev.target.getAttribute && ev.target.getAttribute("data-l"); S.lang = l || (S.lang === "en" ? "tr" : "en"); ls("bae-lang", S.lang); render(); });   /* bold = current language; tapping EN or TR picks it (Ali, 15 Dec 2026) */
     on("prev", function () { S.dayIdx++; render(); });
     on("next", function () { S.dayIdx = Math.max(0, S.dayIdx - 1); render(); });
     on("signout", signOut);
