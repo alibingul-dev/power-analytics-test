@@ -59,7 +59,7 @@ a{color:var(--teal);text-decoration:none}button{font:inherit;color:inherit}
 .meth .mb{margin-top:10px;font-size:12px;line-height:1.6;color:var(--mute);white-space:pre-line}
 .tier{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font:600 10px ui-monospace,monospace;letter-spacing:.6px;white-space:nowrap}
 .tier.paid{color:var(--teal);border-color:rgba(79,209,197,.5);background:rgba(79,209,197,.1)}
-.sb-tier{display:none}
+.sb-tier{display:none}.home-link{display:none}
 .lock{display:flex;gap:12px;align-items:flex-start;line-height:1.5}.lock svg{flex:none;color:var(--amber);margin-top:2px}.lock a{display:inline-block;margin-top:6px;font-weight:600}
 .btn{height:46px;padding:0 16px;border-radius:14px;border:1px solid rgba(79,209,197,.5);background:rgba(79,209,197,.14);color:var(--teal);font-weight:600;font-size:13px;cursor:pointer}
 .btn.ghost{border-color:var(--line);background:transparent;color:var(--mute)}
@@ -117,10 +117,10 @@ nav.tabs .tree{display:none}
   .pad{padding:0 clamp(28px,4vw,64px)}
   nav.tabs{left:0;top:0;bottom:0;transform:none;width:240px;height:auto;border-radius:0;border:0;border-right:1px solid var(--line2);background:#0b1220;
     display:flex;flex-direction:column;justify-content:flex-start;gap:4px;padding:96px 14px 20px}
-  nav.tabs:before{content:"Power Analytics";position:absolute;top:30px;left:24px;font-weight:600;font-size:16px;color:var(--text)}
+  nav.tabs > a.home-link{display:block;position:absolute;top:30px;left:24px;height:auto;padding:0;font-weight:600;font-size:16px;color:var(--text);background:none;box-shadow:none}   /* brand opens the home page (Ali, 15 Dec 2026) */
   nav.tabs a{flex-direction:row;justify-content:flex-start;gap:12px;height:44px;padding:0 14px;border-radius:12px;font-size:14px}
   nav.tabs a[aria-current=page]{background:linear-gradient(90deg,rgba(79,209,197,.14),transparent);box-shadow:inset 2px 0 0 var(--teal)}
-  nav.tabs > a[href="#/"]{display:none}   /* desktop: no Today item; the market tree (Daily) is the way home (Ali, 15 Dec 2026) */
+  nav.tabs > a[href="#/"]:not(.home-link){display:none}   /* desktop: no Today item; the market tree (Daily) is the way home (Ali, 15 Dec 2026) */
   .top .brand,.top>.row>svg{display:none}
   .wide{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,1fr);gap:40px;align-items:start}.wide>*{min-width:0}
   .wide .media{position:sticky;top:24px;margin-top:0}
@@ -364,7 +364,7 @@ nav.tabs .tree{display:none}
   // ---- views ----
   function tabs(cur) {
     $tabs.innerHTML = [["today", "#/"], ["markets", "#/markets"], ["news", "#/news"], ["account", "#/account"]].filter(function (x) { return x[0] !== "news" || paid(); }).map(function (x) {
-      return '<a href="' + x[1] + '"' + (x[0] === cur ? ' aria-current="page"' : "") + ">" + ic(x[0]) + t(x[0]) + "</a>"; }).join("") + badge("sb-tier") + tree();
+      return '<a href="' + x[1] + '"' + (x[0] === cur ? ' aria-current="page"' : "") + ">" + ic(x[0]) + t(x[0]) + "</a>"; }).join("") + '<a class="home-link" href="#/">Power Analytics</a>' + badge("sb-tier") + tree();
     $tabs.setAttribute("aria-label", t("main"));
   }
   function vToday() {
