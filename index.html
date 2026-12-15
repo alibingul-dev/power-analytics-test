@@ -152,7 +152,8 @@ nav.tabs .tree{display:none}
   /* text column ends where the clip ends; the post body scrolls inside its frame (Ali, 15 Dec 2026) */
   .tg-c{height:calc(100vh - 240px);min-height:420px;overflow:hidden}
   .tg-c .inline-post{min-height:0}
-  .tg-c .inline-post .body{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
+  .tg-c .inline-post .body{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+  .tg-c .inline-post .body::-webkit-scrollbar{display:none}   /* scrolls without a visible bar (Ali, 15 Dec 2026) */
   .tg-c .inline-post .meth,.tg-c .inline-post .lbtn,.tg-c .note{flex:none}
 }
 .hk2{display:none}
