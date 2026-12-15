@@ -467,8 +467,10 @@ nav.tabs .tree{display:none}
   function fitBody() {
     var b = document.querySelector(".tg-c .inline-post .body");
     if (!b || !window.matchMedia("(min-width:900px)").matches) { if (b) b.style.fontSize = ""; return; }
+    var c = b.closest(".tg-c"); if (c) c.style.height = "";
     var fs = 14; b.style.fontSize = fs + "px";
-    while (b.scrollHeight > b.clientHeight + 1 && fs > 10) { fs -= 0.5; b.style.fontSize = fs + "px"; }
+    while (b.scrollHeight > b.clientHeight + 1 && fs > 11) { fs -= 0.5; b.style.fontSize = fs + "px"; }
+    if (b.scrollHeight > b.clientHeight + 1 && c) c.style.height = "auto";   // too long even at 11 px: the column grows instead of hiding text
   }
   window.addEventListener("resize", function () { clearTimeout(fitBody.t); fitBody.t = setTimeout(fitBody, 120); });
   new MutationObserver(function () { clearTimeout(fitBody.m); fitBody.m = setTimeout(fitBody, 30); }).observe(document.documentElement, { childList: true, subtree: true });
