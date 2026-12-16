@@ -18,6 +18,14 @@ for j in range(E.idx(2018, 1), E.LAST + 1):
 
 fwd = [{"m": E.key(j), "lo": R(v["lo"]), "base": R(v["base"]), "hi": R(v["hi"])} for j, v in fc.items()]
 y27 = [v["base"] for j, v in fc.items() if E.ym(j)[0] == 2027]
+import calendar
+def hrs(j): y, m = E.ym(j); return calendar.monthrange(y, m)[1] * 24
+def blk(name, js):
+    H = sum(hrs(j) for j in js); hmax = max(j - t for j in js)
+    a = lambda k: R(sum(fc[j][k] * hrs(j) for j in js) / H)
+    return {"name": name, "hours": H, "lo": a("lo"), "base": a("base"), "hi": a("hi"), "max_h": hmax, "tested": hmax <= 24}
+blocks = [blk(f"Q{q}-27", [E.idx(2027, m) for m in range(3 * q - 2, 3 * q + 1)]) for q in (1, 2, 3, 4)]
+blocks += [blk(f"Cal-{str(y)[2:]}", [E.idx(y, m) for m in range(1, 13)]) for y in (2027, 2028, 2029, 2030)]
 
 out = {
     "market": "Greece", "zone": "GR", "unit": "€/MWh",
@@ -29,7 +37,7 @@ out = {
     "metrics": [{"h": l, "n": v["n"], "mae": R(v["mae"]), "bias": R(v["bias"]), "mape": R(100 * v["mape"]),
                  "cov": R(100 * v["cov"]), "dir": R(100 * v["dir"]), "naive_last": R(v["nv_last"]),
                  "naive_best": R(min(v["nv_last"], v["nv_yoy"], v["nv_avg12"]))} for l, v in ev.items()],
-    "forward": fwd,
+    "forward": fwd, "blocks": blocks,
     "avg2027": R(st.mean(y27)),
     "drivers": {"G": R(inf["G"]), "Gbar": R(inf["Gbar"]), "k12": R(inf["k12"], 2), "kLR": R(inf["kLR"], 2),
                 "sigma": R(100 * inf["sigma"]), "w": E.WSEL[t], "kband": R(inf["kband"], 2)},

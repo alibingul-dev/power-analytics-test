@@ -44,7 +44,7 @@ a{color:var(--navy)}
 <body>
 <div class="flag" style="margin:0 0 12px">Under test. This page is being checked before it becomes a product; numbers and layout may change.</div>
 <h1>Greece: monthly power price outlook</h1>
-<p class="sub">Monthly average day-ahead price for the Greek bidding zone, in €/MWh, out to December 2028. The same engine as the Türkiye outlook: price ≈ k × G, where G is the gas cost of a power plant and k is the price-to-gas ratio. The backtest comes first, so you can check the engine before you read the forward curve.</p>
+<p class="sub">Monthly average day-ahead price for the Greek bidding zone, in €/MWh, out to December 2030. The same engine as the Türkiye outlook: price ≈ k × G, where G is the gas cost of a power plant and k is the price-to-gas ratio. The backtest comes first, so you can check the engine before you read the forward curve.</p>
 <div class="kpis" id="kpis"></div>
 <div id="flag"></div>
 
@@ -56,15 +56,19 @@ a{color:var(--navy)}
 <div class="tbl"><table id="t1"></table></div>
 <p class="note">Error is the mean absolute gap between forecast and actual, in €/MWh. The naive benchmark repeats the last known month. Direction hit is the share of forecasts that called the move up or down correctly.</p>
 
-<h2>2. Forward curve</h2>
+<h2>2. Quarters and years</h2>
+<p class="note">Hour-weighted averages of the monthly outlook. The backtest covers forecasts up to 24 months ahead; anything further out is an untested scenario.</p>
+<div class="tbl"><table id="tq"></table></div>
+
+<h2>3. Forward curve</h2>
 <div class="box"><svg id="c2" viewBox="0 0 900 320"></svg>
 <div class="leg"><span><i style="background:var(--fg)"></i>Actual (€/MWh)</span><span><i style="background:var(--navy)"></i>Outlook, central (€/MWh)</span><span><i style="background:var(--band);height:10px"></i>Outlook band, middle 50% (€/MWh)</span><span><i style="background:var(--accent);height:8px;width:8px;border-radius:50%"></i>Month to date (€/MWh)</span></div></div>
 <div class="tbl"><table id="t2"></table></div>
 
-<h2>3. What drives it</h2>
+<h2>4. What drives it</h2>
 <div class="tbl"><table id="t3"></table></div>
 
-<h2>4. Method and limits</h2>
+<h2>5. Method and limits</h2>
 <p class="note" id="meth"></p>
 <p class="note" id="src"></p>
 <div class="tip" id="tip"></div>
@@ -77,7 +81,7 @@ fetch("gr/outlook.json",{cache:"no-store"}).then(r=>r.json()).then(D=>{
  const K=[["Last full month, "+ml(last.m),E(last.price)+" €/MWh","Actual"],
   ["Month to date, "+ml(D.mtd.m),E(D.mtd.price)+" €/MWh","Incomplete month"],
   ["Outlook, "+ml(f0.m),E(f0.base)+" €/MWh",E(f0.lo)+"–"+E(f0.hi)+" €/MWh band"],
-  ["2027 average, outlook",E(D.avg2027)+" €/MWh","Simple mean of 12 months"],
+  ["Cal-27, outlook",E(D.blocks.find(b=>b.name==="Cal-27").base)+" €/MWh","Hour-weighted"],
   ["Backtest error, 2–3 months ahead",E(m3.mae)+" €/MWh","Naive: "+E(m3.naive_last)+" €/MWh"]];
  $("#kpis").innerHTML=K.map((k,i)=>`<div class="kpi" style="animation-delay:${i*.08}s"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join("");
  if(D.mtd.price>f0.hi)$("#flag").innerHTML=`<div class="flag">${ml(D.mtd.m)} so far is ${E(D.mtd.price)} €/MWh, above the top of this month's band (${E(f0.hi)} €/MWh). Gas has kept rising since the last gas data point, so the engine is likely low for the coming months.</div>`;
@@ -111,8 +115,9 @@ fetch("gr/outlook.json",{cache:"no-store"}).then(r=>r.json()).then(D=>{
  const rows2=recent.concat(D.forward.map(r=>({m:r.m,c:r.base,b:[r.lo,r.hi]})));
  rows2[recent.length-1].c=recent[recent.length-1].act;
  chart($("#c2"),rows2,r=>r.act,r=>r.c,r=>r.b,[{m:D.mtd.m,v:D.mtd.price}]);
- $("#t2").innerHTML="<tr><th>Month</th><th>Low (€/MWh)</th><th>Central (€/MWh)</th><th>High (€/MWh)</th></tr>"+D.forward.map(r=>`<tr><td>${ml(r.m)}</td><td>${E(r.lo)}</td><td>${E(r.base)}</td><td>${E(r.hi)}</td></tr>`).join("");
+ $("#t2").innerHTML="<tr><th>Month</th><th>Low (€/MWh)</th><th>Central (€/MWh)</th><th>High (€/MWh)</th></tr>"+D.forward.map((r,i)=>`<tr${i>=24?' style="opacity:.6"':''}><td>${ml(r.m)}${i>=24?" (untested)":""}</td><td>${E(r.lo)}</td><td>${E(r.base)}</td><td>${E(r.hi)}</td></tr>`).join("");
 
+ $("#tq").innerHTML="<tr><th>Product</th><th>Hours (h)</th><th>Low (€/MWh)</th><th>Central (€/MWh)</th><th>High (€/MWh)</th><th>Tested</th></tr>"+D.blocks.map(b=>`<tr><td>${b.name}</td><td>${b.hours.toLocaleString("en-GB")}</td><td>${E(b.lo)}</td><td>${E(b.base)}</td><td>${E(b.hi)}</td><td>${b.tested?"Yes":"No, "+b.max_h+" months ahead"}</td></tr>`).join("");
  const d=D.drivers;
  $("#t3").innerHTML="<tr><th>Driver</th><th>Today</th><th>Long run</th><th>What it means</th></tr>"+
   [["Gas cost of a power plant, G",E(d.G)+" €/MWh",E(d.Gbar)+" €/MWh (36-month mean)","EU gas price turned into the cost of one MWh of power at 52% efficiency. Twice its 3-year mean: the anchor is high."],

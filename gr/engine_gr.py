@@ -19,7 +19,7 @@ for k in KEYS:
     kk = k if k in Gs else max(x for x in Gs if x <= k)        # Kas-26 gazı yok → Eki-26 taşınır
     fx = F.get(k, F[max(x for x in F if x <= k)])
     GU.append(Gs[kk] / fx * MMBTU_MWH / EFF); GAS_CARRY.append(kk != k)
-LAST = len(KEYS) - 1; END = idx(2028, 12)
+LAST = len(KEYS) - 1; END = idx(2030, 12)
 ORIG = list(range(idx(2017, 12), LAST + 1)); Z = 0.6745
 BUCK = [(1, 1, "1 ay"), (2, 3, "2–3 ay"), (4, 6, "4–6 ay"), (7, 12, "7–12 ay"), (13, 24, "13–24 ay")]
 def bucket(h): return next((l for a, b, l in BUCK if a <= h <= b), "25+ ay")
