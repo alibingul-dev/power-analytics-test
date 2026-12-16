@@ -2,11 +2,15 @@
 Fiyat ≈ k × G. G = AB gazı (€/MWh_el, %52 verim), k = fiyat/G. Tavan yok (AB uyumlu tavan aylık ortalamayı bağlamaz), kur yok (€).
 Walk-forward: tahmin günü t'de yalnız <= t verisi. İlk tahmin günü 2017-12, son 2026-11.
 """
-import json, math, statistics as st, sys
+import json, math, statistics as st, sys, os
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data import PRICE, GAS, FX, PRICE_MTD, parse
 
 P, Gs, F = parse(PRICE), parse(GAS), parse(FX)
+_dj = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json")
+if os.path.exists(_dj):                                   # fetch.py çıktısı varsa o (otomatik akış), yoksa data.py tohumu
+    _d = json.load(open(_dj)); P, Gs, F = _d["price"], _d["gas"], _d["fx"]
+    if _d.get("mtd"): PRICE_MTD = tuple(_d["mtd"])
 KEYS = sorted(P)
 Y0 = int(KEYS[0][:4])
 USD = [P[k] for k in KEYS]                 # isim TR motoruyla uyum için; birim €/MWh
@@ -56,7 +60,7 @@ def forecast(t, w0, prev, rk=0.92, rg=0.95):
         sig_h = sig * math.sqrt(min(h, 36) / 12)
         lo = base * math.exp(-Z * sig_h * kb); hi = base * math.exp(Z * sig_h * kb)   # simetrik log bant: tavansız piyasada çarpık bant patlıyor (test 16 Ara)
         out[j] = dict(lo=lo, base=base, hi=hi, w=base, sig_h=sig_h)
-    return out, dict(k12=k12, kLR=kLR, G=GU[t], Gbar=Gb, sigma=sig, kband=kb, shape=sh)
+    return out, dict(k12=k12, kLR=kLR, G=GU[t], Gbar=Gb, sigma=sig, kband=kb, shape=sh, Dt=Dt)
 
 
 def run(w):

@@ -7,127 +7,282 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;
- --bg:#0E1520;--card:#16202E;--surface-2:#1D2A3B;--line:#26364B;--fg:#E6EDF5;--muted:#8A9BB0;--accent:#FBBF24;--navy:#38BDF8;--good:#34D399;--bad:#F43F5E;--band:rgba(56,189,248,.16);
+ --bg:#0E1520;--card:#16202E;--surface-2:#1D2A3B;--line:#26364B;--fg:#E6EDF5;--muted:#8A9BB0;--accent:#FBBF24;--navy:#38BDF8;--good:#34D399;--bad:#F43F5E;--band:rgba(56,189,248,.16);--band2:rgba(56,189,248,.08);--input:#1D2A3B;
  --font:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;--display:Archivo,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--r-m:10px;--ease-out:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;overflow-x:clip}
-body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;padding:24px clamp(16px,3vw,48px) 60px;-webkit-font-smoothing:antialiased}
-h1{font-family:var(--display);font-size:28px;margin:0;font-weight:800;letter-spacing:-.02em}
-h2{font-family:var(--display);font-size:18px;margin:28px 0 6px;font-weight:600}
-.sub{color:var(--muted);font-size:14px;max-width:90ch;margin:4px 0 16px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);padding:10px 12px;animation:in .9s var(--ease-out) both}
-.kpi .l{font-size:13px;color:var(--muted)}
-.kpi .v{font:500 22px/1.15 var(--mono);margin-top:2px;font-variant-numeric:tabular-nums}
-.kpi .d{font-size:12.5px;color:var(--muted);margin-top:2px}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);padding:12px;margin:10px 0 14px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;align-items:center;font-size:13px;color:var(--muted)}
-.chips button{font:500 13px var(--font);padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
-.chips button[aria-pressed=true]{border-color:var(--navy);color:var(--fg);background:var(--surface-2)}
-svg{display:block;width:100%;height:auto}
-svg text{font:11px var(--mono);fill:var(--muted)}
-.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:6px}
-.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
-.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r-m)}
-table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
-th{background:var(--surface-2);font-weight:600;text-align:right;padding:8px 10px;white-space:nowrap}
-td{padding:6px 10px;border-top:1px solid var(--line);text-align:right;font-family:var(--mono);white-space:nowrap}
-th:first-child,td:first-child{text-align:left;font-family:var(--font)}
-.win{color:var(--good)}.lose{color:var(--bad)}
-.note{color:var(--muted);font-size:13.5px;max-width:95ch}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;padding:20px clamp(14px,3vw,40px) 60px;-webkit-font-smoothing:antialiased}
+h1{font-family:var(--display);font-size:26px;margin:0;font-weight:800;letter-spacing:-.02em}
+h2{font-family:var(--display);font-size:17px;margin:24px 0 6px;font-weight:600}
+h3{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.sub{color:var(--muted);font-size:14px;max-width:92ch;margin:4px 0 12px}
 .flag{border-left:3px solid var(--accent);padding:6px 10px;background:var(--surface-2);border-radius:6px;font-size:13.5px;margin:10px 0}
+.tabs{display:flex;gap:6px;margin:14px 0 6px;flex-wrap:wrap;align-items:center}
+.tabs button{font:600 14px var(--font);padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+.tabs .dl{margin-left:auto;border-color:var(--good);color:var(--good);background:transparent}
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;margin-top:10px}
+@media (max-width:980px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);padding:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin-bottom:8px}
+.row label{font-size:13.5px}.row small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3}
+input[type=number],select{width:100%;font:500 14px var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:var(--fg)}
+input.chg{border-color:var(--accent)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--navy);outline-offset:1px}
+.btn{font:600 13px var(--font);padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);cursor:pointer}
+details{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}summary{cursor:pointer;font-size:13px;color:var(--muted);margin-bottom:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);padding:9px 12px;animation:in .8s var(--ease-out) both}
+.kpi .l{font-size:12.5px;color:var(--muted)}.kpi .v{font:500 21px/1.15 var(--mono);margin-top:2px}.kpi .d{font-size:12px;color:var(--muted);margin-top:2px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);padding:12px;margin:8px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;align-items:center;font-size:13px;color:var(--muted)}
+.chips button{font:500 13px var(--font);padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--navy);color:var(--fg);background:var(--surface-2)}
+svg{display:block;width:100%;height:auto}svg text{font:11px var(--mono);fill:var(--muted)}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);margin:6px 0 12px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{background:var(--surface-2);font-weight:600;text-align:right;padding:7px 9px;white-space:nowrap}
+td{padding:5px 9px;border-top:1px solid var(--line);text-align:right;font-family:var(--mono);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;font-family:var(--font)}
+td.txt{text-align:left;font-family:var(--font);white-space:normal}
+td input{width:86px;padding:3px 6px;font-size:13px}
+.win{color:var(--good)}.lose{color:var(--bad)}.dim{opacity:.55}
+.note{color:var(--muted);font-size:13.5px;max-width:95ch}
+.ass p{margin:0 0 10px;max-width:95ch}.ass b{color:var(--fg)}
+ol.why{padding-left:20px;max-width:95ch}ol.why li{margin-bottom:10px}
 .tip{position:fixed;pointer-events:none;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font:12px var(--mono);display:none;z-index:9}
 a{color:var(--navy)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="flag" style="margin:0 0 12px">Under test. This page is being checked before it becomes a product; numbers and layout may change.</div>
+<div class="flag" style="margin:0 0 10px">Under test. This page is being checked before it becomes a product; numbers and layout may change.</div>
 <h1>Greece: monthly power price outlook</h1>
-<p class="sub">Monthly average day-ahead price for the Greek bidding zone, in €/MWh, out to December 2030. The same engine as the Türkiye outlook: price ≈ k × G, where G is the gas cost of a power plant and k is the price-to-gas ratio. The backtest comes first, so you can check the engine before you read the forward curve.</p>
-<div class="kpis" id="kpis"></div>
-<div id="flag"></div>
+<p class="sub">Monthly base-load average of the Greek day-ahead price, in €/MWh, to December 2030. Price ≈ k × G: G is the gas cost of a power plant, k is the price-to-gas ratio. Put in your own gas curve and the page turns it into a Greek power fair value.</p>
+<div class="tabs" role="tablist">
+ <button id="tLive" role="tab" aria-selected="true">Live</button>
+ <button id="tBt" role="tab" aria-selected="false">Backtest</button>
+ <button id="tWhy" role="tab" aria-selected="false">Why it misses</button>
+ <button class="dl" id="csv">Download CSV</button>
+</div>
 
-<h2>1. Backtest: what we said, what happened</h2>
-<p class="note">Walk-forward since January 2018: each month's forecast uses only data available at the time. Pick how far ahead the forecast was made.</p>
+<!-- ================= LIVE ================= -->
+<section id="pLive">
+<div id="mtdFlag"></div>
+<div class="wrap">
+ <div>
+  <div class="panel">
+   <h3>Inputs</h3>
+   <p class="note" style="margin:0 0 10px;font-size:12.5px">Defaults are the engine's own values for this run. A changed box turns yellow.</p>
+   <div class="row"><label for="gNow">Gas price now<small>€/MWh thermal, month ahead</small></label><input type="number" id="gNow" step="0.5"></div>
+   <div class="row"><label for="gLR">Gas price long run<small>€/MWh thermal, 36-month mean</small></label><input type="number" id="gLR" step="0.5"></div>
+   <div class="row"><label for="rg">Gas reversion per month<small>1.00 = gas stays where it is</small></label><input type="number" id="rg" step="0.01" min="0" max="1"></div>
+   <div class="row"><label for="eff">Gas plant efficiency<small>%, thermal to power</small></label><input type="number" id="eff" step="1" min="30" max="65"></div>
+   <div class="row"><label for="k12">Price-to-gas ratio now<small>k, last 12 months</small></label><input type="number" id="k12" step="0.01"></div>
+   <div class="row"><label for="kLR">Price-to-gas ratio long run<small>k, median since 2015</small></label><input type="number" id="kLR" step="0.01"></div>
+   <div class="row"><label for="rk">Ratio reversion per month<small>1.00 = k stays where it is</small></label><input type="number" id="rk" step="0.01" min="0" max="1"></div>
+   <div class="row"><label for="w">Persistence weight<small>how much next month leans on this month</small></label><input type="number" id="w" step="0.1" min="0" max="1"></div>
+   <details><summary>Your gas curve (overrides the reversion path)</summary>
+    <p class="note" style="font-size:12.5px;margin:0 0 8px">Type your desk's TTF or Greek gas forward, €/MWh thermal. A filled quarter wins over its year; empty products keep the reversion path.</p>
+    <div id="gasCurve"></div>
+   </details>
+   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="reset">Reset to engine defaults</button></div>
+  </div>
+  <div class="panel" style="margin-top:12px"><h3>Run</h3><div class="note" id="runInfo" style="font-size:13px"></div></div>
+ </div>
+ <div>
+  <div class="kpis" id="kpis"></div>
+  <div class="box"><svg id="cLive" viewBox="0 0 900 300"></svg>
+   <div class="leg"><span><i style="background:var(--fg)"></i>Actual (€/MWh)</span><span><i style="background:var(--navy)"></i>Central (€/MWh)</span><span><i style="background:var(--band);height:10px"></i>P25 to P75 (€/MWh)</span><span><i style="background:var(--band2);height:10px"></i>P10 to P90 (€/MWh)</span><span><i style="background:var(--muted);height:2px"></i>Engine default (€/MWh)</span><span><i style="background:var(--accent);height:8px;width:8px;border-radius:50%"></i>Month to date (€/MWh)</span></div></div>
+  <h2>Products</h2>
+  <p class="note">Hour-weighted base-load averages. Type the market price to see the model's spread. Gas delta: how many €/MWh the product moves for +1 €/MWh thermal on gas.</p>
+  <div class="tbl"><table id="tProd"></table></div>
+  <h2>Monthly</h2>
+  <div class="tbl" style="max-height:420px;overflow-y:auto"><table id="tMon"></table></div>
+  <h2>Live track record</h2>
+  <div id="live"></div>
+ </div>
+</div>
+</section>
+
+<!-- ================= BACKTEST ================= -->
+<section id="pBt" hidden>
+<div class="kpis" id="btK"></div>
+<h2>Assessment</h2>
+<div class="panel ass" id="assess"></div>
+<h2>What we said, what happened</h2>
 <div class="chips" id="hz"><span>Made</span></div>
-<div class="box"><svg id="c1" viewBox="0 0 900 320"></svg>
-<div class="leg"><span><i style="background:var(--fg)"></i>Actual (€/MWh)</span><span><i style="background:var(--navy)"></i>Forecast, central (€/MWh)</span><span><i style="background:var(--band);height:10px"></i>Forecast band, middle 50% (€/MWh)</span></div></div>
-<div class="tbl"><table id="t1"></table></div>
-<p class="note">Error is the mean absolute gap between forecast and actual, in €/MWh. The naive benchmark repeats the last known month. Direction hit is the share of forecasts that called the move up or down correctly.</p>
+<div class="box"><svg id="cBt" viewBox="0 0 900 300"></svg>
+ <div class="leg"><span><i style="background:var(--fg)"></i>Actual (€/MWh)</span><span><i style="background:var(--navy)"></i>Forecast, central (€/MWh)</span><span><i style="background:var(--band);height:10px"></i>P25 to P75 (€/MWh)</span></div></div>
+<h2>Accuracy by horizon</h2>
+<div class="tbl"><table id="tMet"></table></div>
+<p class="note">Error = mean absolute gap to the actual month, €/MWh. Naive = last known month held flat. Skill = how much smaller the engine's error is than naive's. Coverage: share of actual months inside the band; the target is 50% for P25 to P75 and 80% for P10 to P90.</p>
+<h2>By period</h2>
+<div class="tbl"><table id="tPer"></table></div>
+</section>
 
-<h2>2. Quarters and years</h2>
-<p class="note">Hour-weighted averages of the monthly outlook. The backtest covers forecasts up to 24 months ahead; anything further out is an untested scenario.</p>
-<div class="tbl"><table id="tq"></table></div>
-
-<h2>3. Forward curve</h2>
-<div class="box"><svg id="c2" viewBox="0 0 900 320"></svg>
-<div class="leg"><span><i style="background:var(--fg)"></i>Actual (€/MWh)</span><span><i style="background:var(--navy)"></i>Outlook, central (€/MWh)</span><span><i style="background:var(--band);height:10px"></i>Outlook band, middle 50% (€/MWh)</span><span><i style="background:var(--accent);height:8px;width:8px;border-radius:50%"></i>Month to date (€/MWh)</span></div></div>
-<div class="tbl"><table id="t2"></table></div>
-
-<h2>4. What drives it</h2>
-<div class="tbl"><table id="t3"></table></div>
-
-<h2>5. Method and limits</h2>
+<!-- ================= WHY ================= -->
+<section id="pWhy" hidden>
+<h2>Where the error comes from</h2>
+<p class="note">Each backtest miss is split in two: how wrong the gas path was, and how wrong the price-to-gas ratio was. "Explains" is the share of the miss's variation that the part accounts for.</p>
+<div class="tbl"><table id="tAttr"></table></div>
+<h2>Reasons, in order of size</h2>
+<ol class="why" id="why"></ol>
+<h2>The ten largest misses (3 months ahead)</h2>
+<div class="tbl"><table id="tWorst"></table></div>
+<h2>Method, data and limits</h2>
 <p class="note" id="meth"></p>
 <p class="note" id="src"></p>
+</section>
 <div class="tip" id="tip"></div>
+
 <script>
-const $=s=>document.querySelector(s),E=v=>v==null?"–":Number(v).toLocaleString("en-GB",{minimumFractionDigits:1,maximumFractionDigits:1});
+const $=s=>document.querySelector(s),E=(v,d=1)=>v==null||isNaN(v)?"–":Number(v).toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
+const S=v=>(v>0?"+":v<0?"−":"")+E(Math.abs(v));
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],ml=m=>MON[+m.slice(5)-1]+"-"+m.slice(2,4);
 const HZ={"1 ay":"1 month","2–3 ay":"2–3 months","4–6 ay":"4–6 months","7–12 ay":"7–12 months","13–24 ay":"13–24 months","Tümü":"All"};
-fetch("gr/outlook.json",{cache:"no-store"}).then(r=>r.json()).then(D=>{
- const last=D.hist[D.hist.length-1],f0=D.forward[0],m3=D.metrics.find(x=>x.h==="2–3 ay");
- const K=[["Last full month, "+ml(last.m),E(last.price)+" €/MWh","Actual"],
-  ["Month to date, "+ml(D.mtd.m),E(D.mtd.price)+" €/MWh","Incomplete month"],
-  ["Outlook, "+ml(f0.m),E(f0.base)+" €/MWh",E(f0.lo)+"–"+E(f0.hi)+" €/MWh band"],
-  ["Cal-27, outlook",E(D.blocks.find(b=>b.name==="Cal-27").base)+" €/MWh","Hour-weighted"],
-  ["Backtest error, 2–3 months ahead",E(m3.mae)+" €/MWh","Naive: "+E(m3.naive_last)+" €/MWh"]];
- $("#kpis").innerHTML=K.map((k,i)=>`<div class="kpi" style="animation-delay:${i*.08}s"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join("");
- if(D.mtd.price>f0.hi)$("#flag").innerHTML=`<div class="flag">${ml(D.mtd.m)} so far is ${E(D.mtd.price)} €/MWh, above the top of this month's band (${E(f0.hi)} €/MWh). Gas has kept rising since the last gas data point, so the engine is likely low for the coming months.</div>`;
+const Z50=0.6745,Z80=1.2816;
+let D,ST,DEF,CUR,PRODS,MKT={},GC={};
 
- const W=900,H=320,P={l:52,r:14,t:26,b:28};
- function chart(svg,rows,act,cen,band,dots){
-  const xs=rows.map(r=>r.m),n=xs.length,ys=[];rows.forEach(r=>[act(r),...(band(r)||[]),cen(r)].forEach(v=>v!=null&&ys.push(v)));(dots||[]).forEach(d=>ys.push(d.v));
-  const ymax=Math.ceil(Math.max(...ys)/50)*50,X=i=>P.l+(W-P.l-P.r)*i/(n-1),Y=v=>H-P.b-(H-P.t-P.b)*v/ymax;
-  let g="";for(let v=0;v<=ymax;v+=ymax>400?100:50)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
-  g+=`<text x="4" y="${P.t-12}" text-anchor="start">€/MWh</text>`;
-  xs.forEach((m,i)=>{if(m.endsWith("-01"))g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${m.slice(0,4)}</text>`});
-  const seg=(fn)=>{let d="",on=false;rows.forEach((r,i)=>{const v=fn(r);if(v==null){on=false;return}d+=(on?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1);on=true});return d};
-  const bi=rows.map((r,i)=>[i,band(r)]).filter(x=>x[1]);
-  if(bi.length)g+=`<path d="M${bi.map(([i,b])=>X(i).toFixed(1)+","+Y(b[1]).toFixed(1)).join("L")}L${bi.slice().reverse().map(([i,b])=>X(i).toFixed(1)+","+Y(b[0]).toFixed(1)).join("L")}Z" fill="var(--band)"/>`;
-  g+=`<path d="${seg(cen)}" fill="none" stroke="var(--navy)" stroke-width="2"/><path d="${seg(act)}" fill="none" stroke="var(--fg)" stroke-width="1.6"/>`;
-  (dots||[]).forEach(d=>{const i=xs.indexOf(d.m);if(i>=0)g+=`<circle cx="${X(i)}" cy="${Y(d.v)}" r="4.5" fill="var(--accent)"/>`});
-  g+=`<rect x="${P.l}" y="${P.t}" width="${W-P.l-P.r}" height="${H-P.t-P.b}" fill="transparent" class="hit"/>`;
-  svg.innerHTML=g;
-  const tip=$("#tip");svg.querySelector(".hit").onmousemove=e=>{const b=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round(((e.clientX-b.left)/b.width*W-P.l)/(W-P.l-P.r)*(n-1)))),r=rows[i],bd=band(r);
-   tip.style.display="block";tip.style.left=e.clientX+12+"px";tip.style.top=e.clientY+12+"px";
-   tip.innerHTML=`${ml(r.m)}<br>Actual ${E(act(r))} €/MWh<br>Central ${E(cen(r))} €/MWh${bd?`<br>Band ${E(bd[0])}–${E(bd[1])} €/MWh`:""}`};
-  svg.querySelector(".hit").onmouseleave=()=>tip.style.display="none"}
+/* ---------- tabs ---------- */
+const TABS=[["tLive","pLive"],["tBt","pBt"],["tWhy","pWhy"]];
+TABS.forEach(([b,p])=>$("#"+b).onclick=()=>{TABS.forEach(([b2,p2])=>{$("#"+b2).setAttribute("aria-selected",b2===b);$("#"+p2).hidden=b2!==b});});
 
- let h=3;const hz=$("#hz");
- [1,3,6,12].forEach(x=>{const b=document.createElement("button");b.textContent=x+(x>1?" months":" month")+" before";b.setAttribute("aria-pressed",x===h);b.onclick=()=>{h=x;hz.querySelectorAll("button").forEach(y=>y.setAttribute("aria-pressed",y===b));draw1()};hz.appendChild(b)});
- const draw1=()=>chart($("#c1"),D.score,r=>r.act,r=>r["h"+h]?r["h"+h][1]:null,r=>r["h"+h]?[r["h"+h][0],r["h"+h][2]]:null);draw1();
- $("#t1").innerHTML="<tr><th>Made ahead</th><th>Forecasts</th><th>Error, engine (€/MWh)</th><th>Error, naive (€/MWh)</th><th>Bias (€/MWh)</th><th>Inside band (%)</th><th>Direction hit (%)</th></tr>"+
-  D.metrics.map(m=>`<tr><td>${HZ[m.h]||m.h}</td><td>${m.n}</td><td class="${m.mae<=m.naive_last?"win":"lose"}">${E(m.mae)}</td><td>${E(m.naive_last)}</td><td>${(m.bias>0?"+":"")+E(m.bias)}</td><td>${E(m.cov)}</td><td>${E(m.dir)}</td></tr>`).join("");
+/* ---------- chart ---------- */
+const W=900,H=300,P={l:52,r:14,t:26,b:26};
+function chart(svg,rows,o){
+ const n=rows.length,ys=[];rows.forEach(r=>{["a","c","d"].forEach(k=>r[k]!=null&&ys.push(r[k]));(r.b2||r.b||[]).forEach(v=>ys.push(v))});(o.dots||[]).forEach(d=>ys.push(d.v));
+ const ymax=Math.ceil(Math.max(...ys)/50)*50,X=i=>P.l+(W-P.l-P.r)*i/Math.max(1,n-1),Y=v=>H-P.b-(H-P.t-P.b)*Math.max(0,v)/ymax;
+ let g="",st=ymax>600?200:ymax>300?100:50;
+ for(let v=0;v<=ymax;v+=st)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ g+=`<text x="4" y="${P.t-12}">€/MWh</text>`;
+ rows.forEach((r,i)=>{if(r.m.endsWith("-01"))g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${r.m.slice(0,4)}</text>`});
+ const area=(k,fill)=>{const bi=rows.map((r,i)=>[i,r[k]]).filter(x=>x[1]);if(bi.length)g+=`<path d="M${bi.map(([i,b])=>X(i).toFixed(1)+","+Y(b[1]).toFixed(1)).join("L")}L${bi.slice().reverse().map(([i,b])=>X(i).toFixed(1)+","+Y(b[0]).toFixed(1)).join("L")}Z" fill="${fill}"/>`};
+ const line=(k,st,wd,da)=>{let d="",on=false;rows.forEach((r,i)=>{const v=r[k];if(v==null){on=false;return}d+=(on?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1);on=true});if(d)g+=`<path d="${d}" fill="none" stroke="${st}" stroke-width="${wd}"${da?` stroke-dasharray="${da}"`:""}/>`};
+ area("b2","var(--band2)");area("b","var(--band)");line("d","var(--muted)",1.3,"4 4");line("c","var(--navy)",2);line("a","var(--fg)",1.6);
+ (o.dots||[]).forEach(d=>{const i=rows.findIndex(r=>r.m===d.m);if(i>=0)g+=`<circle cx="${X(i)}" cy="${Y(d.v)}" r="4.5" fill="var(--accent)"/>`});
+ g+=`<rect x="${P.l}" y="${P.t}" width="${W-P.l-P.r}" height="${H-P.t-P.b}" fill="transparent" class="hit"/>`;svg.innerHTML=g;
+ const tip=$("#tip"),hit=svg.querySelector(".hit");
+ hit.onmousemove=e=>{const bb=svg.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round(((e.clientX-bb.left)/bb.width*W-P.l)/(W-P.l-P.r)*(n-1)))),r=rows[i];
+  tip.style.display="block";tip.style.left=e.clientX+12+"px";tip.style.top=e.clientY+12+"px";
+  tip.innerHTML=ml(r.m)+(r.a!=null?`<br>Actual ${E(r.a)} €/MWh`:"")+(r.c!=null?`<br>Central ${E(r.c)} €/MWh`:"")+(r.b?`<br>P25–P75 ${E(r.b[0])}–${E(r.b[1])} €/MWh`:"")+(r.d!=null?`<br>Engine default ${E(r.d)} €/MWh`:"")};
+ hit.onmouseleave=()=>tip.style.display="none"}
 
- const recent=D.hist.slice(-24).map(r=>({m:r.m,act:r.price}));
- const rows2=recent.concat(D.forward.map(r=>({m:r.m,c:r.base,b:[r.lo,r.hi]})));
- rows2[recent.length-1].c=recent[recent.length-1].act;
- chart($("#c2"),rows2,r=>r.act,r=>r.c,r=>r.b,[{m:D.mtd.m,v:D.mtd.price}]);
- $("#t2").innerHTML="<tr><th>Month</th><th>Low (€/MWh)</th><th>Central (€/MWh)</th><th>High (€/MWh)</th></tr>"+D.forward.map((r,i)=>`<tr${i>=24?' style="opacity:.6"':''}><td>${ml(r.m)}${i>=24?" (untested)":""}</td><td>${E(r.lo)}</td><td>${E(r.base)}</td><td>${E(r.hi)}</td></tr>`).join("");
+/* ---------- engine (same formula as gr/engine_gr.py) ---------- */
+const addM=(m,k)=>{let y=+m.slice(0,4),mo=+m.slice(5)-1+k;y+=Math.floor(mo/12);mo=((mo%12)+12)%12;return y+"-"+String(mo+1).padStart(2,"0")};
+const hours=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate()*24;
+function prodOf(m){const y=+m.slice(0,4),q=Math.floor((+m.slice(5)-1)/3)+1;return y===2027?"Q"+q+"-27":"Cal-"+String(y).slice(2)}
+function engine(p){
+ const out=[],G=p.gNow/(p.eff/100),Gb=p.gLR/(p.eff/100);
+ for(let h=1;h<=ST.n;h++){
+  const m=addM(ST.origin,h),mi=+m.slice(5)-1,cq=GC[prodOf(m)],cc=GC["Cal-"+m.slice(2,4)],ov=cq!=null&&cq!==""?cq:cc;
+  const Gh=ov!=null&&ov!==""?ov/(p.eff/100):G*Math.pow(p.rg,h)+Gb*(1-Math.pow(p.rg,h));
+  const kh=p.k12*Math.pow(p.rk,h)+p.kLR*(1-Math.pow(p.rk,h)),w=Math.pow(p.w,h);
+  const base=ST.shape[mi]*(w*ST.Dt+(1-w)*kh*Gh),sg=ST.sigma*Math.sqrt(Math.min(h,36)/12)*ST.kband;
+  out.push({m,h,hours:hours(m),base,p25:base*Math.exp(-Z50*sg),p75:base*Math.exp(Z50*sg),p10:base*Math.exp(-Z80*sg),p90:base*Math.exp(Z80*sg),Gh,kh});
+ }return out}
+const blk=(rows,k)=>{const H=rows.reduce((s,r)=>s+r.hours,0);return rows.reduce((s,r)=>s+r[k]*r.hours,0)/H};
+function products(f){const g={};f.forEach(r=>{const y=+r.m.slice(0,4),c="Cal-"+String(y).slice(2);if(y===2027){const q=prodOf(r.m);(g[q]=g[q]||[]).push(r)}(g[c]=g[c]||[]).push(r)});
+ return Object.entries(g).sort((a,b)=>(a[0][0]==="Q"?0:1)-(b[0][0]==="Q"?0:1)||a[0].localeCompare(b[0])).filter(([k,v])=>k.startsWith("Q")?v.length===3:v.length===12).map(([k,v])=>({name:k,rows:v,hours:v.reduce((s,r)=>s+r.hours,0),maxh:Math.max(...v.map(r=>r.h))}))}
 
- $("#tq").innerHTML="<tr><th>Product</th><th>Hours (h)</th><th>Low (€/MWh)</th><th>Central (€/MWh)</th><th>High (€/MWh)</th><th>Tested</th></tr>"+D.blocks.map(b=>`<tr><td>${b.name}</td><td>${b.hours.toLocaleString("en-GB")}</td><td>${E(b.lo)}</td><td>${E(b.base)}</td><td>${E(b.hi)}</td><td>${b.tested?"Yes":"No, "+b.max_h+" months ahead"}</td></tr>`).join("");
- const d=D.drivers;
- $("#t3").innerHTML="<tr><th>Driver</th><th>Today</th><th>Long run</th><th>What it means</th></tr>"+
-  [["Gas cost of a power plant, G",E(d.G)+" €/MWh",E(d.Gbar)+" €/MWh (36-month mean)","EU gas price turned into the cost of one MWh of power at 52% efficiency. Twice its 3-year mean: the anchor is high."],
-   ["Price-to-gas ratio, k",d.k12.toFixed(2)+" (last 12 months)",d.kLR.toFixed(2)+" (median since 2015)","k drifts back to its long-run value: below it, as now, it pulls the price up; above it, down. Carbon cost and scarcity sit inside k."],
-   ["Volatility",E(d.sigma)+" % (monthly, 36 months)","–","Sets the width of the band."],
-   ["Persistence weight",d.w.toFixed(1),"–","How much next month leans on this month. Re-chosen each month from past error."]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td style="text-align:left;font-family:var(--font);white-space:normal">${r[3]}</td></tr>`).join("");
+/* ---------- live ---------- */
+const IDS=["gNow","gLR","rg","eff","k12","kLR","rk","w"];
+function readP(){const p={};IDS.forEach(i=>{p[i]=parseFloat($("#"+i).value);$("#"+i).classList.toggle("chg",Math.abs(p[i]-DEF[i])>1e-9)});return p}
+function setP(p){IDS.forEach(i=>$("#"+i).value=p[i])}
+function renderLive(){
+ const p=readP();if(IDS.some(i=>isNaN(p[i])))return;
+ CUR=engine(p);const base0=engine(DEF);PRODS=products(CUR);const P0=products(base0);
+ const bump=engine(Object.assign({},p,{gNow:p.gNow+1,gLR:p.gLR+1}));const GCb=GC;GC=Object.fromEntries(Object.entries(GCb).map(([k,v])=>[k,v===""||v==null?v:+v+1]));const bump2=engine(Object.assign({},p,{gNow:p.gNow+1,gLR:p.gLR+1}));GC=GCb;
+ const PB=products(bump2);
+ const f0=CUR[0],q1=PRODS.find(x=>x.name==="Q1-27"),c27=PRODS.find(x=>x.name==="Cal-27"),c28=PRODS.find(x=>x.name==="Cal-28");
+ const k0=(nm,v)=>{const d=blk(P0.find(x=>x.name===nm).rows,"base");return Math.abs(v-d)<0.05?"Engine default":"Default "+E(d)+" €/MWh ("+S(v-d)+")"};
+ $("#kpis").innerHTML=[["Next month, "+ml(f0.m),f0.base,Math.abs(f0.base-base0[0].base)<0.05?"Engine default":"Default "+E(base0[0].base)+" €/MWh"],["Q1-27",blk(q1.rows,"base"),k0("Q1-27",blk(q1.rows,"base"))],["Cal-27",blk(c27.rows,"base"),k0("Cal-27",blk(c27.rows,"base"))],["Cal-28 (untested)",blk(c28.rows,"base"),k0("Cal-28",blk(c28.rows,"base"))]]
+  .map((k,i)=>`<div class="kpi" style="animation-delay:${i*.06}s"><div class="l">${k[0]}</div><div class="v">${E(k[1])} €/MWh</div><div class="d">${k[2]}</div></div>`).join("");
+ const rows=D.hist.slice(-24).map(r=>({m:r.m,a:r.price})).concat(CUR.map((r,i)=>({m:r.m,c:r.base,b:[r.p25,r.p75],b2:[r.p10,r.p90],d:base0[i].base})));
+ chart($("#cLive"),rows,{dots:[{m:D.mtd.m,v:D.mtd.price}]});
+ $("#tProd").innerHTML="<tr><th>Product</th><th>Hours (h)</th><th>P10 (€/MWh)</th><th>P25 (€/MWh)</th><th>Central (€/MWh)</th><th>P75 (€/MWh)</th><th>P90 (€/MWh)</th><th>Market (€/MWh)</th><th>Model − market (€/MWh)</th><th>Gas delta (€/MWh per €/MWh th)</th><th>Tested</th></tr>"+
+  PRODS.map((x,i)=>{const c=blk(x.rows,"base"),mk=MKT[x.name],sp=mk!=null&&mk!==""?c-mk:null,dl=blk(PB[i].rows,"base")-c;
+   return `<tr class="${x.maxh>24?"dim":""}"><td>${x.name}</td><td>${x.hours.toLocaleString("en-GB")}</td><td>${E(blk(x.rows,"p10"))}</td><td>${E(blk(x.rows,"p25"))}</td><td><b>${E(c)}</b></td><td>${E(blk(x.rows,"p75"))}</td><td>${E(blk(x.rows,"p90"))}</td><td><input type="number" step="0.5" data-mkt="${x.name}" value="${mk??""}" aria-label="Market price ${x.name}"></td><td class="${sp==null?"":sp>0?"win":"lose"}">${sp==null?"–":S(sp)}</td><td>${E(dl,2)}</td><td>${x.maxh>24?"No, "+x.maxh+" months ahead":"Yes"}</td></tr>`}).join("");
+ document.querySelectorAll("[data-mkt]").forEach(el=>el.onchange=()=>{MKT[el.dataset.mkt]=el.value;renderLive()});
+ $("#tMon").innerHTML="<tr><th>Month</th><th>Ahead (months)</th><th>Hours (h)</th><th>Gas cost G (€/MWh power)</th><th>Ratio k</th><th>P10 (€/MWh)</th><th>P25 (€/MWh)</th><th>Central (€/MWh)</th><th>P75 (€/MWh)</th><th>P90 (€/MWh)</th></tr>"+
+  CUR.map(r=>`<tr class="${r.h>24?"dim":""}"><td>${ml(r.m)}</td><td>${r.h}</td><td>${r.hours}</td><td>${E(r.Gh)}</td><td>${E(r.kh,2)}</td><td>${E(r.p10)}</td><td>${E(r.p25)}</td><td><b>${E(r.base)}</b></td><td>${E(r.p75)}</td><td>${E(r.p90)}</td></tr>`).join("");
+}
+function gasCurveUI(){const names=products(engine(DEF)).map(x=>x.name);
+ $("#gasCurve").innerHTML=names.map(n=>`<div class="row"><label for="gc_${n}">${n}<small>€/MWh thermal</small></label><input type="number" step="0.5" id="gc_${n}" data-gc="${n}" placeholder="–"></div>`).join("");
+ document.querySelectorAll("[data-gc]").forEach(el=>el.oninput=()=>{GC[el.dataset.gc]=el.value===""?"":+el.value;el.classList.toggle("chg",el.value!=="");renderLive()})}
 
- $("#meth").innerHTML=`${D.origin_label}. Gas for the last month is carried from the month before when it is not yet published. The engine models the monthly average only; hourly shape and solar cannibalisation are outside it. Carbon is not a separate input: it moves k. The band is the middle 50% (25th to 75th percentile), widened from past errors. This is an engine output, not advice.`;
- $("#src").innerHTML="Sources: "+D.sources.map(s=>`<a href="${s.url}" target="_blank" rel="noopener">${s.name}</a>`).join("; ")+". Generated "+D.generated+".";
-}).catch(e=>{document.body.insertAdjacentHTML("beforeend",`<p class="flag">Could not load gr/outlook.json: ${e}</p>`)});
+/* ---------- live track record (frozen runs vs actual) ---------- */
+async function liveTrack(){
+ let idx={runs:[]};try{idx=await (await fetch("gr/runs/index.json",{cache:"no-store"})).json()}catch(e){}
+ const act=Object.fromEntries(D.hist.map(r=>[r.m,r.price])),rows=[];
+ for(const r of idx.runs){try{const j=await (await fetch("gr/runs/"+r+".json",{cache:"no-store"})).json();
+  j.forward.forEach(f=>{if(act[f.m]!=null)rows.push({run:r,m:f.m,h:f.h,fc:f.base,lo:f.lo,hi:f.hi,a:act[f.m]})})}catch(e){}}
+ const first=idx.runs[0];
+ if(!rows.length){$("#live").innerHTML=`<div class="panel note">Frozen runs: ${idx.runs.map(r=>"<b>"+r+"</b>").join(", ")||"none"}. Each run is saved once and never edited. No month has closed since the first run, so there is no out-of-sample result yet. The first one is ${first?ml(addM(first,1)):"–"}, scored when that month's data is published.</div>`;return}
+ const mae=rows.reduce((s,r)=>s+Math.abs(r.fc-r.a),0)/rows.length,cov=rows.filter(r=>r.a>=r.lo&&r.a<=r.hi).length/rows.length*100;
+ $("#live").innerHTML=`<div class="kpis"><div class="kpi"><div class="l">Live months scored</div><div class="v">${rows.length}</div></div><div class="kpi"><div class="l">Live error</div><div class="v">${E(mae)} €/MWh</div></div><div class="kpi"><div class="l">Inside P25–P75</div><div class="v">${E(cov)} %</div><div class="d">Target 50 %</div></div></div><div class="tbl"><table><tr><th>Run</th><th>Month</th><th>Ahead (months)</th><th>Said (€/MWh)</th><th>Actual (€/MWh)</th><th>Miss (€/MWh)</th><th>In band</th></tr>${rows.map(r=>`<tr><td>${r.run}</td><td>${ml(r.m)}</td><td>${r.h}</td><td>${E(r.fc)}</td><td>${E(r.a)}</td><td>${S(r.a-r.fc)}</td><td>${r.a>=r.lo&&r.a<=r.hi?"Yes":"No"}</td></tr>`).join("")}</table></div>`}
+
+/* ---------- backtest ---------- */
+function renderBt(){
+ const M=D.metrics,g=x=>M.find(m=>m.h===x),m3=g("2–3 ay"),m12=g("7–12 ay"),all=g("Tümü");
+ $("#btK").innerHTML=[["Forecasts tested",all.n.toLocaleString("en-GB"),"Jan-18 to Nov-26, walk-forward"],["Error, 2–3 months",E(m3.mae)+" €/MWh","Naive "+E(m3.naive_last)+" €/MWh"],["Error, 7–12 months",E(m12.mae)+" €/MWh","Naive "+E(m12.naive_last)+" €/MWh"],["Direction right",E(all.dir)+" %","All horizons"]]
+  .map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join("");
+ let h=3;const hz=$("#hz");[1,3,6,12].forEach(x=>{const b=document.createElement("button");b.textContent=x+(x>1?" months":" month")+" before";b.setAttribute("aria-pressed",x===h);b.onclick=()=>{h=x;hz.querySelectorAll("button").forEach(y=>y.setAttribute("aria-pressed",y===b));d1()};hz.appendChild(b)});
+ const d1=()=>chart($("#cBt"),D.score.map(r=>({m:r.m,a:r.act,c:r["h"+h]?r["h"+h][1]:null,b:r["h"+h]?[r["h"+h][0],r["h"+h][2]]:null})),{});d1();
+ $("#tMet").innerHTML="<tr><th>Made ahead</th><th>Forecasts</th><th>Error, engine (€/MWh)</th><th>Error, naive (€/MWh)</th><th>Skill (%)</th><th>Bias (€/MWh)</th><th>In P25–P75 (%)</th><th>In P10–P90 (%)</th><th>Direction right (%)</th></tr>"+
+  M.map(m=>`<tr><td>${HZ[m.h]||m.h}</td><td>${m.n.toLocaleString("en-GB")}</td><td>${E(m.mae)}</td><td>${E(m.naive_last)}</td><td class="${m.skill>0?"win":"lose"}">${S(m.skill)}</td><td>${S(m.bias)}</td><td>${E(m.cov)}</td><td>${E(m.cov80)}</td><td>${E(m.dir)}</td></tr>`).join("");
+ $("#tPer").innerHTML="<tr><th>Period (forecasts up to 12 months ahead)</th><th>Forecasts</th><th>Error, engine (€/MWh)</th><th>Error, naive (€/MWh)</th><th>Skill (%)</th></tr>"+
+  D.periods.map(p=>`<tr><td>${p.period}</td><td>${p.n}</td><td>${E(p.mae)}</td><td>${E(p.naive)}</td><td class="${p.skill>0?"win":"lose"}">${S(p.skill)}</td></tr>`).join("");
+ const A=D.attr,a12=A.find(a=>a.h==="7–12 ay"),a1=A.find(a=>a.h==="1 ay"),pc=D.periods;
+ $("#assess").innerHTML=`
+ <p><b>Verdict.</b> The engine is a sound, unbiased base case but not a stand-alone edge. Across ${all.n.toLocaleString("en-GB")} walk-forward forecasts its error is ${E(all.mae)} €/MWh against ${E(all.naive_last)} €/MWh for holding the last month flat: a ${E(all.skill)} % skill. At one month it adds nothing (${S(g("1 ay").skill)} %); the gain grows with horizon to ${E(g("13–24 ay").skill)} % at 13 to 24 months. Bias is small at every horizon (${S(g("1 ay").bias)} to ${S(g("13–24 ay").bias)} €/MWh), so it does not lean high or low.</p>
+ <p><b>Where the skill lives.</b> Before the 2021–22 gas crisis the engine beat naive by ${E(pc[1].skill)} %; after it by ${E(pc[2].skill)} %; during it, ${S(pc[0].skill)} %. In other words it works in normal regimes and is no better than naive when gas itself breaks out.</p>
+ <p><b>Bands.</b> The P25–P75 band holds ${E(all.cov)} % of outcomes (target 50 %) and P10–P90 holds about ${E(a12.cov80)} % (target 80 %). The inner band is slightly wide, the outer band slightly narrow: tails are fatter than a log-normal band assumes. Size risk off P10–P90 with that in mind.</p>
+ <p><b>What it is for.</b> Most of the miss is the gas path: it explains ${E(a1.gas_r2)} % of the error at one month and ${E(a12.gas_r2)} % at 7 to 12 months. With the right gas path the 7–12 month error would have been ${E(a12.mae_perfect_gas)} €/MWh instead of ${E(m12.mae)} €/MWh. So the engine's real use on a desk is a gas-to-power fair value: feed it your gas curve on the Live tab and it gives you where Greek power should sit, with a tested ratio and seasonal shape.</p>
+ <p><b>Not tested.</b> Beyond 24 months there is no backtest; Cal-28 to Cal-30 are scenarios. The engine has not yet been compared with Greek power futures, because no free futures history is available here. That comparison is the test that decides whether it is an edge or a base case.</p>`;
+}
+
+/* ---------- why ---------- */
+function renderWhy(){
+ const A=D.attr;
+ $("#tAttr").innerHTML="<tr><th>Made ahead</th><th>Forecasts</th><th>Gas path explains (%)</th><th>Ratio explains (%)</th><th>Gas path miss, typical (%)</th><th>Ratio miss, typical (%)</th><th>Error, engine (€/MWh)</th><th>Error if gas had been right (€/MWh)</th></tr>"+
+  A.map(a=>{const m=D.metrics.find(x=>x.h===a.h);return `<tr><td>${HZ[a.h]}</td><td>${a.n.toLocaleString("en-GB")}</td><td>${E(a.gas_r2)}</td><td>${E(a.ratio_r2)}</td><td>${E(a.gas_sd)}</td><td>${E(a.ratio_sd)}</td><td>${E(m.mae)}</td><td class="win">${E(a.mae_perfect_gas)}</td></tr>`}).join("");
+ const a1=A[0],a12=A.find(a=>a.h==="7–12 ay"),pc=D.periods,ST_=D.state;
+ const R=[
+  `<b>Gas moves the engine cannot see coming.</b> The engine assumes gas drifts back to its 36-month mean (${E(ST_.Gbar*ST_.eff)} €/MWh thermal now). Real gas jumps on supply news. The gas path explains ${E(a1.gas_r2)} % of the miss at one month and ${E(a12.gas_r2)} % at 7 to 12 months; its typical miss at 7 to 12 months is ${E(a12.gas_sd)} %. ${D.worst.filter(w=>w.cause==="gas").length} of the ten largest misses below are gas misses. Fix on a desk: type your gas forward curve into the Live tab.`,
+  `<b>Regime breaks: the 2021–22 crisis.</b> When gas prices broke out, no history-based ratio held. Error during the crisis was ${E(pc[0].mae)} €/MWh against ${E(pc[1].mae)} €/MWh before it, and the engine lost to naive (${S(pc[0].skill)} %). A repeat would hit the same way.`,
+  `<b>The price-to-gas ratio shifts.</b> k moves with carbon (EU ETS, not a separate input), solar cannibalisation at midday, hydro, interconnector flows and plant outages. Its typical miss is ${E(a1.ratio_sd)} % at one month and ${E(a12.ratio_sd)} % at 7 to 12 months, but it explains little on its own (${E(a12.ratio_r2)} % at 7 to 12 months): the shifts look random to a monthly model.`,
+  `<b>Data lag.</b> Monthly EU gas data arrives a month late, so the last month's gas is carried from the month before (${ST_.gas_carry?"this run carries it":"not needed this run"}). In a fast-rising market, as now, that keeps the engine low: ${ml(D.mtd.m)} so far is ${E(D.mtd.price)} €/MWh. The Live tab's gas input removes the lag.`,
+  `<b>Monthly averages only.</b> The engine prices base load by month. It does not see the hourly shape, so peak, off-peak and solar-hour prices are outside it.`];
+ $("#why").innerHTML=R.map(x=>"<li>"+x+"</li>").join("");
+ $("#tWorst").innerHTML="<tr><th>Made</th><th>For</th><th>Said (€/MWh)</th><th>Actual (€/MWh)</th><th>Miss (€/MWh)</th><th>Gas vs its path (%)</th><th>Ratio vs its path (%)</th><th>Main cause</th></tr>"+
+  D.worst.map(w=>`<tr><td>${ml(w.made)}</td><td>${ml(w.target)}</td><td>${E(w.fc)}</td><td>${E(w.act)}</td><td>${S(w.act-w.fc)}</td><td>${S(w.gas_pct)}</td><td>${S(w.ratio_pct)}</td><td class="txt">${w.cause==="gas"?"Gas":"Ratio"}</td></tr>`).join("");
+ $("#meth").innerHTML=`Engine ${D.engine}. Run ${D.run}, data to end of ${ml(D.state.origin)}, generated ${D.generated}. G = EU gas price ($/MMBtu ÷ USD per EUR × 3.412) ÷ plant efficiency (52 %). k = monthly price ÷ G. The forecast blends k and G from their recent values towards long-run values, applies a seasonal shape from the last three years, and leans on the last month by a persistence weight that is re-chosen every month from past error. Bands are log-normal, widened from past errors. Every run is frozen once published (gr/runs/) and scored on the Live tab as months close. Not investment advice.`;
+ $("#src").innerHTML="Sources: "+D.sources.map(s=>`<a href="${s.url}" target="_blank" rel="noopener">${s.name}</a>`).join("; ")+".";
+}
+
+/* ---------- csv ---------- */
+$("#csv").onclick=()=>{if(!CUR)return;const p=readP(),L=[];
+ L.push(["Greece monthly price outlook","run "+D.run,"engine "+D.engine,"generated "+D.generated].join(","));
+ L.push("Inputs,"+IDS.map(i=>i+"="+p[i]).join(","));L.push("");
+ L.push("Product,Hours (h),P10 (EUR/MWh),P25 (EUR/MWh),Central (EUR/MWh),P75 (EUR/MWh),P90 (EUR/MWh),Market (EUR/MWh),Tested");
+ PRODS.forEach(x=>L.push([x.name,x.hours,...["p10","p25","base","p75","p90"].map(k=>blk(x.rows,k).toFixed(2)),MKT[x.name]??"",x.maxh>24?"no":"yes"].join(",")));L.push("");
+ L.push("Month,Ahead (months),Hours (h),Gas cost G (EUR/MWh),Ratio k,P10 (EUR/MWh),P25 (EUR/MWh),Central (EUR/MWh),P75 (EUR/MWh),P90 (EUR/MWh)");
+ CUR.forEach(r=>L.push([r.m,r.h,r.hours,r.Gh.toFixed(2),r.kh.toFixed(3),...["p10","p25","base","p75","p90"].map(k=>r[k].toFixed(2))].join(",")));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+L.join("\n")],{type:"text/csv"}));a.download="greece-outlook-"+D.run+".csv";a.click()};
+
+/* ---------- load ---------- */
+fetch("gr/outlook.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;ST=d.state;
+ DEF={gNow:+(ST.G*ST.eff).toFixed(2),gLR:+(ST.Gbar*ST.eff).toFixed(2),rg:ST.rg,eff:Math.round(ST.eff*100),k12:+ST.k12.toFixed(3),kLR:+ST.kLR.toFixed(3),rk:ST.rk,w:ST.w};
+ setP(DEF);IDS.forEach(i=>$("#"+i).oninput=renderLive);$("#reset").onclick=()=>{setP(DEF);GC={};MKT={};gasCurveUI();renderLive()};
+ gasCurveUI();renderLive();liveTrack();renderBt();renderWhy();
+ const chk=engine(DEF),mx=Math.max(...chk.map((r,i)=>Math.abs(r.base-d.forward[i].base)));
+ $("#runInfo").innerHTML=`Run <b>${d.run}</b> (data to end of ${ml(ST.origin)}), generated ${d.generated}.<br>Engine ${d.engine}.<br>Page engine matches the published run to ${E(mx,2)} €/MWh.${ST.gas_carry?"<br>Gas for "+ml(ST.origin)+" is carried from the month before (not yet published).":""}`;
+ const f0=d.forward[0];if(d.mtd.price>f0.hi)$("#mtdFlag").innerHTML=`<div class="flag">${ml(d.mtd.m)} so far is ${E(d.mtd.price)} €/MWh, above this month's P75 (${E(f0.hi)} €/MWh). Gas has kept rising since the last gas data point; put the current month-ahead gas price into the inputs.</div>`;
+}).catch(e=>document.body.insertAdjacentHTML("beforeend",`<p class="flag">Could not load gr/outlook.json: ${e}</p>`));
 </script>
 </body>
 </html>
