@@ -1,0 +1,22 @@
+name: gr-refresh
+# Yunanistan outlook: kaynaktan veri çek, motoru koş, değiştiyse commit et (Ali, 16 Dec 2026: "kendin çek")
+on:
+  schedule:
+    - cron: "17 6 3,10,17 * *"   # ayın 3, 10 ve 17'si 06:17 UTC (Ember aylık veriyi ay başında kapatır)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 gr/fetch.py && python3 gr/export.py
+      - run: |
+          git config user.name alibingul-dev
+          git config user.email 281455138+alibingul-dev@users.noreply.github.com
+          git add gr/data.json gr/outlook.json gr/runs
+          git diff --cached --quiet || git commit -m "gr: monthly data refresh" && git push
