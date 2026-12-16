@@ -458,7 +458,7 @@ nav.tabs .tree{display:none}
     keys.forEach(function (k) { var m = MARKETS[k], sel = k === S.market && cur === "today";
       h += '<div class="mk-h">' + esc(m[S.lang]) + "</div>";
       h += '<a href="#/go/' + k + '/d1"' + (sel ? ' class="on" aria-current="true"' : "") + ">" + t("daily") + "</a>";
-      if (k === "tr") h += '<a class="sub' + (cur === "res" ? ' on" aria-current="true"' : '"') + ' href="#/res">↳ " + t("res") + "</a>";   /* RES imbalance scorecard, free (Ali, 16 Dec 2026) */
+      if (k === "tr") h += '<a class="sub' + (cur === "res" ? ' on" aria-current="true"' : '"') + ' href="#/res">↳ ' + t("res") + "</a>";   /* RES imbalance scorecard, free (Ali, 16 Dec 2026) */
       ["weekly", "monthly"].forEach(function (x) { h += '<div class="soon" aria-disabled="true">' + t(x) + "<span>· " + t("soon") + "</span></div>"; });
     });
     h += '<a href="#" class="inst" data-install>' + ic("install", 16, 'style="margin-right:10px"') + t("install") + "</a>";
