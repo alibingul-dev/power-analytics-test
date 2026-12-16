@@ -282,7 +282,7 @@ nav.tabs .tree{display:none}
   var MCP_HTML = {"en": "<style>#mcp-panel p,#mcp-panel li{font-size:13px;line-height:1.5;color:var(--mute)}#mcp-panel code{font-size:12px;word-break:break-all;color:var(--text)}#mcp-panel ul{padding-left:18px;margin:6px 0}</style><p>Use the full archive of summaries in Claude. Go to Settings → Connectors → Add custom connector and paste this URL:<br><code>https://axi-epias-mcp.onrender.com/pro?code=YOUR_CODE</code></p>\n<p><strong>Privacy:</strong> this URL contains your personal access code. Don't share it.</p>\n<p>Try:</p>\n<ul>\n<li>\"List all TR post2 summaries from the last 30 days and summarise the pattern in net load swings (keep units).\"</li>\n<li>\"Pull every GB post1 summary for November and build a table of date, headline, key number with unit.\"</li>\n<li>\"Search all summaries for 'price cap' and list the dates and what was said.\"</li>\n</ul>", "tr": "<style>#mcp-panel p,#mcp-panel li{font-size:13px;line-height:1.5;color:var(--mute)}#mcp-panel code{font-size:12px;word-break:break-all;color:var(--text)}#mcp-panel ul{padding-left:18px;margin:6px 0}</style><p>Tüm özet arşivini Claude'da kullanın. Ayarlar → Bağlayıcılar → Özel bağlayıcı ekle'ye girip bu adresi yapıştırın:<br><code>https://axi-epias-mcp.onrender.com/pro?code=KODUNUZ</code></p>\n<p><strong>Gizlilik:</strong> Bu adres kişisel erişim kodunuzu içerir. Kimseyle paylaşmayın.</p>\n<p>Örnekler:</p>\n<ul>\n<li>\"Son 30 günün tüm TR post2 özetlerini listele ve net yük salınımlarındaki örüntüyü özetle (birimleri koru).\"</li>\n<li>\"Kasım ayının tüm GB post1 özetlerini çek; tarih, başlık ve birimiyle ana rakamdan oluşan bir tablo yap.\"</li>\n<li>\"Tüm özetlerde 'price cap' ara; tarihleri ve ne söylendiğini listele.\"</li>\n</ul>"};
   var MARKETS = { tr: { code: "TR", en: "Türkiye", tr: "Türkiye", region: "Europe", src: "EPİAŞ" },
                   gb: { code: "GB", en: "Great Britain", tr: "Büyük Britanya", region: "Europe", src: "Elexon · NESO" } };
-  var KIND = { tr: { dm1: "post1", d1: "post2", news: "news" }, gb: { dm1: "gb_post1", d1: "gb_post2", news: null } };
+  var KIND = { tr: { dm1: "post1", d1: "post2", news: "news" }, gb: { dm1: "gb_post1", d1: "gb_post2", news: "gb_news" } };  // GB News (16 Dec 2026)
   var L = {
     en: { today: "Today", markets: "Markets", news: "News", account: "Account", y: "D-1 · Yesterday", tm: "D+1 · Tomorrow", pub: "Publication day",
       read: "Read →", none: "No post for this on this day.", back: "Back", method: "Method", li: "View the post on LinkedIn", disc: "Descriptive analysis of published data. Not trading advice.",
@@ -395,6 +395,9 @@ nav.tabs .tree{display:none}
     var d = p && p.data; if (!d || !d.news || !d.news.length) return "";
     var tr = S.lang === "tr", L = tr ? "tr" : "en", nf = function (v) { return Number(v).toLocaleString(tr ? "tr-TR" : "en-GB"); };
     var h = '<div class="body news-body">';
+    if (d.price && d.price.sp) { var gp = function (v) { return tr ? nf(Math.round(v)) + " £/MWh" : "£" + nf(Math.round(v)) + "/MWh"; };
+      h += '<p class="k" style="margin-top:0">' + esc((tr ? "Sistem fiyatı (SP) " : "System price (SP) ") + d.price.day + " · " + (tr ? "ort. " : "avg ") + gp(d.price.sp.avg) + " · " + (tr ? "en düşük " : "low ") + gp(d.price.sp.min) + " · " + (tr ? "en yüksek " : "high ") + gp(d.price.sp.max) +
+        (d.price.mip ? " · " + (tr ? "Piyasa endeksi (MIP) ort. " : "Market index (MIP) avg ") + gp(d.price.mip.avg) : "")) + "</p>"; }
     if (d.ptf) h += '<p class="k" style="margin-top:0">' + esc((tr ? "PTF " : "MCP ") + d.ptf.day + " · " + (tr ? "ort. " : "avg ") + nf(d.ptf.avg) + " TL/MWh · " + (tr ? "en düşük " : "low ") + nf(d.ptf.min) + " TL/MWh · " + (tr ? "en yüksek " : "high ") + nf(d.ptf.max) + " TL/MWh") + "</p>";
     d.news.forEach(function (n) {
       var x = n[L] || n.en || {}, g = n.signal || {}, big = String(x.big || "").split("|");
@@ -409,7 +412,7 @@ nav.tabs .tree{display:none}
     return h + "</div>";
   }
   function content(p) {
-    if (p.kind !== "news") return parse(txt(p));
+    if (p.kind !== "news" && p.kind !== "gb_news") return parse(txt(p));
     var b = (p.text || "").split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x && x.charAt(0) !== "#"; });
     return { hook: (S.lang === "tr" && b[1]) || b[0] || "", body: "", meth: "" };
   }
@@ -486,7 +489,7 @@ nav.tabs .tree{display:none}
       (tr ? "Dünü oku, yarını gör. Yayımlanmış veriden, birimiyle, yorum katmadan." : "Read yesterday, see tomorrow. From published data, with units, without spin.") + "</p></div>";
     if (!S.feed) return h + '<div class="k" style="margin-top:24px">' + (S.err ? t("fail") : t("loading")) + "</div></div>";
     var cards = [["tr", latestOf("tr", ["news"]) || latestOf("tr", ["post2", "post1"]), tr ? "Türkiye · son haber" : "Türkiye · latest news"],
-                 ["gb", latestOf("gb", ["gb_post2", "gb_post1"]), tr ? "Britanya · son okuma" : "Great Britain · latest reading"]];
+                 ["gb", latestOf("gb", ["gb_news"]) || latestOf("gb", ["gb_post2", "gb_post1"]), latestOf("gb", ["gb_news"]) ? (tr ? "Britanya · son haber" : "Great Britain · latest news") : (tr ? "Britanya · son okuma" : "Great Britain · latest reading")]];
     h += '<div class="hm-grid">';
     cards.forEach(function (c) { var p = c[1]; if (!p) return; var q = content(p);
       h += '<a class="hm-card" href="#/post/' + encodeURIComponent(p.key) + '"><div class="row between k"><span>' + esc(c[2]) + '</span><span>' + esc(fmtDay(p.day)) + '</span></div><div class="hm-hook">' + esc(q.hook) + '</div><div class="hm-more">' + (tr ? "Oku" : "Read") + " " + ic("right", 14) + "</div></a>"; });
@@ -560,7 +563,7 @@ nav.tabs .tree{display:none}
     return h + '<div class="empty" style="margin-top:16px;font-size:12px">' + t("more") + "</div></div>";
   }
   function vNews() {
-    var h = '<div class="pad top"><h1 style="margin:0;font:700 26px var(--disp);letter-spacing:-.4px">' + t("news") + '</h1><div class="k" style="font-size:13px;margin-top:4px">' + esc(MARKETS.tr[S.lang]) + " · " + t("news_sub") + "</div>";
+    var h = '<div class="pad top"><h1 style="margin:0;font:700 26px var(--disp);letter-spacing:-.4px">' + t("news") + '</h1><div class="k" style="font-size:13px;margin-top:4px">' + esc((MARKETS[S.market] || MARKETS.tr)[S.lang]) + " · " + t("news_sub") + "</div>";
     if (!paid()) return h + '<div style="margin-top:20px">' + locked("lockednews") + "</div></div>";
     if (!S.book) return h + '<div class="k" style="margin-top:20px">' + (S.err ? t("fail") : t("loading")) + "</div></div>";
     var now = new Date(), ref = now.getUTCFullYear() * 12 + now.getUTCMonth();
@@ -569,7 +572,7 @@ nav.tabs .tree{display:none}
       var sp = { near: [ref, ref + 3], mid: [ref + 3, ref + 24], long: [ref + 24, ref + 600] }, best = "near", bv = -1;
       Object.keys(sp).forEach(function (k) { var v = Math.max(0, Math.min(e + 1, sp[k][1]) - Math.max(s, sp[k][0])); if (v > bv) { bv = v; best = k; } }); return best; }
     var tagName = {}; (S.book.tags || []).forEach(function (g) { tagName[g.id] = g[S.lang] || g.en; });
-    var all = (S.book.items || []).filter(function (x) { return x.kind === "news"; }).sort(function (a, b) { return a.first_seen < b.first_seen ? 1 : -1; });
+    var all = (S.book.items || []).filter(function (x) { return x.kind === "news" && (x.country || "TR") === (MARKETS[S.market] || MARKETS.tr).code; }).sort(function (a, b) { return a.first_seen < b.first_seen ? 1 : -1; });
     var inF = all.filter(function (x) { return frame(x) === S.frame; }), counts = {};
     inF.forEach(function (x) { (x.tags || []).forEach(function (g) { counts[g] = (counts[g] || 0) + 1; }); });
     var tl = ["All"].concat(Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 7));
