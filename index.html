@@ -120,7 +120,7 @@ nav.tabs .tree{display:none}
 @media(min-width:900px){
   .menu-btn{display:none}
   .tb-tier{display:none}
-  nav.tabs .sb-tier{display:inline-flex;position:absolute;top:30px;right:16px}
+  nav.tabs .sb-tier{display:inline-flex;position:absolute;top:62px;left:62px}   /* under the brand text, not over it */
   .tg-a{padding-top:0}
   nav.tabs .tree{display:block;margin-top:10px;border-top:1px solid var(--line2);padding-top:6px;overflow-y:auto}
   nav.tabs .tree a{flex-direction:row;height:auto;font-size:13px}
@@ -474,7 +474,7 @@ nav.tabs .tree{display:none}
   // ---- views ----
   function tabs(cur) {
     $tabs.innerHTML = [["today", "#/today"], ["markets", "#/markets"], ["news", "#/news"], ["account", "#/account"]].filter(function (x) { return x[0] !== "news" || paid(); }).map(function (x) {
-      return '<a href="' + x[1] + '"' + (x[0] === cur ? ' aria-current="page"' : "") + ">" + ic(x[0]) + t(x[0]) + "</a>"; }).join("") + '<a class="home-link" href="#/">' + LOGO + '<span>Power Analytics</span></a>' + badge("sb-tier") + tree();
+      return '<a href="' + x[1] + '"' + (x[0] === cur ? ' aria-current="page"' : "") + ">" + ic(x[0]) + t(x[0]) + "</a>"; }).join("") + '<a class="home-link" href="#/">' + LOGO.replace(/"lg"/, '"lgr"').replace("url(#lg)", "url(#lgr)") + '<span>Power Analytics</span></a>' + badge("sb-tier") + tree();
     $tabs.setAttribute("aria-label", t("main"));
   }
   // ---- home (Ali, 15 Dec 2026): welcome, latest TR + GB reading in the chosen language, the best unlocked feature ----
