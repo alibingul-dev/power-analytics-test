@@ -57,7 +57,7 @@ a{color:var(--teal);text-decoration:none}button{font:inherit;color:inherit}
 .meth{margin-top:4px;border-radius:16px;background:var(--panel);border:1px solid var(--line2);padding:14px 16px}
 .meth .mh{font-size:13px;font-weight:600}
 .meth .mb{margin-top:10px;font-size:12px;line-height:1.6;color:var(--mute);white-space:pre-line}
-.rk-wrap{container-type:inline-size}.rk-body{container-type:inline-size;min-width:0;border:1px solid var(--line2);border-radius:20px;background:var(--panel);padding:14px 16px}.rk-tg .tg-c{height:auto !important;overflow:visible !important}.rk-tg .tg-b video{min-width:0 !important;max-width:100% !important;max-height:calc(100vh - 110px) !important;width:auto !important;height:auto !important;display:block}.rk-post{font-size:14px;line-height:1.55}.rk-post p{margin:0 0 .75em}.rk-post p:last-of-type{margin-bottom:0;color:var(--mute);font-size:12px}.rk-post .lbtn{margin-top:12px}.rk-tg .rk-tile{background:rgba(7,13,25,.45)}.rk-right{container-type:inline-size;min-width:0}
+.rk-wrap{container-type:inline-size}.rk-body{container-type:inline-size;min-width:0}.rk-tg .tg-c{height:auto !important;overflow:visible !important}.rk-tg .tg-b video{min-width:0 !important;max-width:100% !important;max-height:calc(100vh - 110px) !important;width:100% !important;height:auto !important;object-fit:contain;display:block}.rk-tg .tg-b .media{width:100% !important}@media(min-width:900px){.rk-tg.today-grid{grid-template-columns:minmax(380px,1fr) minmax(300px,40%) !important}.rk-tg .tg-b .hero{width:100% !important}}.rk-post summary{list-style:none}.rk-f b{white-space:nowrap}.rk-post{font-size:14px;line-height:1.55}.rk-post p{margin:0 0 .75em}.rk-post p:last-of-type{margin-bottom:0;color:var(--mute);font-size:12px}.rk-more{display:block;margin-top:6px}.rk-post[open] .rk-more{display:none}.rk-post>p:first-of-type{margin-top:10px}.rk-post .lbtn{margin-top:12px}.rk-tg .rk-tile{background:rgba(7,13,25,.45)}.rk-right{container-type:inline-size;min-width:0}
 .rk-grid{display:grid;gap:16px;margin-top:16px}.rk-left{width:100%;max-width:440px;margin:0 auto}
 @container (min-width:820px){.rk-grid{grid-template-columns:minmax(0,360px) minmax(0,1fr);align-items:start}.rk-left{grid-column:1;grid-row:1/span 2;max-width:none;margin:0;position:sticky;top:16px}.rk-hero{grid-column:2;grid-row:1}.rk-right{grid-column:2;grid-row:2}}
 .rk-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rk-chips span{font-size:11px;color:#c4cde0;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(17,26,46,.6)}
@@ -67,7 +67,7 @@ a{color:var(--teal);text-decoration:none}button{font:inherit;color:inherit}
 .rk-tile{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:12px 14px;min-width:0}.rk-v{font:700 22px/1.2 var(--disp);margin-top:6px;overflow-wrap:anywhere}.rk-u{font:500 12px Inter,sans-serif;color:var(--mute);margin-left:5px}.rk-s{font-size:11px;color:var(--mute);margin-top:4px}
 .rk-facts{display:grid;gap:12px;margin-top:12px}@container (min-width:560px){.rk-facts{grid-template-columns:1fr 1fr}}.rk-facts .meth{margin-top:0}
 .rk-f{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line2);font-size:12px}.rk-f:first-of-type{margin-top:8px}.rk-f span{color:var(--mute)}.rk-f b{font-weight:600;font-size:13px;text-align:right}
-.rk-det summary{cursor:pointer;list-style:none}.rk-det summary::after{content:" +";color:var(--mute)}.rk-det[open] summary::after{content:" −"}
+.rk-det summary{cursor:pointer;list-style:none}.rk-det summary::after{content:" +";color:var(--mute)}.rk-post summary::after{content:"" !important}.rk-det[open] summary::after{content:" −"}
 .rk-days{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:4px}.rk-day{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font-size:12px;cursor:pointer}.rk-day.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}.rk-day i{font-style:normal;font-weight:700}
 
 .tier{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font:600 10px ui-monospace,monospace;letter-spacing:.6px;white-space:nowrap}
@@ -616,15 +616,13 @@ nav.tabs .tree{display:none}
     var R = 34, C = 2 * Math.PI * R, ring = '<svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="' + R + '" fill="none" stroke="#1c2842" stroke-width="9"/><circle cx="46" cy="46" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (C * c.score / 100).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" fill="#e6ebf5" font-size="24" font-weight="700" font-family="Space Grotesk,Inter,sans-serif">' + c.score + "</text></svg>";
     var IA = c.interaction, iaCol = IA ? ({ "Çok iyi": grn, "İyi": grn, "Orta": yel, "Kötü": red, "Çok kötü": red })[IA.tr] || "var(--text)" : "";
     // left: the clip · right: verdict, key tiles, facts, hourly chart, method (Ali, 19 Dec 2026: page looked like a raw dump)
-    var HK = '<div class="row between k"><span>' + esc(fmtDay(day)) + '</span><span style="color:#22c27a">' + t("res") + '</span></div>' +
+    var HK = '<div class="k" style="text-align:right;color:#22c27a">' + t("res") + '</div>' +
       '<div class="row between" style="gap:12px;align-items:center;margin-top:6px"><div style="min-width:0"><div style="font:700 22px/1.25 var(--disp)">' + esc(CODE) + '</div><div class="rk-chips"><span>' + esc(cls) + "</span><span>" + (tr ? "kapasite bandı " : "capacity band ") + esc(rng) + "</span>" + (c.region ? "<span>" + esc(tr ? c.region.region_tr : c.region.region_en) + "</span>" : "") + '</div><div style="margin-top:8px;font:600 17px var(--disp);color:' + col + '">' + esc(c.verdict[L2]) + "</div></div>" + ring + "</div>";
     h += '<div class="tg-b"><div class="pcard hero"><div class="sweep" aria-hidden="true"></div><div class="hk1">' + HK + "</div>" +
       (md && md.mp4 ? '<div class="media" style="margin-top:12px;border-radius:14px"><video src="' + esc(md.mp4) + '" poster="' + esc(md.jpg || "") + '" autoplay muted loop playsinline preload="metadata" aria-label="' + esc(t("res") + " " + CODE) + '"></video></div>' : "") + "</div></div>";
-    h += '<div class="tg-c"><div class="hk2">' + HK + '</div><div class="inline-post"><div class="rk-body">' +
-      (c.post && c.post[L2] ? '<div class="rk-post">' + c.post[L2].split(/\n\n+/).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") +
-        (c.post_id ? '<a class="lbtn" target="_blank" rel="noopener" href="https://www.linkedin.com/feed/update/' + esc(c.post_id) + '/">' + t("li") + ic("ext", 14) + "</a>" : "") + "</div>" : "") +
-      '<div class="rk-adv"' + (c.post && c.post[L2] ? "" : ' style="margin-top:0"') + '><div class="rk-l" style="color:' + yel + '">' + t("res_adv") + '</div><div style="margin-top:6px;font-size:14px;line-height:1.5">' + esc(c.advice[L2]) + "</div></div>";
-    h += '<div class="rk-tiles">' +
+    var PP = c.post && c.post[L2] ? c.post[L2].split(/\n\n+/).filter(function (x) { return x.charAt(0) !== "#"; }) : [];   /* hashtags are for LinkedIn only */
+    h += '<div class="tg-c"><div class="hk2">' + HK + '</div><div class="inline-post"><div class="rk-body">';
+    h += '<div class="rk-tiles" style="margin-top:0">' +
       tile(t("res_unit"), nf(cost, 1), "TL/MWh", cost > 0 ? red : grn, pf(costp) + (tr ? " · günlük ort. PTF'ye oranı" : " of day avg PTF")) +
       tile(t("res_diff"), (m.diff_tl < 0 ? "−" : "+") + nf(Math.abs(m.diff_tl)), "TL", m.diff_tl < 0 ? red : grn, tr ? "kusursuz tahmine göre" : "vs a perfect forecast") +
       tile(t("res_open"), c.pool.rank + " / " + c.pool.n, "", "var(--text)", t("res_med") + " " + pf(c.pool.median_cost_pct)) +
@@ -632,25 +630,32 @@ nav.tabs .tree{display:none}
       (IA ? tile(t("res_ia"), esc(IA[L2]), "", iaCol, pf(IA.opposite_pct, 0) + (tr ? " zıt yönlü hacim" : " opposite volume")) : "") +
       (m.gip_improve_pct != null ? tile(t("res_gipfx"), (Math.abs(m.gip_improve_pct) < 0.5 ? "" : m.gip_improve_pct > 0 ? "−" : "+") + pf(Math.abs(m.gip_improve_pct), 0), "", Math.abs(m.gip_improve_pct) < 0.5 ? "var(--text)" : m.gip_improve_pct > 0 ? grn : red, nf(m.imb_first_mwh, 1) + " → " + nf(m.imb_final_mwh, 1) + " MWh") : "") +
       "</div>";
+    h += '<div class="rk-adv"><div class="rk-l" style="color:' + yel + '">' + t("res_adv") + '</div><div style="margin-top:6px;font-size:14px;line-height:1.5">' + esc(c.advice[L2]) + "</div></div>";
+    if (PP.length) h += '<details class="meth rk-det rk-post" style="margin-top:12px"><summary><span class="mh">' + (tr ? "Günün postu" : "Today's post") + '</span><p style="margin:8px 0 0">' + esc(PP[0]) + '</p><span class="k rk-more">' + (tr ? "Devamını oku +" : "Read more +") + "</span></summary>" +
+      PP.slice(1).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") +
+      (c.post_id ? '<a class="lbtn" target="_blank" rel="noopener" href="https://www.linkedin.com/feed/update/' + esc(c.post_id) + '/">' + t("li") + ic("ext", 14) + "</a>" : "") + "</details>";
+    var NONE = tr ? "Yok" : "None", traded = (m.gip_sell_mwh || 0) + (m.gip_buy_mwh || 0) >= 0.05;
     h += '<div class="rk-facts"><div class="meth"><div class="mh">' + (tr ? "Enerji" : "Energy") + "</div>" +
-      fact(t("res_gen"), nf(m.gen_mwh) + " MWh") + (m.kgup_v1_mwh != null ? fact(t("res_kgup1"), nf(m.kgup_v1_mwh) + " MWh") : "") + fact(t("res_kgup"), nf(m.kgup_mwh) + " MWh") +
+      fact(t("res_peak"), nf(c.peak_mw, 1) + " MW") + fact(t("res_gen"), nf(m.gen_mwh) + " MWh") + (m.kgup_v1_mwh != null ? fact(t("res_kgup1"), nf(m.kgup_v1_mwh) + " MWh") : "") + fact(t("res_kgup"), nf(m.kgup_mwh) + " MWh") +
       fact(t("res_pos"), nf(m.pos_mwh, 1) + " MWh") + fact(t("res_neg"), nf(m.neg_mwh, 1) + " MWh") +
-      (m.gip_sell_mwh != null ? fact(t("res_gip"), (tr ? "satış " : "sold ") + nf(m.gip_sell_mwh, 1) + " · " + (tr ? "alış " : "bought ") + nf(m.gip_buy_mwh, 1) + " MWh") : "") +
-      (m.outage_mwh != null ? fact(t("res_out"), nf(m.outage_mwh, 1) + " MWh") : "") + "</div>" +
-      '<div class="meth"><div class="mh">' + t("res_money") + "</div>" + fact(t("res_perfect"), nf(m.perfect_tl) + " TL") + fact(t("res_real"), nf(m.realised_tl) + " TL") + fact(t("res_ptf"), nf(m.mean_ptf) + " TL/MWh") +
-      fact(t("res_peak"), nf(c.peak_mw, 1) + " MW") + "</div></div>";
+      (m.gip_sell_mwh != null ? fact(t("res_gip"), traded ? (tr ? "satış " : "sold ") + nf(m.gip_sell_mwh, 1) + " · " + (tr ? "alış " : "bought ") + nf(m.gip_buy_mwh, 1) + " MWh" : NONE) : "") +
+      (m.outage_mwh != null ? fact(t("res_out"), m.outage_mwh >= 0.05 ? nf(m.outage_mwh, 1) + " MWh" : NONE) : "") + "</div>" +
+      '<div class="meth"><div class="mh">' + t("res_money") + "</div>" + fact(t("res_perfect"), nf(m.perfect_tl) + " TL") + fact(t("res_real"), nf(m.realised_tl) + " TL") + fact(t("res_ptf"), nf(m.mean_ptf) + " TL/MWh") + "</div></div>";
     // hour by hour: KGÜP vs generation (MWh)
-    var k = c.hours.kgup, g = c.hours.gen, k1 = c.hours.kgup_v1, mx = Math.max.apply(null, k.concat(g, k1 || [])) * 1.1 || 1, Wd = 640, Ht = 200;
+    var k = c.hours.kgup, g = c.hours.gen, k1 = c.hours.kgup_v1, mx = Math.max.apply(null, k.concat(g, k1 || [])) * 1.1 || 1, Wd = 640, Ht = 240;
     function pts(a) { return a.map(function (v, i) { return (i * Wd / 23).toFixed(1) + "," + (Ht - v / mx * Ht).toFixed(1); }).join(" "); }
     var raw = mx / 1.1, mag = Math.pow(10, Math.floor(Math.log10(raw / 4 || 1))), stp = [1, 2, 2.5, 5, 10].map(function (q) { return q * mag; }).filter(function (q) { return q * 4 >= raw; })[0] || mag * 10;
     mx = stp * 4;   /* nice y ticks */
-    var grid = [1, 2, 3, 4].map(function (n) { var y = (Ht - n / 4 * Ht).toFixed(1); return '<line x1="0" x2="' + Wd + '" y1="' + y + '" y2="' + y + '" stroke="#1c2842"/><text x="-8" y="' + (+y + 6) + '" fill="#8d9ab5" font-size="16" text-anchor="end">' + nf(stp * n, stp < 1 ? 1 : 0) + "</text>"; }).join("");
+    var grid = [1, 2, 3, 4].map(function (n) { var y = (Ht - n / 4 * Ht).toFixed(1); return '<line x1="0" x2="' + Wd + '" y1="' + y + '" y2="' + y + '" stroke="#1c2842"/><text x="-8" y="' + (+y + 6) + '" fill="#8d9ab5" font-size="22" text-anchor="end">' + nf(stp * n, stp < 1 ? 1 : 0) + "</text>"; }).join("");
     var area = "0," + Ht + " " + pts(g) + " " + Wd + "," + Ht;
-    h += '<div class="meth" style="margin-top:12px"><div class="mh">' + t("res_hours") + ' <span class="k">(MWh)</span></div><svg viewBox="-46 -8 ' + (Wd + 52) + " " + (Ht + 36) + '" style="width:100%;margin-top:8px" role="img" aria-label="' + t("res_hours") + '">' + grid +
-      '<polygon fill="rgba(34,194,122,.12)" points="' + area + '"/>' + (k1 ? '<polyline fill="none" stroke="#b39ddb" stroke-width="1.6" stroke-dasharray="2 4" points="' + pts(k1) + '"/>' : "") +
+    h += '<div class="meth" style="margin-top:12px"><div class="mh">' + t("res_hours") + ' <span class="k">(MWh)</span></div><svg viewBox="-60 -10 ' + (Wd + 70) + " " + (Ht + 44) + '" style="width:100%;margin-top:8px" role="img" aria-label="' + t("res_hours") + '">' + grid +
+      '<polygon fill="rgba(34,194,122,.10)" points="' + area + '"/>' +
+      g.map(function (v, i) { var d = v - k[i], y1 = Ht - Math.max(v, k[i]) / mx * Ht, y2 = Ht - Math.min(v, k[i]) / mx * Ht, w = Wd / 23 * 0.62;
+        return Math.abs(d) < 0.05 ? "" : '<rect x="' + (i * Wd / 23 - w / 2).toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(1.5, y2 - y1).toFixed(1) + '" rx="2" fill="' + (d > 0 ? "rgba(77,163,255,.55)" : "rgba(224,72,62,.55)") + '"/>'; }).join("") + (k1 ? '<polyline fill="none" stroke="#b39ddb" stroke-width="1.6" stroke-dasharray="2 4" points="' + pts(k1) + '"/>' : "") +
       '<polyline fill="none" stroke="#c9d1dc" stroke-width="2" stroke-dasharray="6 4" points="' + pts(k) + '"/><polyline fill="none" stroke="#22c27a" stroke-width="2.8" points="' + pts(g) + '"/>' +
-      [0, 6, 12, 18, 23].map(function (x) { return '<text x="' + (x * Wd / 23) + '" y="' + (Ht + 24) + '" fill="#8d9ab5" font-size="16" text-anchor="' + (x === 0 ? "start" : x === 23 ? "end" : "middle") + '">' + ("0" + x).slice(-2) + ":00</text>"; }).join("") +
-      '</svg><div class="k" style="margin-top:6px"><span style="color:#22c27a">━ ' + t("res_gen") + '</span> · <span style="color:#c9d1dc">┅ ' + t("res_kgup") + "</span>" + (k1 ? ' · <span style="color:#b39ddb">··· ' + t("res_kgup1") + "</span>" : "") + "</div></div>";
+      g.map(function (v, i) { var w = Wd / 23; return '<rect x="' + (i * w - w / 2).toFixed(1) + '" y="0" width="' + w.toFixed(1) + '" height="' + Ht + '" fill="transparent"><title>' + ("0" + i).slice(-2) + ":00 · " + t("res_gen") + " " + nf(v, 1) + " MWh · " + t("res_kgup") + " " + nf(k[i], 1) + " MWh · " + (v - k[i] >= 0 ? "+" : "−") + nf(Math.abs(v - k[i]), 1) + " MWh</title></rect>"; }).join("") +
+      [0, 6, 12, 18, 23].map(function (x) { return '<text x="' + (x * Wd / 23) + '" y="' + (Ht + 32) + '" fill="#8d9ab5" font-size="22" text-anchor="' + (x === 0 ? "start" : x === 23 ? "end" : "middle") + '">' + ("0" + x).slice(-2) + ":00</text>"; }).join("") +
+      '</svg><div class="k" style="margin-top:6px"><span style="color:#4da3ff">▮ ' + (tr ? "plan üstü (+)" : "over plan (+)") + '</span> · <span style="color:#e0483e">▮ ' + (tr ? "plan altı (−)" : "under plan (−)") + '</span> · <span style="color:#22c27a">━ ' + t("res_gen") + '</span> · <span style="color:#c9d1dc">┅ ' + t("res_kgup") + "</span>" + (k1 ? ' · <span style="color:#b39ddb">··· ' + t("res_kgup1") + "</span>" : "") + "</div></div>";
     var STN = { "Enerji Fazlası": "energy surplus", "Enerji Açığı": "energy deficit", "Dengede": "balanced" };
     var co = c.coeffs || {}, cks = Object.keys(co).map(function (st) { return (tr ? st : (STN[st] || st)) + ": " + nf(co[st].k1, 2) + " / " + nf(co[st].k2, 2); }).join(" · ");
     var meth = tr
