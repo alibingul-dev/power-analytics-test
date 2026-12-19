@@ -620,7 +620,6 @@ nav.tabs .tree{display:none}
       '<div class="row between" style="gap:12px;align-items:center;margin-top:6px"><div style="min-width:0"><div style="font:700 22px/1.25 var(--disp)">' + esc(CODE) + '</div><div class="rk-chips"><span>' + esc(cls) + "</span><span>" + (tr ? "kapasite bandı " : "capacity band ") + esc(rng) + "</span>" + (c.region ? "<span>" + esc(tr ? c.region.region_tr : c.region.region_en) + "</span>" : "") + '</div><div style="margin-top:8px;font:600 17px var(--disp);color:' + col + '">' + esc(c.verdict[L2]) + "</div></div>" + ring + "</div>";
     h += '<div class="tg-b"><div class="pcard hero"><div class="sweep" aria-hidden="true"></div><div class="hk1">' + HK + "</div>" +
       (md && md.mp4 ? '<div class="media" style="margin-top:12px;border-radius:14px"><video src="' + esc(md.mp4) + '" poster="' + esc(md.jpg || "") + '" autoplay muted loop playsinline preload="metadata" aria-label="' + esc(t("res") + " " + CODE) + '"></video></div>' : "") + "</div></div>";
-    var PP = c.post && c.post[L2] ? c.post[L2].split(/\n\n+/).filter(function (x) { return x.charAt(0) !== "#"; }) : [];   /* hashtags are for LinkedIn only */
     h += '<div class="tg-c"><div class="hk2">' + HK + '</div><div class="inline-post"><div class="rk-body">';
     h += '<div class="rk-tiles" style="margin-top:0">' +
       tile(t("res_unit"), nf(cost, 1), "TL/MWh", cost > 0 ? red : grn, pf(costp) + (tr ? " · günlük ort. PTF'ye oranı" : " of day avg PTF")) +
@@ -630,10 +629,11 @@ nav.tabs .tree{display:none}
       (IA ? tile(t("res_ia"), esc(IA[L2]), "", iaCol, pf(IA.opposite_pct, 0) + (tr ? " zıt yönlü hacim" : " opposite volume")) : "") +
       (m.gip_improve_pct != null ? tile(t("res_gipfx"), (Math.abs(m.gip_improve_pct) < 0.5 ? "" : m.gip_improve_pct > 0 ? "−" : "+") + pf(Math.abs(m.gip_improve_pct), 0), "", Math.abs(m.gip_improve_pct) < 0.5 ? "var(--text)" : m.gip_improve_pct > 0 ? grn : red, nf(m.imb_first_mwh, 1) + " → " + nf(m.imb_final_mwh, 1) + " MWh") : "") +
       "</div>";
-    h += '<div class="rk-adv"><div class="rk-l" style="color:' + yel + '">' + t("res_adv") + '</div><div style="margin-top:6px;font-size:14px;line-height:1.5">' + esc(c.advice[L2]) + "</div></div>";
-    if (PP.length) h += '<details class="meth rk-det rk-post" style="margin-top:12px"><summary><span class="mh">' + (tr ? "Günün postu" : "Today's post") + '</span><p style="margin:8px 0 0">' + esc(PP[0]) + '</p><span class="k rk-more">' + (tr ? "Devamını oku +" : "Read more +") + "</span></summary>" +
-      PP.slice(1).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") +
-      (c.post_id ? '<a class="lbtn" target="_blank" rel="noopener" href="https://www.linkedin.com/feed/update/' + esc(c.post_id) + '/">' + t("li") + ic("ext", 14) + "</a>" : "") + "</details>";
+    // one box: sentence 1 = the plant's profile, sentence 2 = the suggestion (Ali, 19 Dec 2026)
+    var KUNYE = tr ? CODE + ": " + cls.toLocaleLowerCase("tr") + ", kapasite bandı " + rng + (c.region ? ", " + c.region.region_tr + " bölgesi" : "") + "."
+                   : CODE + ": " + cls.toLowerCase() + ", capacity band " + rng + (c.region ? ", " + c.region.region_en : "") + ".";
+    h += '<div class="rk-adv"><div class="rk-l" style="color:' + yel + '">' + (tr ? "Günün postu" : "Today's post") + '</div><p style="margin:8px 0 0;font-size:14px;line-height:1.5">' + esc(KUNYE) + '</p><p style="margin:6px 0 0;font-size:14px;line-height:1.5">' + esc(c.advice[L2]) + "</p>" +
+      (c.post_id ? '<a class="lbtn" target="_blank" rel="noopener" href="https://www.linkedin.com/feed/update/' + esc(c.post_id) + '/">' + t("li") + ic("ext", 14) + "</a>" : "") + "</div>";
     var NONE = tr ? "Yok" : "None", traded = (m.gip_sell_mwh || 0) + (m.gip_buy_mwh || 0) >= 0.05;
     h += '<div class="rk-facts"><div class="meth"><div class="mh">' + (tr ? "Enerji" : "Energy") + "</div>" +
       fact(t("res_peak"), nf(c.peak_mw, 1) + " MW") + fact(t("res_gen"), nf(m.gen_mwh) + " MWh") + (m.kgup_v1_mwh != null ? fact(t("res_kgup1"), nf(m.kgup_v1_mwh) + " MWh") : "") + fact(t("res_kgup"), nf(m.kgup_mwh) + " MWh") +
