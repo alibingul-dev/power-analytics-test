@@ -641,21 +641,7 @@ nav.tabs .tree{display:none}
       (m.gip_sell_mwh != null ? fact(t("res_gip"), traded ? (tr ? "satış " : "sold ") + nf(m.gip_sell_mwh, 1) + " · " + (tr ? "alış " : "bought ") + nf(m.gip_buy_mwh, 1) + " MWh" : NONE) : "") +
       (m.outage_mwh != null ? fact(t("res_out"), m.outage_mwh >= 0.05 ? nf(m.outage_mwh, 1) + " MWh" : NONE) : "") + "</div>" +
       '<div class="meth"><div class="mh">' + t("res_money") + "</div>" + fact(t("res_perfect"), nf(m.perfect_tl) + " TL") + fact(t("res_real"), nf(m.realised_tl) + " TL") + fact(t("res_ptf"), nf(m.mean_ptf) + " TL/MWh") + "</div></div>";
-    // hour by hour: KGÜP vs generation (MWh)
-    var k = c.hours.kgup, g = c.hours.gen, k1 = c.hours.kgup_v1, mx = Math.max.apply(null, k.concat(g, k1 || [])) * 1.1 || 1, Wd = 640, Ht = 240;
-    function pts(a) { return a.map(function (v, i) { return (i * Wd / 23).toFixed(1) + "," + (Ht - v / mx * Ht).toFixed(1); }).join(" "); }
-    var raw = mx / 1.1, mag = Math.pow(10, Math.floor(Math.log10(raw / 4 || 1))), stp = [1, 2, 2.5, 5, 10].map(function (q) { return q * mag; }).filter(function (q) { return q * 4 >= raw; })[0] || mag * 10;
-    mx = stp * 4;   /* nice y ticks */
-    var grid = [1, 2, 3, 4].map(function (n) { var y = (Ht - n / 4 * Ht).toFixed(1); return '<line x1="0" x2="' + Wd + '" y1="' + y + '" y2="' + y + '" stroke="#1c2842"/><text x="-8" y="' + (+y + 6) + '" fill="#8d9ab5" font-size="22" text-anchor="end">' + nf(stp * n, stp < 1 ? 1 : 0) + "</text>"; }).join("");
-    var area = "0," + Ht + " " + pts(g) + " " + Wd + "," + Ht;
-    h += '<div class="meth" style="margin-top:12px"><div class="mh">' + t("res_hours") + ' <span class="k">(MWh)</span></div><svg viewBox="-60 -10 ' + (Wd + 70) + " " + (Ht + 44) + '" style="width:100%;margin-top:8px" role="img" aria-label="' + t("res_hours") + '">' + grid +
-      '<polygon fill="rgba(34,194,122,.10)" points="' + area + '"/>' +
-      g.map(function (v, i) { var d = v - k[i], y1 = Ht - Math.max(v, k[i]) / mx * Ht, y2 = Ht - Math.min(v, k[i]) / mx * Ht, w = Wd / 23 * 0.62;
-        return Math.abs(d) < 0.05 ? "" : '<rect x="' + (i * Wd / 23 - w / 2).toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(1.5, y2 - y1).toFixed(1) + '" rx="2" fill="' + (d > 0 ? "rgba(77,163,255,.55)" : "rgba(224,72,62,.55)") + '"/>'; }).join("") + (k1 ? '<polyline fill="none" stroke="#b39ddb" stroke-width="1.6" stroke-dasharray="2 4" points="' + pts(k1) + '"/>' : "") +
-      '<polyline fill="none" stroke="#c9d1dc" stroke-width="2" stroke-dasharray="6 4" points="' + pts(k) + '"/><polyline fill="none" stroke="#22c27a" stroke-width="2.8" points="' + pts(g) + '"/>' +
-      g.map(function (v, i) { var w = Wd / 23; return '<rect x="' + (i * w - w / 2).toFixed(1) + '" y="0" width="' + w.toFixed(1) + '" height="' + Ht + '" fill="transparent"><title>' + ("0" + i).slice(-2) + ":00 · " + t("res_gen") + " " + nf(v, 1) + " MWh · " + t("res_kgup") + " " + nf(k[i], 1) + " MWh · " + (v - k[i] >= 0 ? "+" : "−") + nf(Math.abs(v - k[i]), 1) + " MWh</title></rect>"; }).join("") +
-      [0, 6, 12, 18, 23].map(function (x) { return '<text x="' + (x * Wd / 23) + '" y="' + (Ht + 32) + '" fill="#8d9ab5" font-size="22" text-anchor="' + (x === 0 ? "start" : x === 23 ? "end" : "middle") + '">' + ("0" + x).slice(-2) + ":00</text>"; }).join("") +
-      '</svg><div class="k" style="margin-top:6px"><span style="color:#4da3ff">▮ ' + (tr ? "plan üstü (+)" : "over plan (+)") + '</span> · <span style="color:#e0483e">▮ ' + (tr ? "plan altı (−)" : "under plan (−)") + '</span> · <span style="color:#22c27a">━ ' + t("res_gen") + '</span> · <span style="color:#c9d1dc">┅ ' + t("res_kgup") + "</span>" + (k1 ? ' · <span style="color:#b39ddb">··· ' + t("res_kgup1") + "</span>" : "") + "</div></div>";
+    // hourly chart removed (Ali, 19 Dec 2026: not needed; the clip already shows hour by hour)
     var STN = { "Enerji Fazlası": "energy surplus", "Enerji Açığı": "energy deficit", "Dengede": "balanced" };
     var co = c.coeffs || {}, cks = Object.keys(co).map(function (st) { return (tr ? st : (STN[st] || st)) + ": " + nf(co[st].k1, 2) + " / " + nf(co[st].k2, 2); }).join(" · ");
     var meth = tr
