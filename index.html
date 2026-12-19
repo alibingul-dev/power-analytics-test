@@ -57,6 +57,17 @@ a{color:var(--teal);text-decoration:none}button{font:inherit;color:inherit}
 .meth{margin-top:4px;border-radius:16px;background:var(--panel);border:1px solid var(--line2);padding:14px 16px}
 .meth .mh{font-size:13px;font-weight:600}
 .meth .mb{margin-top:10px;font-size:12px;line-height:1.6;color:var(--mute);white-space:pre-line}
+.rk-grid{display:grid;gap:16px;margin-top:16px}@media(min-width:1000px){.rk-grid{grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:start}.rk-left{position:sticky;top:16px}}
+.rk-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rk-chips span{font-size:11px;color:#c4cde0;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(17,26,46,.6)}
+.rk-adv{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(7,13,25,.55);border:1px solid var(--line2)}
+.rk-l{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.rk-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}@media(min-width:700px){.rk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rk-tile{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:12px 14px;min-width:0}.rk-v{font:700 22px/1.2 var(--disp);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rk-u{font:500 12px Inter,sans-serif;color:var(--mute);margin-left:5px}.rk-s{font-size:11px;color:var(--mute);margin-top:4px}
+.rk-facts{display:grid;gap:12px;margin-top:12px}@media(min-width:700px){.rk-facts{grid-template-columns:1fr 1fr}}.rk-facts .meth{margin-top:0}
+.rk-f{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line2);font-size:12px}.rk-f:first-of-type{margin-top:8px}.rk-f span{color:var(--mute)}.rk-f b{font-weight:600;font-size:13px;text-align:right}
+.rk-det summary{cursor:pointer;list-style:none}.rk-det summary::after{content:" +";color:var(--mute)}.rk-det[open] summary::after{content:" −"}
+.rk-days{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:4px}.rk-day{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font-size:12px;cursor:pointer}.rk-day.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}.rk-day i{font-style:normal;font-weight:700}
+
 .tier{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font:600 10px ui-monospace,monospace;letter-spacing:.6px;white-space:nowrap}
 .tier.paid{color:var(--teal);border-color:rgba(79,209,197,.5);background:rgba(79,209,197,.1)}
 .sb-tier{display:none}.home-link{display:none}
@@ -579,7 +590,7 @@ nav.tabs .tree{display:none}
     var tr = S.lang === "tr", L2 = tr ? "tr" : "en";
     var h = '<div class="fx" aria-hidden="true"><div class="orb" style="width:240px;height:240px;left:-80px;top:-40px;background:rgba(34,194,122,.22)"></div></div>';
     h += '<div class="pad top row between" style="position:relative"><div class="row gap8"><button class="menu-btn" id="menu" aria-label="' + t("openm") + '">' + ic("menu", 20) + "</button>" + LOGO + '<div class="brand">Power <span>Analytics</span></div></div><div class="row gap8"><span class="tier">' + t("res_free") + '</span><button class="pill" id="lang" aria-label="' + t("lang") + '">' + ('<span data-l="en"' + (S.lang === "en" ? ' style="color:#e6ebf5;font-weight:700"' : '') + '>EN</span> · <span data-l="tr"' + (S.lang === "tr" ? ' style="color:#e6ebf5;font-weight:700"' : '') + '>TR</span>') + "</button></div></div>";
-    h += '<div class="pad" style="max-width:820px"><div class="eyebrow" style="margin-top:20px">' + esc(MARKETS.tr[S.lang]) + " · " + t("daily") + '</div><h1 class="h1" style="margin-top:6px">' + t("res") + '</h1><div class="k" style="margin-top:6px;font-size:13px;line-height:1.5">' + t("res_sub") + "</div>";
+    h += '<div class="pad" style="max-width:1180px"><div class="eyebrow" style="margin-top:20px">' + esc(MARKETS.tr[S.lang]) + " · " + t("daily") + '</div><h1 class="h1" style="margin-top:6px">' + t("res") + '</h1><div class="k" style="margin-top:6px;font-size:13px;line-height:1.5">' + t("res_sub") + "</div>";
     loadRes(null);
     if (S.resErr) return h + '<div class="empty" style="margin-top:18px">' + t("fail") + "</div></div>";
     if (!S.resIdx) return h + '<div class="k" style="margin-top:18px">' + t("loading") + "</div></div>";
@@ -587,47 +598,62 @@ nav.tabs .tree{display:none}
     S.resI = Math.max(0, Math.min(S.resI || 0, S.resIdx.length - 1));
     var day = S.resIdx[S.resI].day, c = loadRes(day);
     h += '<div class="row between" style="margin-top:16px"><button class="ibtn" id="rprev" aria-label="' + t("prev") + '"' + (S.resI >= S.resIdx.length - 1 ? " disabled" : "") + ">" + ic("left", 16) + '</button><div style="text-align:center"><div style="font:600 15px var(--disp)">' + esc(fmtDay(day, true)) + '</div><div class="k">' + t("res_day") + '</div></div><button class="ibtn" id="rnext" aria-label="' + t("next") + '"' + (S.resI <= 0 ? " disabled" : "") + ">" + ic("right", 16) + "</button></div>";
+    h += '<div class="rk-days" role="tablist">' + S.resIdx.slice(0, 14).map(function (x, n) {   /* day chips (Ali, 19 Dec 2026) */
+      var sc = x.score, cc = sc >= 70 ? "#22c27a" : sc >= 50 ? "#ffd166" : "#e0483e";
+      return '<button class="rk-day' + (n === S.resI ? " on" : "") + '" data-ri="' + n + '" role="tab" aria-selected="' + (n === S.resI) + '">' + esc(fmtDay(x.day, false)) + ' <i style="color:' + cc + '">' + sc + "</i></button>";
+    }).join("") + "</div>";
     if (c === null || c === undefined) return h + '<div class="k" style="margin-top:18px">' + t("loading") + "</div></div>";
     if (c === false) return h + '<div class="empty" style="margin-top:18px">' + t("fail") + "</div></div>";
     var m = c.metrics, cost = -m.unit_tl_mwh, costp = -m.ratio_pct, col = c.score >= 70 ? "#22c27a" : c.score >= 50 ? "#ffd166" : "#e0483e";
     var cls = { S: tr ? "Hafif sıklet" : "Lightweight", M: tr ? "Orta sıklet" : "Middleweight", L: tr ? "Ağır sıklet" : "Heavyweight", XL: tr ? "Süper ağır sıklet" : "Super heavyweight" }[c["class"]];
     var cl = (c.classes || []).filter(function (x) { return x.id === c["class"]; })[0] || {};
     var rng = cl.hi_mw == null ? "≥ " + nf(cl.lo_mw) + " MW" : (cl.lo_mw ? nf(cl.lo_mw) + "–" : "< ") + nf(cl.hi_mw) + " MW";
-    var md = c.media && c.media[L2];
-    h += '<div class="hero" style="margin-top:14px"><div class="sweep" aria-hidden="true"></div><div class="row between"><div><div style="font:700 30px var(--disp)">' + esc(tr ? c.code : (c.code_en || c.code)) + '</div><div class="k" style="color:#22c27a;font-size:13px;margin-top:2px">' + esc(cls) + " · " + (tr ? "kapasite bandı " : "capacity band ") + esc(rng) + '</div></div>' +
-      '<div style="text-align:right"><div style="font:700 40px var(--disp);color:' + col + '">' + c.score + '<span style="font-size:16px;color:var(--mute)"> / 100</span></div><div class="k">' + t("res_score") + "</div></div></div>" +
-      '<div style="margin-top:10px;font:600 17px var(--disp);color:' + col + '">' + esc(c.verdict[L2]) + '</div><div class="meth" style="margin-top:12px"><div class="mh" style="color:#ffd166">' + t("res_adv") + '</div><div class="mb" style="color:var(--text);font-size:13px">' + esc(c.advice[L2]) + "</div></div></div>";
-    if (md && md.mp4) h += '<div class="media" style="max-width:520px;margin-left:auto;margin-right:auto"><video src="' + esc(md.mp4) + '" poster="' + esc(md.jpg || "") + '" autoplay muted loop playsinline preload="metadata" aria-label="' + esc(t("res") + " " + (tr ? c.code : (c.code_en || c.code))) + '"></video></div>';
-    function row(a, b) { return '<div class="row between" style="padding:9px 0;border-top:1px solid var(--line2)"><span class="k" style="font-size:12px">' + a + '</span><span style="font-weight:600;font-size:14px">' + b + "</span></div>"; }
-    h += '<div class="meth" style="margin-top:14px"><div class="mh">' + t("res_money") + "</div>" +
-      row(t("res_perfect"), nf(m.perfect_tl) + " TL") + row(t("res_real"), nf(m.realised_tl) + " TL") +
-      row(t("res_diff"), (m.diff_tl < 0 ? "−" : "+") + nf(Math.abs(m.diff_tl)) + " TL") +
-      row(t("res_unit"), nf(cost, 1) + " TL/MWh") + row(t("res_share"), pf(costp)) +
-      row(t("res_gen"), nf(m.gen_mwh) + " MWh") + row(t("res_kgup"), nf(m.kgup_mwh) + " MWh") +
-      row(t("res_pos"), nf(m.pos_mwh, 1) + " MWh") + row(t("res_neg"), nf(m.neg_mwh, 1) + " MWh") +
-      (m.kgup_v1_mwh != null ? row(t("res_kgup1"), nf(m.kgup_v1_mwh) + " MWh") : "") +
-      (m.gip_sell_mwh != null ? row(t("res_gip"), (tr ? "satış " : "sold ") + nf(m.gip_sell_mwh, 1) + " MWh · " + (tr ? "alış " : "bought ") + nf(m.gip_buy_mwh, 1) + " MWh") : "") +
-      (m.gip_improve_pct != null ? row(t("res_gipfx"), (m.gip_improve_pct >= 0 ? (tr ? "iyileştirdi " : "cut ") : (tr ? "kötüleştirdi " : "raised ")) + pf(Math.abs(m.gip_improve_pct), 0) + " · " + nf(m.imb_first_mwh, 1) + " → " + nf(m.imb_final_mwh, 1) + " MWh") : "") +
-      (c.interaction ? row(t("res_ia"), esc(c.interaction[L2]) + " · " + pf(c.interaction.opposite_pct, 0) + (tr ? " zıt yönlü hacim" : " opposite volume")) : "") +
-      (m.outage_mwh != null ? row(t("res_out"), nf(m.outage_mwh, 1) + " MWh") : "") +
-      (c.region ? row(t("res_region"), esc(tr ? c.region.region_tr : c.region.region_en)) : "") +
-      row(t("res_peak"), nf(c.peak_mw, 1) + " MW") + row(t("res_ptf"), nf(m.mean_ptf) + " TL/MWh") + "</div>";
-    h += '<div class="meth" style="margin-top:10px"><div class="mh">' + t("res_rings") + "</div>" +
-      row(t("res_open"), t("res_rank") + " " + c.pool.rank + " / " + c.pool.n + " · " + t("res_med") + " " + pf(c.pool.median_cost_pct)) +
-      row(t("res_own") + " (" + esc(cls) + ")", t("res_rank") + " " + c.cls_pool.rank + " / " + c.cls_pool.n + " · " + t("res_med") + " " + pf(c.cls_pool.median_cost_pct)) + "</div>";
-    // hour by hour: KGÜP vs generation (MWh) as a small inline SVG
-    var k = c.hours.kgup, g = c.hours.gen, mx = Math.max.apply(null, k.concat(g)) * 1.1 || 1, Wd = 320, Ht = 120;
+    var md = c.media && c.media[L2], CODE = tr ? c.code : (c.code_en || c.code);
+    var red = "#e0483e", grn = "#22c27a", yel = "#ffd166";
+    function tile(lab, val, unit, color, sub) {
+      return '<div class="rk-tile"><div class="rk-l">' + lab + '</div><div class="rk-v" style="color:' + (color || "var(--text)") + '">' + val + (unit ? '<span class="rk-u">' + unit + "</span>" : "") + "</div>" + (sub ? '<div class="rk-s">' + sub + "</div>" : "") + "</div>";
+    }
+    function fact(a, b) { return '<div class="rk-f"><span>' + a + "</span><b>" + b + "</b></div>"; }
+    var R = 34, C = 2 * Math.PI * R, ring = '<svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="' + R + '" fill="none" stroke="#1c2842" stroke-width="9"/><circle cx="46" cy="46" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (C * c.score / 100).toFixed(1) + " " + C.toFixed(1) + '" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" fill="#e6ebf5" font-size="24" font-weight="700" font-family="Space Grotesk,Inter,sans-serif">' + c.score + "</text></svg>";
+    var IA = c.interaction, iaCol = IA ? ({ "Çok iyi": grn, "İyi": grn, "Orta": yel, "Kötü": red, "Çok kötü": red })[IA.tr] || "var(--text)" : "";
+    // left: the clip · right: verdict, key tiles, facts, hourly chart, method (Ali, 19 Dec 2026: page looked like a raw dump)
+    h += '<div class="rk-grid"><div class="rk-left">' + (md && md.mp4 ? '<div class="media" style="margin-top:0"><video src="' + esc(md.mp4) + '" poster="' + esc(md.jpg || "") + '" autoplay muted loop playsinline controls preload="metadata" aria-label="' + esc(t("res") + " " + CODE) + '"></video></div>' : "") + "</div><div>";
+    h += '<div class="hero"><div class="sweep" aria-hidden="true"></div><div class="row between" style="gap:12px;align-items:center"><div style="min-width:0"><div style="font:700 26px/1.2 var(--disp)">' + esc(CODE) + '</div><div class="rk-chips"><span>' + esc(cls) + "</span><span>" + (tr ? "kapasite bandı " : "capacity band ") + esc(rng) + "</span>" + (c.region ? "<span>" + esc(tr ? c.region.region_tr : c.region.region_en) + "</span>" : "") + '</div><div style="margin-top:10px;font:600 18px var(--disp);color:' + col + '">' + esc(c.verdict[L2]) + "</div></div>" + ring + "</div>" +
+      '<div class="rk-adv"><div class="rk-l" style="color:' + yel + '">' + t("res_adv") + '</div><div style="margin-top:6px;font-size:14px;line-height:1.5">' + esc(c.advice[L2]) + "</div></div></div>";
+    h += '<div class="rk-tiles">' +
+      tile(t("res_unit"), nf(cost, 1), "TL/MWh", cost > 0 ? red : grn, pf(costp) + (tr ? " · günlük ort. PTF'ye oranı" : " of day avg PTF")) +
+      tile(t("res_diff"), (m.diff_tl < 0 ? "−" : "+") + nf(Math.abs(m.diff_tl)), "TL", m.diff_tl < 0 ? red : grn, tr ? "kusursuz tahmine göre" : "vs a perfect forecast") +
+      tile(t("res_open"), c.pool.rank + " / " + c.pool.n, "", "var(--text)", t("res_med") + " " + pf(c.pool.median_cost_pct)) +
+      tile(t("res_own"), c.cls_pool.rank + " / " + c.cls_pool.n, "", "var(--text)", t("res_med") + " " + pf(c.cls_pool.median_cost_pct)) +
+      (IA ? tile(t("res_ia"), esc(IA[L2]), "", iaCol, pf(IA.opposite_pct, 0) + (tr ? " zıt yönlü hacim" : " opposite volume")) : "") +
+      (m.gip_improve_pct != null ? tile(t("res_gipfx"), (Math.abs(m.gip_improve_pct) < 0.5 ? "" : m.gip_improve_pct > 0 ? "−" : "+") + pf(Math.abs(m.gip_improve_pct), 0), "", Math.abs(m.gip_improve_pct) < 0.5 ? "var(--text)" : m.gip_improve_pct > 0 ? grn : red, nf(m.imb_first_mwh, 1) + " → " + nf(m.imb_final_mwh, 1) + " MWh") : "") +
+      "</div>";
+    h += '<div class="rk-facts"><div class="meth"><div class="mh">' + (tr ? "Enerji" : "Energy") + "</div>" +
+      fact(t("res_gen"), nf(m.gen_mwh) + " MWh") + (m.kgup_v1_mwh != null ? fact(t("res_kgup1"), nf(m.kgup_v1_mwh) + " MWh") : "") + fact(t("res_kgup"), nf(m.kgup_mwh) + " MWh") +
+      fact(t("res_pos"), nf(m.pos_mwh, 1) + " MWh") + fact(t("res_neg"), nf(m.neg_mwh, 1) + " MWh") +
+      (m.gip_sell_mwh != null ? fact(t("res_gip"), (tr ? "satış " : "sold ") + nf(m.gip_sell_mwh, 1) + " · " + (tr ? "alış " : "bought ") + nf(m.gip_buy_mwh, 1) + " MWh") : "") +
+      (m.outage_mwh != null ? fact(t("res_out"), nf(m.outage_mwh, 1) + " MWh") : "") + "</div>" +
+      '<div class="meth"><div class="mh">' + t("res_money") + "</div>" + fact(t("res_perfect"), nf(m.perfect_tl) + " TL") + fact(t("res_real"), nf(m.realised_tl) + " TL") + fact(t("res_ptf"), nf(m.mean_ptf) + " TL/MWh") +
+      fact(t("res_peak"), nf(c.peak_mw, 1) + " MW") + "</div></div>";
+    // hour by hour: KGÜP vs generation (MWh)
+    var k = c.hours.kgup, g = c.hours.gen, k1 = c.hours.kgup_v1, mx = Math.max.apply(null, k.concat(g, k1 || [])) * 1.1 || 1, Wd = 640, Ht = 200;
     function pts(a) { return a.map(function (v, i) { return (i * Wd / 23).toFixed(1) + "," + (Ht - v / mx * Ht).toFixed(1); }).join(" "); }
-    h += '<div class="meth" style="margin-top:10px"><div class="mh">' + t("res_hours") + ' <span class="k">(MWh)</span></div><svg viewBox="-4 -4 ' + (Wd + 8) + " " + (Ht + 22) + '" style="width:100%;max-height:200px;margin-top:8px" role="img" aria-label="' + t("res_hours") + '">' +
-      '<polyline fill="none" stroke="#c9d1dc" stroke-width="2" stroke-dasharray="5 3" points="' + pts(k) + '"/><polyline fill="none" stroke="#22c27a" stroke-width="2.5" points="' + pts(g) + '"/>' +
-      [0, 6, 12, 18, 23].map(function (x) { return '<text x="' + (x * Wd / 23) + '" y="' + (Ht + 16) + '" fill="#8d9ab5" font-size="10" text-anchor="' + (x === 0 ? "start" : x === 23 ? "end" : "middle") + '">' + ("0" + x).slice(-2) + ":00</text>"; }).join("") +
-      '</svg><div class="k" style="margin-top:4px"><span style="color:#22c27a">━ ' + t("res_gen") + '</span> · <span style="color:#c9d1dc">┅ KGÜP</span> · ' + (tr ? "en yüksek" : "max") + " " + nf(mx / 1.1, 1) + " MWh</div></div>";
+    var raw = mx / 1.1, mag = Math.pow(10, Math.floor(Math.log10(raw / 4 || 1))), stp = [1, 2, 2.5, 5, 10].map(function (q) { return q * mag; }).filter(function (q) { return q * 4 >= raw; })[0] || mag * 10;
+    mx = stp * 4;   /* nice y ticks */
+    var grid = [1, 2, 3, 4].map(function (n) { var y = (Ht - n / 4 * Ht).toFixed(1); return '<line x1="0" x2="' + Wd + '" y1="' + y + '" y2="' + y + '" stroke="#1c2842"/><text x="-8" y="' + (+y + 6) + '" fill="#8d9ab5" font-size="16" text-anchor="end">' + nf(stp * n, stp < 1 ? 1 : 0) + "</text>"; }).join("");
+    var area = "0," + Ht + " " + pts(g) + " " + Wd + "," + Ht;
+    h += '<div class="meth" style="margin-top:12px"><div class="mh">' + t("res_hours") + ' <span class="k">(MWh)</span></div><svg viewBox="-46 -8 ' + (Wd + 52) + " " + (Ht + 36) + '" style="width:100%;margin-top:8px" role="img" aria-label="' + t("res_hours") + '">' + grid +
+      '<polygon fill="rgba(34,194,122,.12)" points="' + area + '"/>' + (k1 ? '<polyline fill="none" stroke="#b39ddb" stroke-width="1.6" stroke-dasharray="2 4" points="' + pts(k1) + '"/>' : "") +
+      '<polyline fill="none" stroke="#c9d1dc" stroke-width="2" stroke-dasharray="6 4" points="' + pts(k) + '"/><polyline fill="none" stroke="#22c27a" stroke-width="2.8" points="' + pts(g) + '"/>' +
+      [0, 6, 12, 18, 23].map(function (x) { return '<text x="' + (x * Wd / 23) + '" y="' + (Ht + 24) + '" fill="#8d9ab5" font-size="16" text-anchor="' + (x === 0 ? "start" : x === 23 ? "end" : "middle") + '">' + ("0" + x).slice(-2) + ":00</text>"; }).join("") +
+      '</svg><div class="k" style="margin-top:6px"><span style="color:#22c27a">━ ' + t("res_gen") + '</span> · <span style="color:#c9d1dc">┅ ' + t("res_kgup") + "</span>" + (k1 ? ' · <span style="color:#b39ddb">··· ' + t("res_kgup1") + "</span>" : "") + "</div></div>";
     var STN = { "Enerji Fazlası": "energy surplus", "Enerji Açığı": "energy deficit", "Dengede": "balanced" };
     var co = c.coeffs || {}, cks = Object.keys(co).map(function (st) { return (tr ? st : (STN[st] || st)) + ": " + nf(co[st].k1, 2) + " / " + nf(co[st].k2, 2); }).join(" · ");
     var meth = tr
       ? "Kaynak: EPİAŞ Şeffaflık Platformu · santral bazında son KGÜP, gerçek zamanlı üretim, PTF, SMF ve yayımlanan pozitif/negatif dengesizlik fiyatları.\n\nKusursuz piyasa değeri = Σ üretim × PTF. Gerçekleşen piyasa değeri = Σ KGÜP × PTF + pozitif dengesizlik × pozitif dengesizlik fiyatı − negatif dengesizlik × negatif dengesizlik fiyatı. Birim maliyet = fark ÷ üretim (TL/MWh); oran = birim maliyet ÷ günlük ortalama PTF (%).\n\nDengesizlik fiyatı: pozitif = min(PTF, SMF) × k1, negatif = max(PTF, SMF) × k2; yayımlanan fiyatlardan okunan k1 / k2 — " + cks + ".\n\nPuan: son 28 günün " + nf(c.scale.plant_days) + " santral-gününün maliyet dağılımına bağlı. 100 = maliyet ≤ " + pf(c.scale.best_pct) + " (en iyi %5), 50 = " + pf(c.scale.median_pct || 4.2) + " (medyan), 0 = maliyet ≥ " + pf(c.scale.worst_pct, 0) + " (en kötü %5); ara noktalar yüzdeliğe göre doğrusal.\n\nG-1 için UEVM henüz yayımlanmadığından gerçek zamanlı üretim kullanılır. Kapasite bandı, son 28 günün en yüksek saatlik üretim/KGÜP değerinden (MW) türetilir; EPİAŞ santral bazında kurulu güç yayımlamaz. Tahmini GİP hacmi = saatlik son KGÜP − ilk KGÜP (+ satış, − alış). Arıza/bakım: EPİAŞ Piyasa Mesaj Sistemi'nde bildirilen saatlik enerji kaybı.\n\nPiyasa–santral etkileşimi: saat saat sistem yönü (enerji açığı/fazlası) ile santralin yönü (üretim − son KGÜP); sistemle aynı yönde dengesizlik kötü, zıt yönde iyi. Zıt yönlü hacmin payı ≥%80 çok iyi, ≥%60 iyi, ≥%40 orta, ≥%20 kötü, altı çok kötü. Gün içi işlemler santral bazında açık veri değildir. Piyasa değeridir, santral geliri değildir: destek tarifeleri (YEKDEM) ve dengeden sorumlu grup netleşmesi dahil değildir. Yatırım tavsiyesi değildir."
       : "Source: EPİAŞ Transparency Platform · plant-level final KGÜP, real-time generation, PTF, SMF and the published positive/negative imbalance prices.\n\nPerfect market value = Σ generation × PTF. Realised market value = Σ KGÜP × PTF + positive imbalance × positive imbalance price − negative imbalance × negative imbalance price. Unit cost = difference ÷ generation (TL/MWh); share = unit cost ÷ day average PTF (%).\n\nImbalance price: positive = min(PTF, SMF) × k1, negative = max(PTF, SMF) × k2; k1 / k2 read from the published prices — " + cks + ".\n\nScore: tied to the cost distribution of " + nf(c.scale.plant_days) + " plant-days in the last 28 days. 100 = cost ≤ " + pf(c.scale.best_pct) + " (best 5%), 50 = " + pf(c.scale.median_pct || 4.2) + " (median), 0 = cost ≥ " + pf(c.scale.worst_pct, 0) + " (worst 5%); linear between percentile anchors.\n\nD-1 settlement metering (UEVM) is not published yet, so real-time generation is used. The capacity band comes from the highest hourly generation/KGÜP of the last 28 days (MW); EPİAŞ does not publish plant-level installed capacity. Estimated intraday (GİP) volume = hourly final KGÜP − first KGÜP (+ sold, − bought). Fault/maintenance: hourly energy loss reported in EPİAŞ's market message system.\n\nMarket–plant interaction: hour by hour system direction (deficit/surplus) vs the plant's direction (generation − final KGÜP); imbalance in the same direction as the system is bad, the opposite is good. Opposite-volume share ≥80% very good, ≥60% good, ≥40% average, ≥20% bad, below very bad. Intraday trades are not open data per plant. Market value, not the plant's revenue: support-scheme tariffs (YEKDEM) and balancing-group netting are not included. Not investment advice.";
-    h += '<div class="meth" style="margin-top:10px"><div class="mh">' + t("res_meth") + '</div><div class="mb">' + esc(meth) + "</div></div>";
+    h += '<details class="meth rk-det" style="margin-top:12px"><summary class="mh">' + t("res_meth") + '</summary><div class="mb">' + esc(meth) + "</div></details>";
+    h += "</div></div>";
     return h + '<div class="note" style="margin-top:12px">' + t("disc") + "</div></div>";
   }
   function vPost(key) {
@@ -731,6 +757,7 @@ nav.tabs .tree{display:none}
     on("prev", function () { S.dayIdx++; render(); });
     on("rprev", function () { S.resI = (S.resI || 0) + 1; render(); });
     on("rnext", function () { S.resI = Math.max(0, (S.resI || 0) - 1); render(); });
+    document.querySelectorAll(".rk-day").forEach(function (el) { el.onclick = function () { S.resI = +el.getAttribute("data-ri"); render(); }; });
     on("next", function () { S.dayIdx = Math.max(0, S.dayIdx - 1); render(); });
     on("signout", signOut);
     on("replay", function () { if (window.paIntro) window.paIntro(); });
