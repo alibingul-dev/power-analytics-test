@@ -57,7 +57,7 @@ a{color:var(--teal);text-decoration:none}button{font:inherit;color:inherit}
 .meth{margin-top:4px;border-radius:16px;background:var(--panel);border:1px solid var(--line2);padding:14px 16px}
 .meth .mh{font-size:13px;font-weight:600}
 .meth .mb{margin-top:10px;font-size:12px;line-height:1.6;color:var(--mute);white-space:pre-line}
-.rk-wrap{container-type:inline-size}.rk-body{container-type:inline-size;min-width:0;border:1px solid var(--line2);border-radius:20px;background:var(--panel);padding:14px 16px}.rk-tg .tg-c{height:auto !important;overflow:visible !important}.rk-tg .rk-tile{background:rgba(7,13,25,.45)}.rk-right{container-type:inline-size;min-width:0}
+.rk-wrap{container-type:inline-size}.rk-body{container-type:inline-size;min-width:0;border:1px solid var(--line2);border-radius:20px;background:var(--panel);padding:14px 16px}.rk-tg .tg-c{height:auto !important;overflow:visible !important}.rk-tg .tg-b video{min-width:0 !important;width:100% !important;height:auto !important;display:block}.rk-tg .tg-b .media{width:100% !important}.rk-tg .rk-tile{background:rgba(7,13,25,.45)}.rk-right{container-type:inline-size;min-width:0}
 .rk-grid{display:grid;gap:16px;margin-top:16px}.rk-left{width:100%;max-width:440px;margin:0 auto}
 @container (min-width:820px){.rk-grid{grid-template-columns:minmax(0,360px) minmax(0,1fr);align-items:start}.rk-left{grid-column:1;grid-row:1/span 2;max-width:none;margin:0;position:sticky;top:16px}.rk-hero{grid-column:2;grid-row:1}.rk-right{grid-column:2;grid-row:2}}
 .rk-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rk-chips span{font-size:11px;color:#c4cde0;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(17,26,46,.6)}
@@ -622,7 +622,7 @@ nav.tabs .tree{display:none}
     var HK = '<div class="row between k"><span>' + esc(fmtDay(day)) + '</span><span style="color:#22c27a">' + t("res") + '</span></div>' +
       '<div class="row between" style="gap:12px;align-items:center;margin-top:6px"><div style="min-width:0"><div style="font:700 22px/1.25 var(--disp)">' + esc(CODE) + '</div><div class="rk-chips"><span>' + esc(cls) + "</span><span>" + (tr ? "kapasite bandı " : "capacity band ") + esc(rng) + "</span>" + (c.region ? "<span>" + esc(tr ? c.region.region_tr : c.region.region_en) + "</span>" : "") + '</div><div style="margin-top:8px;font:600 17px var(--disp);color:' + col + '">' + esc(c.verdict[L2]) + "</div></div>" + ring + "</div>";
     h += '<div class="tg-b"><div class="pcard hero"><div class="sweep" aria-hidden="true"></div><div class="hk1">' + HK + "</div>" +
-      (md && md.mp4 ? '<div class="media" style="margin-top:12px;border-radius:14px"><video src="' + esc(md.mp4) + '" poster="' + esc(md.jpg || "") + '" autoplay muted loop playsinline controls preload="metadata" aria-label="' + esc(t("res") + " " + CODE) + '"></video></div>' : "") + "</div></div>";
+      (md && md.mp4 ? '<div class="media" style="margin-top:12px;border-radius:14px"><video src="' + esc(md.mp4) + '" poster="' + esc(md.jpg || "") + '" autoplay muted loop playsinline preload="metadata" aria-label="' + esc(t("res") + " " + CODE) + '"></video></div>' : "") + "</div></div>";
     h += '<div class="tg-c"><div class="hk2">' + HK + '</div><div class="inline-post"><div class="rk-body">' +
       '<div class="rk-adv" style="margin-top:0"><div class="rk-l" style="color:' + yel + '">' + t("res_adv") + '</div><div style="margin-top:6px;font-size:14px;line-height:1.5">' + esc(c.advice[L2]) + "</div></div>";
     h += '<div class="rk-tiles">' +
