@@ -622,7 +622,8 @@ nav.tabs .tree{display:none}
       (md && md.mp4 ? '<div class="media" style="margin-top:12px;border-radius:14px"><video src="' + esc(md.mp4) + '" poster="' + esc(md.jpg || "") + '" autoplay muted loop playsinline preload="metadata" aria-label="' + esc(t("res") + " " + CODE) + '"></video></div>' : "") + "</div></div>";
     h += '<div class="tg-c"><div class="hk2">' + HK + '</div><div class="inline-post"><div class="rk-body">';
     h += '<div class="rk-tiles" style="margin-top:0">' +
-      tile(t("res_unit"), nf(cost, 1), "TL/MWh", cost > 0 ? red : grn, pf(costp) + (tr ? " · günlük ort. PTF'ye oranı" : " of day avg PTF")) +
+      tile(t("res_unit"), nf(cost, 1), "TL/MWh", cost > 0 ? red : grn, tr ? "üretilen MWh başına" : "per MWh produced") +
+      tile(tr ? "PTF'ye göre oran" : "Ratio to PTF", pf(costp), "", costp > 0 ? red : grn, (tr ? "günlük ort. PTF " : "day avg PTF ") + nf(m.mean_ptf) + " TL/MWh") +   /* Ali, 19 Dec 2026 */
       tile(t("res_diff"), (m.diff_tl < 0 ? "−" : "+") + nf(Math.abs(m.diff_tl)), "TL", m.diff_tl < 0 ? red : grn, tr ? "kusursuz tahmine göre" : "vs a perfect forecast") +
       tile(t("res_open"), c.pool.rank + " / " + c.pool.n, "", "var(--text)", t("res_med") + " " + pf(c.pool.median_cost_pct)) +
       tile(t("res_own"), c.cls_pool.rank + " / " + c.cls_pool.n, "", "var(--text)", t("res_med") + " " + pf(c.cls_pool.median_cost_pct)) +
