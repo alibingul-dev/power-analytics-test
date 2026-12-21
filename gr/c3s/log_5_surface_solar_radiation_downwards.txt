@@ -1,0 +1,9 @@
+2026-12-21 15:27:38,017 INFO [2026-10-06T00:00:00Z] **Data Stores Service protection measures** affecting data downloads and account access: [please read our Announcement](https://forum.ecmwf.int/t/data-stores-service-protection-measures-affecting-data-downloads-and-account-access-cds-ads-ewds-ecds/15481) before enquiring with ECMWF Support.
+istek: 5 surface_solar_radiation_downwards
+2026-12-21 15:27:38,734 INFO Request ID is a15f7252-8e0d-4a7d-87c5-9483eb15802c
+2026-12-21 15:27:38,969 INFO status has been updated to accepted
+2026-12-21 17:49:13,048 INFO status has been updated to running
+2026-12-21 17:51:14,043 INFO status has been updated to successful
+b868b949b7b4ed085a4ffdfa81a8c940.nc:   0%|          | 0.00/39.6k [00:00<?, ?B/s]b868b949b7b4ed085a4ffdfa81a8c940.nc: 100%|██████████| 39.6k/39.6k [00:00<00:00, 105kB/s]                                                                                        dims: {'forecast_reference_time': 70, 'forecastMonth': 1, 'latitude': 9, 'longitude': 11} vars: ['msdsrf']
+ok 5 surface_solar_radiation_downwards
+rows: 70
