@@ -299,7 +299,7 @@ async function loadData(){
   if(!code)throw new Error("nocode");
   const te=new TextEncoder(),sub=crypto.subtle;let wk=null,salt=null;
   for(const tier of["custom","ultra","max","pro"]){
-    let B;try{const r=await fetch(tier+".bundle.json",{cache:"no-store"});if(!r.ok)continue;B=await r.json()}catch(e){continue}
+    let B;try{const r=await fetch("../power-analytics/"+tier+".bundle.json",{cache:"no-store"})/* live bundle (Ali, 21 Dec 2026) */;if(!r.ok)continue;B=await r.json()}catch(e){continue}
     if(!wk||salt!==B.kdf.salt){salt=B.kdf.salt;const base=await sub.importKey("raw",te.encode(code),"PBKDF2",false,["deriveKey"]);
       wk=await sub.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64u8(B.kdf.salt),iterations:B.kdf.iter},base,{name:"AES-GCM",length:256},false,["decrypt"])}
     for(const k of B.keys){let raw;try{raw=await sub.decrypt({name:"AES-GCM",iv:b64u8(k.iv)},wk,b64u8(k.ct))}catch(e){continue}
