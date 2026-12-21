@@ -1,0 +1,7 @@
+2026-12-21 15:27:20,812 INFO [2026-10-06T00:00:00Z] **Data Stores Service protection measures** affecting data downloads and account access: [please read our Announcement](https://forum.ecmwf.int/t/data-stores-service-protection-measures-affecting-data-downloads-and-account-access-cds-ads-ewds-ecds/15481) before enquiring with ECMWF Support.
+istek: 51 100m_wind_speed
+2026-12-21 15:27:21,475 INFO Request ID is 28cd4088-11c0-4978-a2a0-32c0cfa6560b
+2026-12-21 15:27:21,657 INFO status has been updated to accepted
+2026-12-21 15:27:43,556 INFO status has been updated to rejected
+FAIL 51 100m_wind_speed HTTPError('400 Client Error: Bad Request for url: https://cds.climate.copernicus.eu/api/retrieve/v1/jobs/28cd4088-11c0-4978-a2a0-32c0cfa6560b/results\nThe job has been rejected\nMaximum number queued requests for this dataset has been reached. Please configure your scripts to request data sequentially')
+rows: 0
