@@ -37,16 +37,23 @@ def agg(path):
 
 
 def main():
+    # Parçalı çalışma (21 Dec 2026): her iş tek sistem × tek değişken; sonuç ayrı dosyaya, sıra bitince commit
+    only_sys, only_var = os.environ.get("C3S_SYS"), os.environ.get("C3S_VAR")
+    out = os.path.join(HERE, "c3s", f"{only_sys}_{only_var}.json") if only_sys else OUT
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     c = cdsapi.Client(url="https://cds.climate.copernicus.eu/api", key=os.environ["CDSAPI_KEY"])
-    data = json.load(open(OUT)) if os.path.exists(OUT) else {"rows": {}}
+    data = json.load(open(out)) if os.path.exists(out) else {"rows": {}}
     for sysno, years in PLAN:
+        if only_sys and sysno != only_sys: continue
         for var in VARS:
+            if only_var and var != only_var: continue
+            print("istek:", sysno, var, flush=True)
             tgt = f"/tmp/c3s_{sysno}_{var}.nc"
             try:
                 c.retrieve("seasonal-monthly-single-levels", {
                     "originating_centre": "ecmwf", "system": sysno, "variable": [var],
                     "product_type": ["ensemble_mean"], "year": years,
-                    "month": [f"{m:02d}" for m in range(1, 13)], "leadtime_month": ["1", "2"],
+                    "month": [f"{m:02d}" for m in range(1, 13)], "leadtime_month": ["2"],
                     "area": AREA, "data_format": "netcdf"}, tgt)
                 for (start, lead, v), (x, u) in agg(tgt).items():
                     data["rows"][f"{start}|{lead}|{var}"] = {"sys": sysno, "value": x, "unit": u, "nc_var": v}
@@ -54,7 +61,7 @@ def main():
             except Exception as e:
                 print("FAIL", sysno, var, repr(e)[:400])
     data["note"] = "anahtar: başlangıç ayı|öncü ay (1=başlangıç ayı)|değişken; Yunanistan kutusu alan ortalaması, ensemble ortalaması"
-    json.dump(data, open(OUT, "w"), separators=(",", ":"))
+    json.dump(data, open(out, "w"), separators=(",", ":"))
     print("rows:", len(data["rows"]))
 
 

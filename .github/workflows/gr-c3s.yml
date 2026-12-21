@@ -1,5 +1,6 @@
 name: gr-c3s
-# Copernicus C3S mevsimsel tahmin (Yunanistan güneş/rüzgâr) -> gr/c3s.json (Ali, 21 Dec 2026). Ücretsiz; anahtar secret CDSAPI_KEY.
+# Copernicus C3S mevsimsel tahmin (Yunanistan güneş/rüzgâr) -> gr/c3s/*.json (Ali, 21 Dec 2026). Ücretsiz; anahtar secret CDSAPI_KEY.
+# Parçalı: her sistem × değişken ayrı iş, Copernicus sırası uzun sürse de biten parça kaybolmaz.
 on:
   push:
     paths: [ "gr/fetch_c3s.py", ".github/workflows/gr-c3s.yml" ]
@@ -8,20 +9,32 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency: { group: gr-c3s, cancel-in-progress: true }
 jobs:
   c3s:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        sys: [ "5", "51" ]
+        var: [ "surface_solar_radiation_downwards", "100m_wind_speed" ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q cdsapi xarray netcdf4
-      - run: python3 gr/fetch_c3s.py 2>&1 | tee gr/c3s_log.txt
+      - run: timeout 310m python3 -u gr/fetch_c3s.py 2>&1 | tee gr/c3s/log_${{ matrix.sys }}_${{ matrix.var }}.txt || true
         env:
           CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
-      - run: |
+          C3S_SYS: ${{ matrix.sys }}
+          C3S_VAR: ${{ matrix.var }}
+      - if: always()
+        run: |
           git config user.name alibingul-dev
           git config user.email 281455138+alibingul-dev@users.noreply.github.com
-          git add gr/c3s_log.txt; [ -f gr/c3s.json ] && git add gr/c3s.json
-          git diff --cached --quiet || git commit -m "gr: C3S seasonal refresh" && git pull --rebase -q && git push
+          git add gr/c3s
+          git diff --cached --quiet && exit 0
+          git commit -m "gr: C3S ${{ matrix.sys }} ${{ matrix.var }}"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep $((RANDOM % 20 + 5)); done
