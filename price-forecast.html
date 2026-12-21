@@ -562,7 +562,13 @@ function init(dpf){
 }
 
 window.addEventListener("storage",e=>{if(e.key==="pa-lang"&&D){L=siteLang();texts();render()}});
-loadData().then(init).catch(e=>locked(e.message));
+/* free view (Ali, 2026-12-21): no code or a wrong code -> the delayed public file; tomorrow's row appears there only after 12:30 */
+let FREE=false;
+async function loadPublic(){const r=await fetch("../power-analytics/dpf-public.json",{cache:"no-store"});if(!r.ok)throw new Error("nocode");FREE=true;return r.json()}
+function freeNote(){if(!FREE)return;const n=document.createElement("div");n.className="kpi";n.style.margin="0 0 12px";
+  n.textContent=L==="tr"?"Ücretsiz görünüm: yarının tahmini her gün 12:30'dan (İstanbul) sonra açılır; son 7 gün gösterilir.":"Free view: tomorrow's forecast opens every day after 12:30 (Istanbul); the last 7 days are shown.";
+  $("app").prepend(n)}
+loadData().catch(e=>loadPublic().catch(()=>{throw e})).then(d=>{init(d);freeNote()}).catch(e=>locked(e.message));
 })();
 </script>
 </body>
