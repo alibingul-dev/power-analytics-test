@@ -1,0 +1,24 @@
+name: gr-mix
+# Yunanistan aylık üretim karışımı/talep/ithalat (Ember) -> gr/mix.json (Ali, 21 Dec 2026: eksik değerlendirilenler)
+on:
+  push:
+    paths: [ "gr/fetch_mix.py", ".github/workflows/gr-mix.yml" ]
+  schedule:
+    - cron: "23 6 3,10,17 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 gr/fetch_mix.py
+      - run: |
+          git config user.name alibingul-dev
+          git config user.email 281455138+alibingul-dev@users.noreply.github.com
+          git add gr/mix.json
+          git diff --cached --quiet || git commit -m "gr: monthly mix refresh" && git pull --rebase -q && git push
