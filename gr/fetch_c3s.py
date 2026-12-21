@@ -2,7 +2,7 @@
 Ali, 21 Dec 2026: rüzgâr/güneşin 1 ay önceden tahmini modele katkı veriyor mu, backtest için.
 Sızıntı yok: hedef ay t için, t-1 başında başlayan ve t-1 ayının ~10'unda yayımlanan tahminin 2. ayı (leadtime_month=2) kullanılır.
 Anahtar: repo secret CDSAPI_KEY. GitHub Actions'ta çalışır (gr-c3s.yml)."""
-import json, os, sys, glob, zipfile
+import json, os, sys, glob, zipfile, time
 import cdsapi, xarray as xr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,6 +36,14 @@ def agg(path):
     return res
 
 
+def _get(c, sysno, var, years, tgt):
+    c.retrieve("seasonal-monthly-single-levels", {
+        "originating_centre": "ecmwf", "system": sysno, "variable": [var],
+        "product_type": ["ensemble_mean"], "year": years,
+        "month": [f"{m:02d}" for m in range(1, 13)], "leadtime_month": ["2"],
+        "area": AREA, "data_format": "netcdf"}, tgt)
+
+
 def main():
     # Parçalı çalışma (21 Dec 2026): her iş tek sistem × tek değişken; sonuç ayrı dosyaya, sıra bitince commit
     only_sys, only_var = os.environ.get("C3S_SYS"), os.environ.get("C3S_VAR")
@@ -47,14 +55,19 @@ def main():
         if only_sys and sysno != only_sys: continue
         for var in VARS:
             if only_var and var != only_var: continue
+            if any(k.endswith("|" + var) and r.get("sys") == sysno for k, r in data["rows"].items()):
+                print("zaten var, atla:", sysno, var); continue
             print("istek:", sysno, var, flush=True)
             tgt = f"/tmp/c3s_{sysno}_{var}.nc"
+            for attempt in range(1, 13):  # sıra sınırı reddi: 10 dk bekle, en çok 12 deneme
+                try:
+                    _get(c, sysno, var, years, tgt); break
+                except Exception as e:
+                    if "queued requests" in str(e) and attempt < 12:
+                        print("sıra dolu, 10 dk bekle, deneme", attempt, flush=True); time.sleep(600); continue
+                    print("FAIL", sysno, var, repr(e)[:400]); tgt = None; break
+            if not tgt: continue
             try:
-                c.retrieve("seasonal-monthly-single-levels", {
-                    "originating_centre": "ecmwf", "system": sysno, "variable": [var],
-                    "product_type": ["ensemble_mean"], "year": years,
-                    "month": [f"{m:02d}" for m in range(1, 13)], "leadtime_month": ["2"],
-                    "area": AREA, "data_format": "netcdf"}, tgt)
                 for (start, lead, v), (x, u) in agg(tgt).items():
                     data["rows"][f"{start}|{lead}|{var}"] = {"sys": sysno, "value": x, "unit": u, "nc_var": v}
                 print("ok", sysno, var)

@@ -9,14 +9,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: { group: gr-c3s, cancel-in-progress: true }
+concurrency: { group: gr-c3s, cancel-in-progress: false }
 jobs:
   c3s:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 2
       matrix:
         sys: [ "5", "51" ]
         var: [ "surface_solar_radiation_downwards", "100m_wind_speed" ]
