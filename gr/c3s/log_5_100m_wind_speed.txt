@@ -1,7 +1,7 @@
-2026-12-21 15:27:19,932 INFO [2026-10-06T00:00:00Z] **Data Stores Service protection measures** affecting data downloads and account access: [please read our Announcement](https://forum.ecmwf.int/t/data-stores-service-protection-measures-affecting-data-downloads-and-account-access-cds-ads-ewds-ecds/15481) before enquiring with ECMWF Support.
+2026-12-21 17:52:08,305 INFO [2026-10-06T00:00:00Z] **Data Stores Service protection measures** affecting data downloads and account access: [please read our Announcement](https://forum.ecmwf.int/t/data-stores-service-protection-measures-affecting-data-downloads-and-account-access-cds-ads-ewds-ecds/15481) before enquiring with ECMWF Support.
 istek: 5 100m_wind_speed
-2026-12-21 15:27:20,328 INFO Request ID is 5427707e-d27c-4403-8f72-48ecda001833
-2026-12-21 15:27:20,462 INFO status has been updated to accepted
-2026-12-21 15:27:42,090 INFO status has been updated to rejected
-FAIL 5 100m_wind_speed HTTPError('400 Client Error: Bad Request for url: https://cds.climate.copernicus.eu/api/retrieve/v1/jobs/5427707e-d27c-4403-8f72-48ecda001833/results\nThe job has been rejected\nMaximum number queued requests for this dataset has been reached. Please configure your scripts to request data sequentially')
+2026-12-21 17:52:10,906 INFO Request ID is 50791bf1-1234-4ce9-bd6b-5a077958dfb8
+2026-12-21 17:52:11,141 INFO status has been updated to accepted
+2026-12-21 18:14:44,368 INFO status has been updated to failed
+FAIL 5 100m_wind_speed HTTPError("400 Client Error: Bad Request for url: https://cds.climate.copernicus.eu/api/retrieve/v1/jobs/50791bf1-1234-4ce9-bd6b-5a077958dfb8/results\nThe job has failed\nThe job failed with: MarsNoDataError\nMARS returned no data, please check your selection.Request submitted to the MARS server:\n[{'area': ['42', '19', '34', '29'], 'class': ['c3'], 'database': 'ecmwf', 'date': ['2017-01-01', '201
 rows: 0
