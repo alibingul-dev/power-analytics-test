@@ -55,6 +55,13 @@ def main():
         if area != "Greece":
             continue
         if shown < 3: print("row:", row); shown += 1
+        src = row.get("Electricity source")
+        if src is not None:  # Ember geniş format (2026): kaynak başına TWh ve pay
+            m = row["Date"][:7]
+            for col, u in (("Generation (TWh)", "TWh"), ("Share of generation (%)", "%")):
+                try: out.setdefault(m, {})[src + "|" + u] = float(row[col])
+                except (KeyError, ValueError): pass
+            continue
         unit = pick(row, "unit")
         try:
             v = float(pick(row, "value", "generation_twh", "twh"))
