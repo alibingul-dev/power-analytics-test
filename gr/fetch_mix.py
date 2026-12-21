@@ -3,7 +3,8 @@ Model eksiklerini (hidro, rüzgâr/güneş, ithalat, talep) değerlendirmek içi
 import csv, io, json, os, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-URLS = ["https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/europe_monthly_full_release_long_format.csv",
+URLS = ["https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/generation/outputs/release_generation_monthly_global.csv",
+        "https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/europe_monthly_full_release_long_format.csv",
         "https://storage.googleapis.com/emb-prod-bkt-publicdata/public-downloads/monthly_full_release_long_format.csv"]
 
 
@@ -37,19 +38,31 @@ def main():
     if txt is None:
         raise SystemExit("Ember indirilemedi")
     out, cols = {}, None
-    for row in csv.DictReader(io.StringIO(txt)):
+    rows = list(csv.DictReader(io.StringIO(txt)))
+    if rows and "new_url" in rows[0]:
+        nu = rows[0]["new_url"]; print("notice ->", nu)
+        with urllib.request.urlopen(urllib.request.Request(nu, headers={"User-Agent": "gr-mix"}), timeout=180) as r:
+            rows = list(csv.DictReader(io.StringIO(r.read().decode("utf-8-sig"))))
+    def pick(row, *names):
+        low = {k.lower(): k for k in row}
+        for n in names:
+            if n in low: return row[low[n]]
+        return ""
+    shown = 0
+    for row in rows:
         cols = cols or list(row.keys())
-        if (row.get("Area") or row.get("Country") or "") != "Greece":
+        area = pick(row, "area", "country", "country_or_region", "entity", "region")
+        if area != "Greece":
             continue
-        unit = row.get("Unit", "")
-        if unit not in ("TWh", "%"):
-            continue
+        if shown < 3: print("row:", row); shown += 1
+        unit = pick(row, "unit")
         try:
-            v = float(row["Value"])
-        except (KeyError, ValueError):
+            v = float(pick(row, "value", "generation_twh", "twh"))
+        except ValueError:
             continue
-        m = row["Date"][:7]
-        out.setdefault(m, {})[row.get("Variable", "") + "|" + unit] = v
+        m = pick(row, "date", "month")[:7]
+        key = "|".join(x for x in (pick(row, "category"), pick(row, "subcategory"), pick(row, "variable", "series", "fuel"), unit) if x)
+        out.setdefault(m, {})[key] = v
     print("columns:", cols)
     print("months:", len(out), min(out), max(out))
     json.dump({"source": URLS[0], "unit_note": "TWh and % of generation", "months": out},
