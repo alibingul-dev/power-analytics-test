@@ -641,7 +641,7 @@ nav.tabs .tree{display:none}
     var NONE = tr ? "Yok" : "None", traded = (m.gip_sell_mwh || 0) + (m.gip_buy_mwh || 0) >= 0.05;
     h += '<div class="rk-facts"><div class="meth"><div class="mh">' + (tr ? "Enerji" : "Energy") + "</div>" +
       fact(t("res_peak"), nf(c.peak_mw, 1) + " MW") + (c.capacity ? fact(tr ? "Kurulu güç (TÜREB)" : "Installed capacity (TÜREB)", nf(c.capacity.mwm, 1) + " MWm") : "") + fact(t("res_gen"), nf(m.gen_mwh) + " MWh") +
-      (c.capacity ? fact(tr ? "Kapasite faktörü" : "Capacity factor", pf(c.capacity.cf_pct, 0) + (c.capacity.pool ? " · " + (tr ? "tüm RES medyanı " : "all-plant median ") + pf(c.capacity.pool.median_pct, 0) : "")) : "") + (m.kgup_v1_mwh != null ? fact(t("res_kgup1"), nf(m.kgup_v1_mwh) + " MWh") : "") + fact(t("res_kgup"), nf(m.kgup_mwh) + " MWh") +
+      (c.capacity ? fact(tr ? "Kapasite faktörü" : "Capacity factor", pf(c.capacity.cf_pct, 0) + (c.capacity.pool ? " · " + (tr ? "aynı gün tüm RES medyanı " : "all-plant median, same day ") + pf(c.capacity.pool.median_pct, 0) : "")) : "") + (m.kgup_v1_mwh != null ? fact(t("res_kgup1"), nf(m.kgup_v1_mwh) + " MWh") : "") + fact(t("res_kgup"), nf(m.kgup_mwh) + " MWh") +
       fact(t("res_pos"), nf(m.pos_mwh, 1) + " MWh") + fact(t("res_neg"), nf(m.neg_mwh, 1) + " MWh") +
       (m.gip_sell_mwh != null ? fact(t("res_gip"), traded ? (tr ? "satış " : "sold ") + nf(m.gip_sell_mwh, 1) + " · " + (tr ? "alış " : "bought ") + nf(m.gip_buy_mwh, 1) + " MWh" : NONE) : "") +
       (m.outage_mwh != null ? fact(t("res_out"), m.outage_mwh >= 0.05 ? nf(m.outage_mwh, 1) + " MWh" : NONE) : "") + "</div>" +
