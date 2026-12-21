@@ -1,0 +1,27 @@
+name: gr-c3s
+# Copernicus C3S mevsimsel tahmin (Yunanistan güneş/rüzgâr) -> gr/c3s.json (Ali, 21 Dec 2026). Ücretsiz; anahtar secret CDSAPI_KEY.
+on:
+  push:
+    paths: [ "gr/fetch_c3s.py", ".github/workflows/gr-c3s.yml" ]
+  schedule:
+    - cron: "41 6 12 * *"   # ayın 12'si: C3S tahminleri ayın 5–10'unda yayımlanır
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  c3s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q cdsapi xarray netcdf4
+      - run: python3 gr/fetch_c3s.py 2>&1 | tee gr/c3s_log.txt
+        env:
+          CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
+      - run: |
+          git config user.name alibingul-dev
+          git config user.email 281455138+alibingul-dev@users.noreply.github.com
+          git add gr/c3s_log.txt; [ -f gr/c3s.json ] && git add gr/c3s.json
+          git diff --cached --quiet || git commit -m "gr: C3S seasonal refresh" && git pull --rebase -q && git push
