@@ -510,7 +510,7 @@ function why(r,hrs){
   const Uw=rate(r)?U():"TL/MWh",cu=str=>rate(r)?uu(str):str,f=v=>nP(v,r),sg=v=>(v>0?"+":v<0?"−":"")+nP(Math.abs(v),r);
   let s='<p>'+cu(fill(x.w_miss,{mae:f(r.mae),bias:f(Math.abs(r.bias)),dir:r.bias>0?x.w_high:x.w_low}))+'</p>';
   const ks=["a","b","c"].filter(k=>(r.why_stages||{})[k]);
-  if(ks.length){s+='<p>'+x.stavg+'</p><ul class="st">'+ks.map(k=>'<li>'+badge(r,k)+'<br><b>'+verdict(avgParts(r,k),r.bias,avgMwh(r,k))+'</b><br><span class="l2">'+avgParts(r,k).map(([n,v])=>n+' '+sg(v)).join(' · ')+' '+Uw+'</span></li>').join("")+'</ul>'}
+  if(ks.length){s+='<p>'+x.stavg+'</p><ul class="st">'+ks.map(k=>'<li>'+badge(r,k)+'<br><b>'+cause(r,k,r.bias,q=>avgParts(r,q),q=>avgMwh(r,q)).v+'</b><br><span class="l2">'+avgParts(r,k).map(([n,v])=>n+' '+sg(v)).join(' · ')+' '+Uw+'</span></li>').join("")+'</ul>'}
   if(!w)s+='<p class="note">'+x.nowhy+'</p>';
   else{const ma=a=>avg(a.map(Math.abs));
     s+='<p>'+cu(fill(x.w_parts,{ld:f(ma(w.c_load)),wd:f(ma(w.c_wind)),perf:f(w.mae_perfect_inputs)}))+'</p>';
