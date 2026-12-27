@@ -1,0 +1,40 @@
+name: wind-clip
+# Daily 24 s clip for the wind forecast page: drawn once per forecast day, other runs exit early.
+on:
+  schedule:
+    - cron: "37 * * * *"   # hourly, because GitHub can start scheduled runs hours late
+  workflow_dispatch:
+  push:
+    paths: ["tools/wind-clip/**", ".github/workflows/wind-clip.yml"]
+permissions:
+  contents: write
+  pages: write
+concurrency: wind-clip
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - id: need
+        run: |
+          D=$(date -u -d tomorrow +%F)
+          grep -q "$D" media/wind/index.json && echo "go=false" >> $GITHUB_OUTPUT || echo "go=true" >> $GITHUB_OUTPUT
+      - if: steps.need.outputs.go == 'true'
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; }
+          pip install -q playwright
+          python tools/wind-clip/make.py
+      - if: steps.need.outputs.go == 'true'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git config user.name alibingul-dev
+          git config user.email 281455138+alibingul-dev@users.noreply.github.com
+          git add -A media/wind
+          git diff --cached --quiet && exit 0
+          git commit -m "wind: daily clip"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true

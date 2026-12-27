@@ -867,7 +867,7 @@ nav.tabs > a.home-link{display:none}   /* phone: no logo inside the tab bar (des
     if (!S.wdMx && !S.wdMxB) { S.wdMxB = 1; getJSON("media/wind/index.json").then(function (x) { S.wdMx = x; render(); }).catch(function () { S.wdMx = { days: [] }; }); }
     if (!S.wdMx || S.wdMx.days.indexOf(d) < 0) return "";
     var u = "media/wind/" + d + "-" + (tr ? "tr" : "en"), v = "?v=" + (S.wdMx.v || 0);
-    return '<div class="media rk-vid dpf-vid" style="margin-top:14px"><button class="rk-pp" id="rkpp" aria-label="' + (tr ? "Duraklat" : "Pause") + '">❚❚</button><video id="rkv" src="' + u + ".mp4" + v + '" poster="' + u + ".jpg" + v + '" autoplay muted loop playsinline preload="metadata" aria-label="' + (tr ? "Yarının rüzgârı, kısa klip" : "Tomorrow's wind, short clip") + '"></video></div>';
+    return '<div class="media rk-vid dpf-vid" style="margin-top:14px"><button class="rk-pp" id="rkpp" aria-label="' + (tr ? "Duraklat" : "Pause") + '">❚❚</button><video id="rkv" src="' + u + ".mp4" + v + '" poster="' + u + ".jpg" + v + '" autoplay muted loop playsinline preload="metadata" aria-label="' + (tr ? "Rüzgâr tahmini, kısa klip" : "Wind forecast, short clip") + '"></video></div>';
   }
   function windChart(r, tr) {
     var Wd = 560, Hd = 300, L = 52, Rr = 10, T0 = 26, B = 40, all = [].concat(r.fc || [], r.off || [], r.act || []);

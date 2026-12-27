@@ -1,8 +1,8 @@
 <!doctype html><meta charset=utf-8><style>
-@font-face{font-family:SG;font-weight:700;src:url(node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
-@font-face{font-family:SGx;font-weight:700;src:url(node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-ext-700-normal.woff2)}
-@font-face{font-family:IN;font-weight:500;src:url(node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2)}
-@font-face{font-family:INx;font-weight:500;src:url(node_modules/@fontsource/inter/files/inter-latin-ext-500-normal.woff2)}
+@font-face{font-family:SG;font-weight:700;src:url(fonts/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:SGx;font-weight:700;src:url(fonts/space-grotesk-latin-ext-700-normal.woff2)}
+@font-face{font-family:IN;font-weight:500;src:url(fonts/inter-latin-500-normal.woff2)}
+@font-face{font-family:INx;font-weight:500;src:url(fonts/inter-latin-ext-500-normal.woff2)}
 body{margin:0;background:#000}</style><canvas id=c width=1080 height=1350></canvas><script>
 const W=1080,H=1350,c=document.getElementById('c'),x=c.getContext('2d'),DUR=24,FPS=30;
 const DISP='SG,SGx,Inter',BODY='IN,INx,Inter';let S,G,L,tr;
@@ -59,8 +59,8 @@ function draw(n){const t=n/FPS;const hour=cl(t/5.6)*23;while(last<n){last++;step
   const v=x.createLinearGradient(0,0,0,560);v.addColorStop(0,'rgba(5,11,24,.95)');v.addColorStop(1,'rgba(5,11,24,0)');x.fillStyle=v;x.fillRect(0,0,W,560);
   rise(L.t2,64,130,60,q-.1);const m=S.fc.reduce((a,b)=>a+b,0)/24,k=io(ramp(q,.4,1.9));text(nf(Math.round(m*k)),58,350,170,'#fff',{glow:'rgba(56,189,248,.85)',gb:44,a:ez(q/.4)});x.font=font(170);const wd=x.measureText(nf(m)).width;text('MW',76+wd,350,64,'#38bdf8',{a:ez(q/.4)});rise([L.s2],64,404,32,q-1.5,'#b8d4e8',{f:BODY});x.restore()}
  // 3 bulbs
- const A3=win(t,9.7,14.1);if(A3>0){const q=t-9.7,n4=Math.round(S.share*4);x.save();x.globalAlpha=A3;rise(L.t3,64,150,74,q-.1);
-  [[310,560],[770,560],[310,900],[770,900]].forEach((p,i)=>{const on=i<n4?ez((q-1-i*.42)/.28):0,fl=i<n4?Math.max(0,1-Math.abs(q-1.12-i*.42)/.2):0;x.save();const s=1+.1*fl;x.translate(p[0],p[1]);x.scale(s,s);x.translate(-p[0],-p[1]);bulb(p[0],p[1],on,100);x.restore()});
+ const A3=win(t,9.7,14.1);if(A3>0){const q=t-9.7,n4=cl(S.share*4,0,4);x.save();x.globalAlpha=A3;rise(L.t3,64,150,74,q-.1);
+  [[310,560],[770,560],[310,900],[770,900]].forEach((p,i)=>{const on=i<n4?ez((q-1-i*.42)/.28)*Math.min(1,n4-i):0,fl=i<n4?Math.max(0,1-Math.abs(q-1.12-i*.42)/.2):0;x.save();const s=1+.1*fl;x.translate(p[0],p[1]);x.scale(s,s);x.translate(-p[0],-p[1]);bulb(p[0],p[1],on,100);x.restore()});
   rise(L.s3,64,1196,34,q-2.3,'#cbd6ea',{f:BODY});x.restore()}
  // 4 chart
  const A4=win(t,13.8,20.4);if(A4>0){const q=t-13.8;x.save();x.globalAlpha=A4;const X0=130,X1=1016,Y0=470,Y1=1130,all=S.fc.concat(S.off),lo=Math.floor((Math.min(...all)-300)/1000)*1000,hi=Math.ceil((Math.max(...all)+300)/1000)*1000,X=i=>X0+i*(X1-X0)/23,Y=v=>Y1-(v-lo)/(hi-lo)*(Y1-Y0);
